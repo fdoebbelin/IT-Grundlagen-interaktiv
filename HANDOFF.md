@@ -44,7 +44,6 @@ Gelernt:
 Nach Priorität:
 
 1. **Pull Request #1 (Modul 23) sichten und zusammenführen** (Kursleitung). Vorher klären:
-   - Lehrbuchverweis unter „Weiterlesen“: Kersken ohne genaue Abschnittsnummer, im Buch nachsehen und eintragen.
    - Taktmodell im Gesamtbild (ein Takt je Speicherzugriff, Rechnen kostenlos): so lassen?
    - Fachvertrag 23 freigeben („geprüft von“ eintragen).
 2. **Pilot fortsetzen mit Modul 24 Die CPU bei der Arbeit** auf neuem Zweig `modul-24`. Entscheiden: Übernimmt der Mini-Rechner die Befehle LADE, ADDIERE, SUBTRAHIERE, SPEICHERE, HALT aus `Rechnen.PROGRAMME` (Modul 23)? Name des Mini-Rechners klären (PLANUNG.md, offene Frage 3). Flags für Übertrag und Überlauf aus Modul 12 aufgreifen.
