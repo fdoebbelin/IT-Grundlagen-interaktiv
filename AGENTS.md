@@ -89,7 +89,9 @@ In der Pilotphase bringt jedes neue Modul seinen Fachvertrag und seine Tests mit
 1. Fachvertrag `tests/fachvertraege/NN-titel.md` nach der Vorlage. Die Kursleitung gibt ihn frei, bevor es weitergeht.
 2. Eine Sitzung schreibt nur die Tests (`tests/tdg/pruefkontext.md`), die Kursleitung prüft sie.
 3. Eine **andere** Sitzung baut das Modul (`tests/tdg/umsetzungskontext.md`), ohne die Tests zu lesen.
-4. Diff sichten, dann `cd tests && npm test`. Rot heißt: Ursache suchen (Umgebung, dann Schaubild, dann Test oder Fachvertrag). Nie Test und Code im selben Schritt ändern.
+4. Diff sichten, dann `cd tests && npm test`. Die Umsetzung bekommt bei Rot nur das Fehlerprotokoll (`node tests/hilfen/fehlerprotokoll.js`). Rot heißt: Ursache suchen (Umgebung, dann Schaubild, dann Test oder Fachvertrag). Nie Test und Code im selben Schritt ändern.
+
+Zwei Sitzungen nebeneinander mit herdr und Git-Worktree: `tests/HERDR.md`.
 
 Wer in einer Sitzung gebeten wird, ein Modul zu bauen, fragt zuerst, welche Rolle diese Sitzung hat. Hat sie die Umsetzungsrolle, liest sie unter `tests/` nur den Fachvertrag und `tests/tdg/umsetzungskontext.md`.
 

@@ -15,6 +15,7 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 - Testsuite `tests/` mit vier Projekten: `einheit` (Rechenfunktionen, aus `werkzeuge/rechnen.test.js` übernommen, die Datei ist entfernt), `aufbau` (jedes Modul gegen „Aufbau eines Moduls“, README und PLANUNG), `schaubilder` (Browsertests für alle 17 Schaubilder), `kursseite` (Startseite, Voici, JupyterLab). Zusammen 158 Tests, Laufzeit etwa 3 Minuten. Die CI führt nur `einheit` und `aufbau` aus (ohne Browser, 1 Sekunde).
 - Testschnittstelle in `gemeinsam.js`: `beschreibe(text)` schreibt den Zustand in ein unsichtbares `#zustand` (role=status, auch für Bildschirmleser), `klickziel(name, x, y)` meldet anklickbare Stellen der Leinwand. Alle Schaubilder rufen beides am Ende von `draw()` auf, `Bitreihe` meldet ihre Lampen selbst.
 - Fachverträge für 00, 10, 12 und die Kursseite, nachträglich aus dem Bestand beschrieben und als **Entwurf zur Prüfung durch die Kursleitung** markiert. Dazu Vorlage, Prüf- und Umsetzungskontext und Rechteeinstellungen für die beiden Sitzungen (Entwurf, noch nicht erprobt).
+- Leitfaden `tests/HERDR.md` für zwei Claude-Code-Sitzungen in herdr 0.9.5 auf Linux, nach der offiziellen Doku, die herdr-Befehle noch unerprobt. Dazu `tests/hilfen/fehlerprotokoll.js`: macht aus dem JSON-Bericht ein Protokoll mit „erwartet / beobachtet“ je Schaubild, ohne Testnamen und Testcode.
 - `tests/README.md` erklärt Browsertests für Einsteiger: Locator, automatisches Warten, UI-Modus, Trace Viewer, Codegen, wackelige Tests.
 
 Gelernt:
@@ -33,5 +34,5 @@ Nach Priorität:
 2. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
 3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung, Name des Mini-Rechners.
 4. **Fachverträge 00, 10, 12 und Kursseite prüfen und freigeben** (Kursleitung), offene Fragen darin klären. Danach ist die Suite die verbindliche Beschreibung des Bestands.
-5. **Jedes weitere Pilotmodul bringt Fachvertrag und Tests mit** (`tests/fachvertraege/NN-….md`, `tests/schaubilder/NN.spec.js`). Getrennte Sitzungen nach TDG gelten ab dem Ende der Pilotphase, wenn die Module im Terminal gebaut werden. Vorher einmal probeweise durchspielen und dabei die Rechteeinstellungen in `tests/tdg/` erproben.
+5. **Jedes weitere Pilotmodul bringt Fachvertrag und Tests mit** (`tests/fachvertraege/NN-….md`, `tests/schaubilder/NN.spec.js`). Getrennte Sitzungen nach TDG gelten ab dem Ende der Pilotphase, wenn die Module im Terminal gebaut werden. Vorher einmal probeweise durchspielen, mit dem Leitfaden `tests/HERDR.md` (zwei Claude-Code-Sitzungen in herdr, Umsetzung im Git-Worktree), und dabei die herdr-Befehle und die Rechteeinstellungen in `tests/tdg/` erproben.
 6. Optional: Browsertests in der CI (etwa wöchentlich oder von Hand gestartet). Bisher laufen sie nur lokal.

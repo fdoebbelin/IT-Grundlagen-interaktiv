@@ -46,9 +46,9 @@ Ist Chromium schon an anderer Stelle installiert (etwa in einer Cloud-Sitzung), 
 | `aufbau/` | Prüft jedes Modul gegen „Aufbau eines Moduls“ in AGENTS.md, dazu README und PLANUNG |
 | `schaubilder/` | Browsertests, eine Datei je Modul (`00.spec.js`, `10.spec.js`, …) |
 | `kursseite/` | Browsertests der gebauten Seite in `_site/` |
-| `hilfen/` | `schaubild.js` (Bedienhilfen für die Tests), `server.py` (liefert Schaubilder und Kursseite aus) |
+| `hilfen/` | `schaubild.js` (Bedienhilfen für die Tests), `server.py` (liefert Schaubilder und Kursseite aus), `fehlerprotokoll.js` (Fehler ohne Testcode, für die Umsetzungssitzung) |
 | `fachvertraege/` | was jedes Modul können soll, in Worten, mit Schnittstelle. Eine Datei je Modul |
-| `tdg/` | Prüf- und Umsetzungskontext, Rechteeinstellungen für die beiden Sitzungen |
+| `tdg/` | Prüf- und Umsetzungskontext, Rechteeinstellungen für die beiden Sitzungen. Ablauf in [TDG.md](TDG.md), mit herdr in [HERDR.md](HERDR.md) |
 | `bericht/`, `ergebnisse/` | entstehen beim Lauf: HTML-Bericht, Bildschirmfotos und Spuren fehlgeschlagener Tests (nicht eingecheckt) |
 
 ## Wie ein Browsertest funktioniert

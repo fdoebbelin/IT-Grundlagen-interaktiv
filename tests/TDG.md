@@ -2,6 +2,8 @@
 
 Ab der Zeit nach der Pilotphase entstehen neue Module mit **Test-Driven Generation (TDG)**. Die Idee stammt von Spehr. Die Auswertung für unseren Unterricht steht im internen Repo `fiae-fachteil-2027-intern` (`analyse/tdg-own-your-code.md`). Hier steht, wie wir sie für diesen Kurs mit Claude Code anwenden, in eigenen Worten.
 
+Wie man die beiden Sitzungen mit herdr nebeneinander in einem Terminal betreibt, Schritt für Schritt mit allen Befehlen: [HERDR.md](HERDR.md).
+
 ## Der Gedanke
 
 Wenn dieselbe KI-Sitzung Tests und Code schreibt, prüfen die Tests leicht das, was der Code tut, und nicht das, was er tun soll. Deshalb trennen wir drei Dinge:
