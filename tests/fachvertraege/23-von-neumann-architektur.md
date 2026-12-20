@@ -79,6 +79,10 @@ Befehle stehen ab Zelle 0, Daten ab Zelle 8. Jeder Befehl außer HALT greift gen
 - Zahlen gelten mit und ohne Tausenderpunkt oder Leerzeichen. Größen gelten in jeder passenden Einheit (Byte oder B, KiB, MiB, GiB), mit oder ohne Leerzeichen, groß oder klein. Dezimale Einheiten (KB, MB) gelten nicht. Bei `leitungen` darf „Bit“ oder „Leitungen“ dahinter stehen.
 - Die gezeigte Lösung wird immer als richtig erkannt und stimmt mit einer unabhängigen Rechnung überein.
 
+## Entscheidungen der Kursleitung
+
+- **Taktmodell bleibt vereinfacht** (20.12.2026): ein Takt je Speicherzugriff, Rechnen kostet keine Zeit. Es zeigt den Kern des Flaschenhalses. Befehlszyklus und Pipeline folgen in Modul 24 und 25.
+
 ## Nicht-Ziele
 
 Keine echte Befehlskodierung, kein Befehlszähler und kein Befehlszyklus (Modul 24). Keine Caches und Pipelines (Modul 25). Keine Ein- und Ausgabe in den Programmen. Harvard nur im vereinfachten Taktmodell, keine Wartezyklen des Speichers.
@@ -96,5 +100,4 @@ Keine echte Befehlskodierung, kein Befehlszähler und kein Befehlszyklus (Modul 
 
 ## Offene Fragen
 
-- Reicht das vereinfachte Taktmodell (ein Takt je Zugriff, Rechnen kostenlos), oder soll das Rechnen einen eigenen Takt bekommen? Dann ändern sich alle Taktzahlen.
 - Soll Modul 24 die Befehle LADE, ADDIERE, SUBTRAHIERE, SPEICHERE und HALT übernehmen? Dann passen beide Module zusammen.

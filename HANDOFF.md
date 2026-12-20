@@ -4,9 +4,9 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 
 | | |
 |---|---|
-| Stand | 20.12.2026, nach dem Zusammenführen |
+| Stand | 20.12.2026, 23:01 |
 | Von Rechner | fedora.fritz.box |
-| Zweig | `main` (Pull Requests #1 und #2 zusammengeführt) |
+| Zweig | `main` (Pull Requests #1 und #2 zusammengeführt, Zweig `modul-23` erledigt) |
 | Nicht committet | nein |
 | Chat-Protokoll | keins |
 
@@ -27,6 +27,8 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
   - Fachvertrag `tests/fachvertraege/23-von-neumann-architektur.md` (Entwurf), Browsertests `tests/schaubilder/23.spec.js`, Einheitentests ergänzt. README und PLANUNG nachgetragen.
   - Geprüft: `pruefen.py` für alle Module ohne Fehler, `npm test` 212 grün, CI grün. Bildschirmfotos der Schaubilder mit den „Probier aus“-Aufträgen verglichen.
 - In der Pilotphase haben eine Sitzung Fachvertrag, Tests und Modul gebaut, wie in AGENTS.md vorgesehen.
+- **Entschieden:** Das Taktmodell im Gesamtbild bleibt vereinfacht (ein Takt je Speicherzugriff, Rechnen kostenlos). Steht im Fachvertrag 23 unter „Entscheidungen der Kursleitung“.
+- **Unbeantwortet:** ob Modul 24 die Befehle aus Modul 23 übernimmt. Vorschlag: LADE, ADDIERE, SUBTRAHIERE, SPEICHERE, HALT übernehmen und um drei Sprünge ergänzen (SPRINGE, SPRINGE WENN NULL, SPRINGE WENN ÜBERTRAG), damit die Programme aus 23 unverändert laufen und die Flags aus 12 vorkommen.
 
 Gelernt:
 
@@ -37,16 +39,16 @@ Gelernt:
 - Playwright kann einen Schieberegler nicht mit `fill()` füllen. `stelle()` setzt den Wert und meldet `input`.
 - Projekt-Skills lädt Claude Code nur aus dem Ordner, in dem die Sitzung gestartet wurde.
 - In Cloud-Sitzungen weist der Proxy `gh pr list` ab. `gh api "repos/…/pulls?state=open"` geht. Dort `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` setzen.
+- Pull Request #1 wurde zusammengeführt, bevor zwei weitere Commits auf `modul-23` lagen. Die kamen über #2 nach. Vor weiteren Commits auf einen PR-Zweig prüfen, ob er schon zusammengeführt ist.
+- Lehrbücher als PDF liegen in `~/Nextcloud/Books/` (auf jedem Rechner). Mit `pdftotext -layout` durchsuchbar. Abschnittsnummern zitieren, keine Seitenzahlen (die PDF-Zählung weicht ab). Nichts daraus in den Kurs übernehmen.
 - Playwright meldet auf Fedora „OS is not officially supported“ und lädt einen Ersatz-Build für Ubuntu. Der läuft trotzdem.
 
 ## Nächste Schritte
 
 Nach Priorität:
 
-1. **Offene Fragen zu Modul 23 klären** (Kursleitung):
-   - Taktmodell im Gesamtbild (ein Takt je Speicherzugriff, Rechnen kostenlos): so lassen?
-   - Fachvertrag 23 freigeben („geprüft von“ eintragen).
-2. **Pilot fortsetzen mit Modul 24 Die CPU bei der Arbeit** auf neuem Zweig `modul-24`. Entscheiden: Übernimmt der Mini-Rechner die Befehle LADE, ADDIERE, SUBTRAHIERE, SPEICHERE, HALT aus `Rechnen.PROGRAMME` (Modul 23)? Name des Mini-Rechners klären (PLANUNG.md, offene Frage 3). Flags für Übertrag und Überlauf aus Modul 12 aufgreifen.
+1. **Befehle für Modul 24 entscheiden** (Kursleitung): Vorschlag siehe „Unbeantwortet“ oben. Danach Fachvertrag 23 freigeben („geprüft von“ eintragen).
+2. **Pilot fortsetzen mit Modul 24 Die CPU bei der Arbeit** auf neuem Zweig `modul-24`, mit den entschiedenen Befehlen und `Rechnen.PROGRAMME` als Grundlage. Name des Mini-Rechners klären (PLANUNG.md, offene Frage 3). Flags für Übertrag und Überlauf aus Modul 12 aufgreifen.
 3. Danach im Pilot: 26 CPU/GPU/NPU, 43 + 44 IPv4 und Subnetze (gegen Pythons `ipaddress` testen), 51 Compiler und Interpreter.
 4. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
 5. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung.
@@ -56,4 +58,4 @@ Nach Priorität:
 
 ## Nicht in Git
 
-Auf fedora.fritz.box sind `.venv/`, `tests/node_modules/`, Chromium für Playwright und `_site/` jetzt vorhanden. Auf einem anderen Rechner fehlen sie gegebenenfalls: Befehle in AGENTS.md, Abschnitt „Befehle“.
+Auf fedora.fritz.box sind `.venv/`, `tests/node_modules/`, Chromium für Playwright und `_site/` jetzt vorhanden. Auf einem anderen Rechner fehlen sie gegebenenfalls: Befehle in AGENTS.md, Abschnitt „Befehle“. Die Lehrbuch-PDFs liegen außerhalb des Repos in `~/Nextcloud/Books/`. Gearbeitet wird ab jetzt nur noch auf Linux.
