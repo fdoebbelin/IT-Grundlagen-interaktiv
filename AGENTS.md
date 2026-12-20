@@ -1,0 +1,140 @@
+# Hinweise für KI-Agenten
+
+Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an den Kursunterlagen weiterarbeiten. Was Lernende wissen müssen, steht in [README.md](README.md). Was geplant und erledigt ist, steht in [PLANUNG.md](PLANUNG.md). Vor größeren Arbeiten beide lesen.
+
+## Sitzungen beginnen und beenden
+
+- **Zu Beginn jeder Sitzung [HANDOFF.md](HANDOFF.md) lesen.** Dort stehen der aktuelle Stand, was zuletzt gemacht wurde, und die nächsten Schritte.
+- **Am Ende einer Sitzung HANDOFF.md aktualisieren:** Stand mit Datum, was in dieser Sitzung erledigt wurde und die nächsten Schritte nach Priorität. Ältere Sitzungen nicht stapeln, die Git-Geschichte reicht. Was dauerhaft geplant ist, gehört in PLANUNG.md.
+
+## Das Projekt in Kürze
+
+- Deutschsprachiger Kurs „IT-Grundlagen zum Anfassen“ für angehende Fachinformatikerinnen und Fachinformatiker, ausgerichtet auf Teil 1 der Abschlussprüfung (AP1). Die Module sind Markdown-Dateien im Wurzelordner, die Jupytext als Notebook öffnet.
+- **Die Lernenden programmieren nicht.** Sie lesen Erklärungen und probieren das Thema an interaktiven Schaubildern aus. p5.js ist nur das Werkzeug für die Schaubilder.
+- `schaubild.py` stellt die Zeilenmagie `%schaubild name` bereit. Sie lädt `schaubilder/name.js` samt den gemeinsamen Dateien und zeigt das Ergebnis in einem abgeschotteten iframe mit p5.js 2 von jsDelivr. Der Code steht nie in der Lektion.
+- Aufbau: Einstieg 00–01, Block A „Information und Zahlen“ 10–15, Block B „Vom Schalter zum Prozessor“ 20–26, Block C „Hardware des Arbeitsplatzes“ 30–35, Block D „Netzwerke“ 40–47, Block E „Software“ 50–54, Block F „Sicherheit“ 60–64, Block P „Prüfungstraining“ 90–92. Jeder Block beginnt bei einer runden Zahl.
+- Die Themenauswahl folgt der Ausbildungsverordnung (§ 8, § 9: AP1 umfasst die ersten 18 Monate), dem Rahmenlehrplan (Lernfelder 1–6) und gängigen Lehrbüchern. **Texte, Schaubilder und Aufgaben sind immer eigenständig geschrieben.** Nichts aus Lehrbüchern oder Original-Prüfungen übernehmen.
+
+## Wichtige Dateien
+
+| Pfad | Zweck |
+|---|---|
+| `NN Titel.md` | Module (Jupytext-Markdown) |
+| `schaubild.py` | Zeilenmagie `%schaubild`: iframe-Sandbox, Fehlerzeile, Größenanpassung |
+| `schaubilder/NN-name.js` | ein Schaubild (p5.js-Sketch), Präfix = Modulnummer |
+| `schaubilder/gemeinsam.js` | Farbsprache `FARBE`, Bedienelemente (`leiste`, `knopf`, `regler`, `auswahl`, `eingabefeld`), `zeichneBit`, `kasten`, `pfeil`, `Bitreihe`, `Ablauf`, `Trainer` |
+| `schaubilder/gemeinsam.css` | Stil der Bedienelemente und des Trainers |
+| `schaubilder/rechnen.js` | alle Rechenfunktionen, ohne p5.js, in Node getestet |
+| `werkzeuge/rechnen.test.js` | Tests für `rechnen.js` (`node --test`) |
+| `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
+| `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
+| `werkzeuge/lesebeispiele.py` | Fasst ```` ```javascript ````-Blöcke in `<!-- #region -->` ein |
+| `werkzeuge/lite_bauen.py` | Baut die JupyterLite-Seite nach `_site/`, Codezellen eingeklappt |
+| `.github/workflows/pruefen.yml` | CI „Module prüfen“ bei jedem PR und Push auf `main` |
+| `.github/workflows/jupyterlite.yml` | Baut JupyterLite, veröffentlicht nur bei öffentlichem Repo oder Variable `PAGES=an` |
+
+`*.ipynb`, `_site/`, `_lite_inhalt/`, `pruefung/` und `.pruefseiten/` sind erzeugt und stehen in `.gitignore`. Notebooks nie einchecken.
+
+## Befehle
+
+```sh
+uv sync                                                    # Umgebung einrichten
+uv run jupyter lab                                         # Kurs lokal öffnen
+node --test werkzeuge/rechnen.test.js                      # Rechenfunktionen testen
+uv run --group pruefen playwright install chromium         # einmalig
+uv run --group pruefen python werkzeuge/pruefen.py         # alle Module prüfen
+uv run --group pruefen python werkzeuge/pruefen.py "10 Stellenwertsysteme.md"
+uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main
+uv run python schaubild.py 10-bitlampen > vorschau.html    # Schaubild ohne Jupyter ansehen
+uv run --group lite python werkzeuge/lite_bauen.py         # JupyterLite bauen
+```
+
+Passt die Chromium-Version von Playwright nicht zur Umgebung (etwa in Cloud-Sitzungen mit vorinstalliertem Browser), gibt `CHROMIUM=/pfad/zu/chrome` die ausführbare Datei an.
+
+## Format einer Moduldatei
+
+Jede Datei beginnt mit diesem Jupytext-Kopf (unverändert übernehmen):
+
+```yaml
+---
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .md
+      format_name: markdown
+  kernelspec:
+    display_name: Python 3
+    language: python
+    name: python3
+---
+```
+
+Erlaubte Codezellen (das prüft `pruefen.py`):
+
+- genau eine ```` ```python ````-Zelle mit `%load_ext schaubild` direkt nach den Lernzielen
+- ```` ```python ````-Zellen mit genau einer Zeile `%schaubild name [breite] [hoehe]`
+
+Alles andere ist Text. Lösungen stehen in `<details><summary>Lösung anzeigen</summary>` … `</details>` mit Leerzeilen davor und danach, damit Markdown darin funktioniert.
+
+## Aufbau eines Moduls
+
+Vorbild ist Modul 10:
+
+1. `# NN Titel` und eine kurze Einleitung mit Alltagsbezug
+2. eine Zeile **Lernfeld(er) · AP1 ●●●** (●●● häufig in der AP1, ●● hilfreich, ● Vertiefung)
+3. `## Lernziele` als Liste mit „Du …“-Sätzen
+4. Zelle `%load_ext schaubild`
+5. Überblick über die Teile (nummerierte Liste)
+6. `## Teil 1: …` bis `## Teil N: …`, jeder Teil: Erklärung → `%schaubild` → **Probier aus:** mit zwei bis vier Beobachtungsaufträgen, die man nur mit dem Schaubild beantwortet → `> **Merke:** …`
+7. letzter Teil `## Teil N: Gesamtbild: …`, danach „Drei Dinge lohnen einen genaueren Blick:“
+8. `## Auf einen Blick`: Spickzettel mit Tabellen, Formeln, Begriffen
+9. `## Übungen`: vier Aufgaben im AP1-Stil (rechnen, zuordnen, begründen, Praxissituation), die vierte als „**Bonus:**“, jede mit Lösung und Rechenweg in `<details>`
+10. `## Trainer` mit einem Trainer-Schaubild, wo das Thema Rechenaufgaben hergibt
+11. `## Weiterlesen`: nächste Module, Lehrbuchkapitel, Lernfelder
+
+## Schaubilder schreiben
+
+- Ein Schaubild zeigt **ein** Konzept. Das große Gesamtbild kommt nur im letzten Teil.
+- Breite 640, Höhe nach Bedarf. Bedienelemente kommen mit `leiste()`, `knopf()`, `regler()` usw. unter die Zeichenfläche. So sind sie per Tastatur erreichbar.
+- **Alles, was gerechnet und angezeigt wird, gehört in `rechnen.js`** und bekommt einen Test in `werkzeuge/rechnen.test.js`, möglichst gegen eine unabhängige Referenz (eingebaute Funktionen, Pythons `ipaddress` o. Ä.).
+- **Farbsprache** aus `FARBE` verwenden: `an` (gelb, 1), `aus` (grau, 0), `daten` (blau), `adresse` (grün), `steuerung` (orange), `ergebnis` (violett). Keine Information nur über die Farbe, immer auch Text oder Zahl.
+- Abläufe bekommen die Steuerleiste `new Ablauf(anzahl)`. Das Schaubild zeichnet in `draw()` den Zustand zu `ablauf.schritt`. Übergänge mit `ablauf.vorher` und `ablauf.fortschritt()`.
+- Trainer: `new Trainer(titel, erzeuge, { stufen })`, `erzeuge(stufe)` liefert `{ frage, loesung, pruefe, rechenweg }`. Eingaben großzügig annehmen (Leerzeichen, führende Nullen, Tausenderpunkte).
+- Kein Schaubild darf einen Fehler werfen, auch nicht bei unsinnigen Eingaben. `pruefen.py` tippt „abc“, leere Eingaben und sehr große Zahlen in jedes Feld.
+- p5.js 2: kein `preload()`, Laden mit `await` in `async function setup()`.
+- Bezeichner deutsch ohne Umlaute (`zahl`, `stellenwert`, `ablauf`), Konstanten in GROSSBUCHSTABEN, Kommentare deutsch und sparsam.
+
+## Schreibstil
+
+- **Sprache:** Deutsch, Lernende werden geduzt. Kurze, klare Sätze, Fachbegriffe beim ersten Auftreten **fett** und erklärt.
+- **Englische Fachbegriffe** sind in der IT oft üblich (Bit, Byte, Cache, Bus, Switch). Sie bleiben, werden beim ersten Auftreten erklärt und, wo es eine gängige deutsche Bezeichnung gibt, mit ihr eingeführt („höchstwertiges Bit (*most significant bit*, MSB)“).
+- Typografie: deutsche Anführungszeichen „…“, Halbgeviertstrich –, Malpunkt · in Rechnungen, Malzeichen × bei Maßen („640 × 420“), Dezimalkomma, Tausenderpunkt ab fünf Stellen (65.536), Basis als tiefgestellte Ziffer (1011₂), Potenzen hochgestellt (2⁸).
+- Querverweise in Klammern: „(Modul 43)“.
+- **Zahlen und Fakten müssen stimmen.** Jedes Rechenbeispiel nachrechnen, typische Werte (Datenraten, Latenzen, Leistungen) mit Quelle belegen oder als „typischer Wert“ kennzeichnen. Technische Aussagen lieber vereinfachen als ungenau machen.
+- Keine Original-Prüfungsaufgaben, keine Herstellerlogos oder Produktfotos. Praxissituationen selbst erfinden.
+
+## Medien
+
+Eigene Dateien kommen nach `medien/` (noch nicht angelegt) mit Urheber und Lizenz in `medien/QUELLEN.md`. Nur CC0 oder gemeinfrei. jsDelivr liefert nur aus öffentlichen Repositories. Solange dieses Repository privat ist, Schaubilder ohne nachgeladene Medien bauen.
+
+## Prüfen vor dem Commit
+
+1. `node --test werkzeuge/rechnen.test.js`
+2. `werkzeuge/pruefen.py` für die geänderten Module. Alle Schaubilder müssen fehlerfrei sein.
+3. Bei Änderungen an `schaubild.py`, `gemeinsam.js`, `gemeinsam.css` oder `rechnen.js` alle Module prüfen.
+4. Schaubilder ansehen: Bildschirmfotos mit Playwright machen und mit dem Text vergleichen. Stimmen die „Probier aus“-Aufträge mit dem überein, was das Schaubild zeigt?
+
+## Dokumentation aktuell halten
+
+Bei neuen oder geänderten Modulen immer mitpflegen:
+
+- **README.md:** Modultabelle
+- **PLANUNG.md:** Status ✅, offene Punkte
+- **HANDOFF.md** am Ende der Sitzung
+
+## Git-Arbeitsweise
+
+- Die CI prüft nur betroffene Module. Kommt eine neue zentrale Datei hinzu, in `ZENTRAL` in `werkzeuge/auswahl.py` eintragen.
+- Für jedes Modul bzw. jede zusammenhängende Änderung einen eigenen Branch und Pull Request. Die CI „Module prüfen“ muss grün sein. Ausnahme war nur der erste Stand (direkt auf `main`, weil das Repository leer war).
+- Commit-Nachrichten deutsch, kurz, im Muster `Bereich: was`, z. B. `Block A: Modul 11 Hexadezimal`, `Schaubilder: Trainer merkt sich die Stufe`, `Prüfung: …`.
+- Committen und Pushen nur nach Rückfrage oder auf ausdrücklichen Auftrag.

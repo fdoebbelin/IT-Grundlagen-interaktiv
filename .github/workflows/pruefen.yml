@@ -1,0 +1,70 @@
+name: Module prüfen
+
+# Testet die Rechenfunktionen der Schaubilder (werkzeuge/rechnen.test.js),
+# führt Module als Notebook aus und lädt jedes Schaubild in Chromium
+# (werkzeuge/pruefen.py). Fehler erscheinen als Anmerkung an der Datei.
+#
+# Geprüft wird nur, was eine Änderung betreffen kann (werkzeuge/auswahl.py):
+# zentrale Dateien wie schaubild.py → alle Module, geänderte Module → nur
+# diese, geänderte Schaubilder → die Module, die sie zeigen, sonst nichts.
+# Der Lauf startet trotzdem immer, damit ein Pull Request nicht auf eine
+# fehlende Prüfung wartet. Von Hand gestartet prüft er alle Module.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: Prüfen (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rechenfunktionen testen
+        run: node --test werkzeuge/rechnen.test.js
+      - name: Betroffene Module auswählen
+        id: auswahl
+        env:
+          EREIGNIS: ${{ github.event_name }}
+          BASIS: ${{ github.base_ref }}
+          VORHER: ${{ github.event.before }}
+        run: |
+          case "$EREIGNIS" in
+            pull_request) REF="origin/$BASIS" ;;
+            push)         REF="$VORHER" ;;
+            *)            REF="" ;;
+          esac
+          python3 werkzeuge/auswahl.py "$REF" > "$RUNNER_TEMP/auswahl.txt"
+          cat "$RUNNER_TEMP/auswahl.txt"
+          echo "anzahl=$(wc -l < "$RUNNER_TEMP/auswahl.txt")" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@v6
+        if: steps.auswahl.outputs.anzahl != '0'
+        with:
+          enable-cache: true
+      - name: Browser installieren
+        if: steps.auswahl.outputs.anzahl != '0'
+        run: uv run --group pruefen playwright install --with-deps chromium
+      - name: Module prüfen
+        if: steps.auswahl.outputs.anzahl != '0'
+        run: |
+          mapfile -t MODULE < "$RUNNER_TEMP/auswahl.txt"
+          uv run --group pruefen python werkzeuge/pruefen.py "${MODULE[@]}"
+      - name: Bilder fehlerhafter Schaubilder hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruefung
+          path: pruefung/
+          if-no-files-found: ignore

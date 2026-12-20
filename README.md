@@ -1,1 +1,84 @@
-# IT-Grundlagen-interaktiv
+# IT-Grundlagen zum Anfassen
+
+Ein Kurs zu den Grundlagen der IT: Zahlensysteme, Rechnerarchitektur, Hardware, Netzwerke, Software und Sicherheit. Jedes Thema wird erklärt und lässt sich an **interaktiven Schaubildern** ausprobieren: Lampen anklicken, Regler verschieben, Abläufe Schritt für Schritt verfolgen. Programmieren muss man dafür nicht. Die Schaubilder sind kleine [p5.js](https://p5js.org/)-Programme, deren Code verborgen bleibt.
+
+Der Kurs richtet sich an angehende Fachinformatikerinnen und Fachinformatiker und deckt den Stoff von Teil 1 der Abschlussprüfung (AP1, „Einrichten eines IT-gestützten Arbeitsplatzes“) ab. Jedes Modul endet mit Übungen im Stil der Prüfung und, wo es passt, mit einem Trainer, der zufällige Aufgaben stellt und die Antwort prüft.
+
+Die Module sind Markdown-Dateien, die JupyterLab als Notebook öffnet.
+
+## Module
+
+Fertig sind bisher die Module 00 und 10. Der vollständige Themenplan steht in [PLANUNG.md](PLANUNG.md).
+
+| Nr. | Modul | Gesamtbild | Inhalt | AP1 |
+|---|---|---|---|---|
+| 00 | So funktioniert dieser Kurs | Probe-Trainer | Schaubilder bedienen, Ablaufsteuerung, Trainer, Lösungen, EVA-Prinzip | ● |
+| 10 | Stellenwertsysteme | Umrechner dezimal ↔ binär (16 Bit) | Ziffer, Stelle, Stellenwert, Basis, Zweiersystem, Bit und Byte, Restwert- und Subtraktionsmethode, 2ⁿ Werte | ●●● |
+
+**AP1-Bezug:** ●●● kommt in der AP1 häufig vor · ●● hilft beim Verstehen · ● Vertiefung
+
+## Ein Modul öffnen
+
+Voraussetzung ist [uv](https://docs.astral.sh/uv/). Die Schaubilder laden p5.js aus dem Netz (jsDelivr), eine Internetverbindung ist also nötig.
+
+```sh
+uv sync
+uv run jupytext-config --settings-file .venv/etc/jupyter/labconfig/default_setting_overrides.json set-default-viewer markdown
+uv run jupyter lab
+```
+
+Die zweite Zeile sorgt dafür, dass JupyterLab Markdown-Dateien per Doppelklick als Notebook öffnet. Die Einstellung liegt nur in der `.venv` dieses Kurses. Ohne sie geht es auch: Rechtsklick auf die Datei → *Öffnen mit* → *Jupytext Notebook*.
+
+Damit die Schaubilder erscheinen, im Menü **Run → Run All Cells** wählen. Modul 00 erklärt die Bedienung.
+
+### Im Browser ohne Installation
+
+`.github/workflows/jupyterlite.yml` baut bei jedem Push auf `main` eine [JupyterLite](https://jupyterlite.readthedocs.io/)-Seite, die komplett im Browser läuft. Veröffentlicht wird sie auf GitHub Pages, sobald Pages eingeschaltet ist (siehe unten). Lokal bauen und ansehen:
+
+```sh
+uv run --group lite python werkzeuge/lite_bauen.py
+python -m http.server --directory _site
+```
+
+In der JupyterLite-Fassung sind die Codezellen eingeklappt. Auch dort müssen die Zellen einmal ausgeführt werden (**Run → Run All Cells**). Vorab ausgeführte Notebooks helfen nicht: JupyterLab zeigt die Schaubilder aus Sicherheitsgründen erst, wenn die Zellen im eigenen Browser gelaufen sind.
+
+**GitHub Pages einschalten:** Unter *Settings → Pages* als Quelle *GitHub Actions* wählen. Solange das Repository privat ist, braucht Pages ein kostenpflichtiges GitHub-Konto. Dann zusätzlich unter *Settings → Secrets and variables → Actions → Variables* die Variable `PAGES` mit dem Wert `an` anlegen. Bei einem öffentlichen Repository ist die Variable nicht nötig.
+
+## Wie die Schaubilder im Notebook erscheinen
+
+Die Datei `schaubild.py` stellt die Zeilenmagie `%schaubild` bereit. Jedes Modul lädt sie in seiner ersten Codezelle:
+
+```python
+%load_ext schaubild
+```
+
+Danach zeigt eine einzelne Zeile ein Schaubild an:
+
+```python
+%schaubild 10-bitlampen 640 300
+```
+
+- Der Name verweist auf die Datei `schaubilder/10-bitlampen.js`, einen gewöhnlichen p5.js-Sketch mit `setup` und `draw`.
+- Vor jedem Schaubild werden die gemeinsamen Dateien geladen: `schaubilder/rechnen.js` (Rechenfunktionen, getestet), `schaubilder/gemeinsam.js` (Farben, Bedienelemente, Bitlampen, Ablaufsteuerung, Trainer) und `schaubilder/gemeinsam.css`.
+- Breite und Höhe sind optional (Standard 640 × 420). Sobald das Schaubild läuft, passt sich der Rahmen an.
+- Jedes Schaubild läuft in einem eigenen, abgeschotteten iframe. Fehler erscheinen in einer roten Zeile darunter.
+- Vorschau ohne Jupyter: `uv run python schaubild.py 10-bitlampen > vorschau.html`
+
+## Prüfen
+
+Diese Prüfungen laufen automatisch bei jedem Push und Pull Request (Workflow „Module prüfen“):
+
+```sh
+node --test werkzeuge/rechnen.test.js                      # Rechenfunktionen gegen Referenzwerte
+uv run --group pruefen playwright install chromium         # einmalig
+uv run --group pruefen python werkzeuge/pruefen.py         # alle Module
+uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main   # nur betroffene, wie die CI
+```
+
+`pruefen.py` prüft den Aufbau jedes Moduls, führt es als Notebook aus und lädt jedes Schaubild in Chromium. Dort klickt es in die Zeichenfläche, drückt Tasten, klickt jeden Knopf, probiert jede Auswahl durch und tippt gültige und ungültige Werte in jedes Eingabefeld. Jede Fehlermeldung zählt. Bilder fehlerhafter Schaubilder landen in `pruefung/`. Ein anderes Chromium als das von Playwright gibt die Umgebungsvariable `CHROMIUM` an.
+
+Geprüft wird nur, was eine Änderung betreffen kann (`werkzeuge/auswahl.py`): zentrale Dateien → alle Module, ein Modul → dieses, ein Schaubild → die Module, die es zeigen.
+
+## Herkunft
+
+Die Themenauswahl orientiert sich an der Ausbildungsverordnung und dem Rahmenlehrplan für Fachinformatiker/-innen (Lernfelder 1 bis 6) und an gängigen Lehrbüchern. Texte, Schaubilder und Aufgaben dieses Kurses sind eigenständig geschrieben. Die technische Grundlage (Jupytext-Notebooks, iframe-Magie, Prüfskript) stammt aus dem Schwesterkurs [p5-Kreativ-Programmieren](https://github.com/fdoebbelin/p5-Kreativ-Programmieren).
