@@ -10,13 +10,14 @@ Die Module sind Markdown-Dateien, die JupyterLab als Notebook öffnet.
 
 ## Module
 
-Fertig sind bisher die Module 00, 10 und 12. Der vollständige Themenplan steht in [PLANUNG.md](PLANUNG.md).
+Fertig sind bisher die Module 00, 10, 12 und 23. Der vollständige Themenplan steht in [PLANUNG.md](PLANUNG.md).
 
 | Nr. | Modul | Gesamtbild | Inhalt | AP1 |
 |---|---|---|---|---|
 | 00 | So funktioniert dieser Kurs | Probe-Trainer | Schaubilder bedienen, Ablaufsteuerung, Trainer, Lösungen, EVA-Prinzip | ● |
 | 10 | Stellenwertsysteme | Umrechner dezimal ↔ binär (16 Bit) | Ziffer, Stelle, Stellenwert, Basis, Zweiersystem, Bit und Byte, Restwert- und Subtraktionsmethode, 2ⁿ Werte | ●●● |
 | 12 | Binär rechnen | Rechenwerk für 8 Bit mit beiden Deutungen | schriftliche Addition, Übertrag, feste Bitbreite und Überlauf, Zahlenring, Zweierkomplement, Subtraktion als Addition, Schieben | ●●● |
+| 23 | Die Von-Neumann-Architektur | Von Neumann und Harvard im Takt-Vergleich | Steuerwerk, Rechenwerk, Speicherwerk, Ein-/Ausgabewerk, Adress-, Daten- und Steuerbus, Busbreite und Adressraum, gespeichertes Programm, Von-Neumann-Flaschenhals, Harvard-Architektur | ●●● |
 
 **AP1-Bezug:** ●●● kommt in der AP1 häufig vor · ●● hilft beim Verstehen · ● Vertiefung
 
