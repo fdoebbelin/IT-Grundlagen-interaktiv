@@ -135,4 +135,6 @@ function draw() {
   textStyle(NORMAL);
   textSize(16);
   text(erklaerung(s), 15, height - 62, width - 30, 56);
+  const name = methode === "rest" ? "Restwertmethode" : "Subtraktionsmethode";
+  beschreibe(`${name} für ${zahl}, Schritt ${s} von ${ablauf.anzahl}. ${erklaerung(s)}`);
 }

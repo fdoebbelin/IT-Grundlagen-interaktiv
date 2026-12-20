@@ -77,7 +77,7 @@ Farbe nie allein: Jede Bedeutung steht zusätzlich als Text oder Symbol da (Farb
 
 **Neu: Code verstecken.** Die Schaubilder liegen als eigene Dateien in `schaubilder/NN-name.js`. In der Lektion steht nur eine Zeile `%schaubild NN-name`. Die Zeilenmagie (`schaubild.py`) liest die Datei, bettet `rechnen.js`, `gemeinsam.js` und `gemeinsam.css` ein und zeigt das Ergebnis in einem abgeschotteten iframe. In JupyterLite sind die Codezellen zusätzlich eingeklappt.
 
-**Rechenlogik testen.** Alle Rechenkerne stehen in `schaubilder/rechnen.js` ohne p5-Bezug. Die CI testet sie mit Node gegen unabhängige Referenzwerte (`werkzeuge/rechnen.test.js`). Für Subnetze kommt später Pythons `ipaddress`-Modul als Referenz dazu.
+**Rechenlogik testen.** Alle Rechenkerne stehen in `schaubilder/rechnen.js` ohne p5-Bezug. Die CI testet sie gegen unabhängige Referenzwerte (`tests/einheit/rechnen.spec.js`). Für Subnetze kommt später Pythons `ipaddress`-Modul als Referenz dazu.
 
 **Geklärt im Pilot (Dezember 2026):**
 

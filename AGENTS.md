@@ -22,10 +22,10 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `NN Titel.md` | Module (Jupytext-Markdown) |
 | `schaubild.py` | Zeilenmagie `%schaubild`: iframe-Sandbox, Fehlerzeile, Größenanpassung |
 | `schaubilder/NN-name.js` | ein Schaubild (p5.js-Sketch), Präfix = Modulnummer |
-| `schaubilder/gemeinsam.js` | Farbsprache `FARBE`, Bedienelemente (`leiste`, `knopf`, `regler`, `auswahl`, `eingabefeld`), `zeichneBit`, `kasten`, `pfeil`, `Bitreihe`, `Ablauf`, `Trainer` |
+| `schaubilder/gemeinsam.js` | Farbsprache `FARBE`, Bedienelemente (`leiste`, `knopf`, `regler`, `auswahl`, `eingabefeld`), `zeichneBit`, `kasten`, `pfeil`, `Bitreihe`, `Ablauf`, `Trainer`, Testschnittstelle `beschreibe`, `klickziel` |
 | `schaubilder/gemeinsam.css` | Stil der Bedienelemente und des Trainers |
 | `schaubilder/rechnen.js` | alle Rechenfunktionen, ohne p5.js, in Node getestet |
-| `werkzeuge/rechnen.test.js` | Tests für `rechnen.js` (`node --test`) |
+| `tests/` | Testsuite mit Playwright Test: Einheit (`rechnen.js`), Aufbau der Module, Browsertests je Schaubild und der Kursseite, Fachverträge, TDG-Kontexte. Siehe `tests/README.md` und `tests/TDG.md` |
 | `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
 | `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
 | `werkzeuge/lesebeispiele.py` | Fasst ```` ```javascript ````-Blöcke in `<!-- #region -->` ein |
@@ -41,13 +41,16 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 ```sh
 uv sync                                                    # Umgebung einrichten
 uv run jupyter lab                                         # Kurs lokal öffnen
-node --test werkzeuge/rechnen.test.js                      # Rechenfunktionen testen
 uv run --group pruefen playwright install chromium         # einmalig
 uv run --group pruefen python werkzeuge/pruefen.py         # alle Module prüfen
 uv run --group pruefen python werkzeuge/pruefen.py "10 Stellenwertsysteme.md"
 uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main
 uv run python schaubild.py 10-bitlampen > vorschau.html    # Schaubild ohne Jupyter ansehen
 uv run --group lite --group pruefen python werkzeuge/lite_bauen.py   # Kursseite bauen (Voici + JupyterLite)
+cd tests && npm ci && npx playwright install chromium     # Testsuite einrichten, einmalig
+cd tests && npm test                                       # ganze Testsuite (ca. 3 min)
+cd tests && npm run test:einheit                           # nur Rechenfunktionen (1 s)
+cd tests && npm run test:ui                                # Testsuite mit Oberfläche
 ```
 
 Passt die Chromium-Version von Playwright nicht zur Umgebung (etwa in Cloud-Sitzungen mit vorinstalliertem Browser), gibt `CHROMIUM=/pfad/zu/chrome` die ausführbare Datei an.
@@ -79,6 +82,17 @@ Erlaubte Codezellen (das prüft `pruefen.py`):
 
 Alles andere ist Text. Lösungen stehen in `<details><summary>Lösung anzeigen</summary>` … `</details>` mit Leerzeilen davor und danach, damit Markdown darin funktioniert.
 
+## Neue Module testgetrieben bauen (TDG)
+
+In der Pilotphase bringt jedes neue Modul seinen Fachvertrag und seine Tests mit. Nach der Pilotphase entsteht jedes neue Modul nach `tests/TDG.md`:
+
+1. Fachvertrag `tests/fachvertraege/NN-titel.md` nach der Vorlage. Die Kursleitung gibt ihn frei, bevor es weitergeht.
+2. Eine Sitzung schreibt nur die Tests (`tests/tdg/pruefkontext.md`), die Kursleitung prüft sie.
+3. Eine **andere** Sitzung baut das Modul (`tests/tdg/umsetzungskontext.md`), ohne die Tests zu lesen.
+4. Diff sichten, dann `cd tests && npm test`. Rot heißt: Ursache suchen (Umgebung, dann Schaubild, dann Test oder Fachvertrag). Nie Test und Code im selben Schritt ändern.
+
+Wer in einer Sitzung gebeten wird, ein Modul zu bauen, fragt zuerst, welche Rolle diese Sitzung hat. Hat sie die Umsetzungsrolle, liest sie unter `tests/` nur den Fachvertrag und `tests/tdg/umsetzungskontext.md`.
+
 ## Aufbau eines Moduls
 
 Vorbild ist Modul 10:
@@ -99,10 +113,11 @@ Vorbild ist Modul 10:
 
 - Ein Schaubild zeigt **ein** Konzept. Das große Gesamtbild kommt nur im letzten Teil.
 - Breite 640, Höhe nach Bedarf. Bedienelemente kommen mit `leiste()`, `knopf()`, `regler()` usw. unter die Zeichenfläche. So sind sie per Tastatur erreichbar.
-- **Alles, was gerechnet und angezeigt wird, gehört in `rechnen.js`** und bekommt einen Test in `werkzeuge/rechnen.test.js`, möglichst gegen eine unabhängige Referenz (eingebaute Funktionen, Pythons `ipaddress` o. Ä.).
+- **Alles, was gerechnet und angezeigt wird, gehört in `rechnen.js`** und bekommt einen Test in `tests/einheit/rechnen.spec.js`, immer gegen eine unabhängige Referenz (eingebaute Funktionen, Pythons `ipaddress` o. Ä.), nie gegen dieselbe Rechnung.
 - **Farbsprache** aus `FARBE` verwenden: `an` (gelb, 1), `aus` (grau, 0), `daten` (blau), `adresse` (grün), `steuerung` (orange), `ergebnis` (violett). Keine Information nur über die Farbe, immer auch Text oder Zahl.
 - Abläufe bekommen die Steuerleiste `new Ablauf(anzahl)`. Das Schaubild zeichnet in `draw()` den Zustand zu `ablauf.schritt`. Übergänge mit `ablauf.vorher` und `ablauf.fortschritt()`.
 - Trainer: `new Trainer(titel, erzeuge, { stufen })`, `erzeuge(stufe)` liefert `{ frage, loesung, pruefe, rechenweg }`. Eingaben großzügig annehmen (Leerzeichen, führende Nullen, Tausenderpunkte).
+- **Testschnittstelle:** Am Ende von `draw()` beschreibt `beschreibe(text)` den Zustand in Worten (unsichtbar, auch für Bildschirmleser), `klickziel(name, x, y)` meldet jede anklickbare Stelle der Leinwand. Eine `Bitreihe` meldet ihre Lampen selbst. Texte und Namen legt der Fachvertrag fest (`tests/fachvertraege/`).
 - Kein Schaubild darf einen Fehler werfen, auch nicht bei unsinnigen Eingaben. `pruefen.py` tippt „abc“, leere Eingaben und sehr große Zahlen in jedes Feld.
 - p5.js 2: kein `preload()`, Laden mit `await` in `async function setup()`.
 - Bezeichner deutsch ohne Umlaute (`zahl`, `stellenwert`, `ablauf`), Konstanten in GROSSBUCHSTABEN, Kommentare deutsch und sparsam.
@@ -122,9 +137,9 @@ Eigene Dateien kommen nach `medien/` (noch nicht angelegt) mit Urheber und Lizen
 
 ## Prüfen vor dem Commit
 
-1. `node --test werkzeuge/rechnen.test.js`
-2. `werkzeuge/pruefen.py` für die geänderten Module. Alle Schaubilder müssen fehlerfrei sein.
-3. Bei Änderungen an `schaubild.py`, `gemeinsam.js`, `gemeinsam.css` oder `rechnen.js` alle Module prüfen.
+1. `werkzeuge/pruefen.py` für die geänderten Module. Alle Schaubilder müssen fehlerfrei sein.
+2. Testsuite: `cd tests && npm test` (vorher die Kursseite bauen, sonst werden deren Tests übersprungen). Für eine schnelle Runde reicht `npm run test:einheit`, `npm run test:aufbau` und `npx playwright test schaubilder/NN.spec.js`.
+3. Bei Änderungen an `schaubild.py`, `gemeinsam.js`, `gemeinsam.css` oder `rechnen.js` alle Module prüfen und die ganze Suite laufen lassen.
 4. Schaubilder ansehen: Bildschirmfotos mit Playwright machen und mit dem Text vergleichen. Stimmen die „Probier aus“-Aufträge mit dem überein, was das Schaubild zeigt?
 
 ## Dokumentation aktuell halten

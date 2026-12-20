@@ -6,25 +6,24 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 
 - Das Gerüst steht (Phase 0 in [PLANUNG.md](PLANUNG.md)): `%schaubild`-Magie, gemeinsame Bausteine, getestete Rechenfunktionen, Prüfskript, CI, Bau der Kursseite.
 - Fertig sind Modul 00 (So funktioniert dieser Kurs), 10 (Stellenwertsysteme) und 12 (Binär rechnen) mit zusammen 17 Schaubildern.
-- Die Kursseite steht unter https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/: Startseite mit den Modulen, jedes Modul in Voici (läuft beim Öffnen von selbst), dieselben Module zusätzlich in JupyterLab.
+- Die Kursseite steht unter https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/: Startseite mit Byte und Lernkarte, jedes Modul in Voici (läuft beim Öffnen von selbst), dieselben Module zusätzlich in JupyterLab.
+- **Neu: Testsuite in `tests/`** (Playwright Test) mit Fachverträgen für alle bisherigen Arbeiten. Neue Module entstehen nach der Pilotphase testgetrieben ([tests/TDG.md](tests/TDG.md)).
 - Arbeitsweise mit der Kursleitung: **ein Modul pro Auftrag**.
 
 ## Letzte Sitzung (20. Dezember 2026)
 
-- Modul 12 „Binär rechnen“: schriftliche Addition mit wanderndem Übertrag, Zahlenring für 4 Bit (Überlauf), Zweierkomplement am Ring, Subtraktion als Addition, Schieben mit Animation, Gesamtbild „Rechenwerk für 8 Bit“ mit Deutung ohne und mit Vorzeichen, Trainer mit fünf Stufen.
-- `rechnen.js` hat neue Funktionen für feste Bitbreite (`begrenze`, `addiere`, `mitVorzeichen`, `invertiere`, `zweierkomplement`, `bereichMitVorzeichen`, `subtrahiere`, `schiebe`). Die Tests vergleichen sie mit `Int8Array`, `Uint8Array` und Bitoperatoren von JavaScript (12 Tests).
-- Das Gesamtbild von Modul 12 weicht vom Plan ab („Rechenwerk auf Papier“): Die wandernden Überträge zeigt schon Teil 1. Das Gesamtbild zeigt dafür, dass dasselbe Bitmuster in einer Deutung stimmt und in der anderen überläuft. PLANUNG.md ist angepasst.
-
-- Neue Startseite (`werkzeuge/startseite.html`): dunkler Kopf mit einem Byte, das von selbst zählt und nach dem ersten Klick Aufgaben stellt, Lernkarte aller acht Blöcke aus PLANUNG.md (fertige Module als Karten mit Vorschaubild, geplante gestrichelt), „3 von 42 Modulen fertig“. Die Vorschaubilder fotografiert Chromium beim Bau, der Pages-Workflow installiert ihn dafür.
-- Weitere Vorschläge für die Startseite, noch nicht umgesetzt: drei Einstiegsfragen mit Links zu den Modulen, Fortschritt im Browser merken (besuchte Module, Trainer-Ergebnisse).
+- Testsuite `tests/` mit vier Projekten: `einheit` (Rechenfunktionen, aus `werkzeuge/rechnen.test.js` übernommen, die Datei ist entfernt), `aufbau` (jedes Modul gegen „Aufbau eines Moduls“, README und PLANUNG), `schaubilder` (Browsertests für alle 17 Schaubilder), `kursseite` (Startseite, Voici, JupyterLab). Zusammen 158 Tests, Laufzeit etwa 3 Minuten. Die CI führt nur `einheit` und `aufbau` aus (ohne Browser, 1 Sekunde).
+- Testschnittstelle in `gemeinsam.js`: `beschreibe(text)` schreibt den Zustand in ein unsichtbares `#zustand` (role=status, auch für Bildschirmleser), `klickziel(name, x, y)` meldet anklickbare Stellen der Leinwand. Alle Schaubilder rufen beides am Ende von `draw()` auf, `Bitreihe` meldet ihre Lampen selbst.
+- Fachverträge für 00, 10, 12 und die Kursseite, nachträglich aus dem Bestand beschrieben und als **Entwurf zur Prüfung durch die Kursleitung** markiert. Dazu Vorlage, Prüf- und Umsetzungskontext und Rechteeinstellungen für die beiden Sitzungen (Entwurf, noch nicht erprobt).
+- `tests/README.md` erklärt Browsertests für Einsteiger: Locator, automatisches Warten, UI-Modus, Trace Viewer, Codegen, wackelige Tests.
 
 Gelernt:
 
-- p5.js startet nur beim ersten Laden einer Seite. Für mehrere Schaubilder nacheinander je eine frische Playwright-Seite öffnen, nicht `set_content` wiederverwenden.
-
-- Codeblöcke mit ```` ```text ```` in Lösungen meiden (Jupytext könnte Zellen daraus machen). Schriftliche Rechnungen stehen als `<pre>` im `<details>`-Block und werden in Voici richtig ausgerichtet.
-- `python schaubild.py NAME` gibt das Innere des iframes aus, nicht eine Seite mit iframe. Für Vorschaubilder die Datei direkt laden.
-- Versionen und Proxy-Einstellungen für Tests: siehe AGENTS.md. In Cloud-Sitzungen `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` setzen.
+- p5 zeichnet erst beim nächsten Bild. Tests, die direkt nach einer Bedienung Zustand oder Klickziele lesen, sind wackelig. Die Bedienhilfen in `tests/hilfen/schaubild.js` warten deshalb mit `naechstesBild()`.
+- Probe mit eingebautem Fehler (Zweierkomplement ohne „+ 1“): 11 Tests rot, aber die Trainer-Tests „Lösung wird als richtig erkannt“ blieben grün, weil Lösung und Prüfung dieselbe Funktion nutzen. Jede Rechnung braucht eine unabhängige Referenz.
+- Voici mit Pyodide braucht viel Speicher. Das Projekt `kursseite` läuft deshalb mit einem Worker.
+- Playwright kann einen Schieberegler nicht mit `fill()` füllen. `stelle()` setzt den Wert und meldet `input`.
+- In Cloud-Sitzungen `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` setzen. Die Testsuite nimmt den Proxy aus `HTTPS_PROXY` selbst.
 
 ## Nächste Schritte
 
@@ -33,4 +32,6 @@ Nach Priorität:
 1. **Pilot fortsetzen** (PLANUNG.md, Phase 1), je ein Modul: 23 Von-Neumann-Architektur, 24 Die CPU bei der Arbeit (Flags für Übertrag und Überlauf aufgreifen, Modul 12 verweist darauf), 26 CPU/GPU/NPU, 43 + 44 IPv4 und Subnetze (Subnetz-Rechnungen gegen Pythons `ipaddress` testen), 51 Compiler und Interpreter.
 2. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
 3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung, Name des Mini-Rechners.
-4. Optional: die Kursseite in der CI im Browser testen. Bisher prüft die CI nur, dass der Bau gelingt.
+4. **Fachverträge 00, 10, 12 und Kursseite prüfen und freigeben** (Kursleitung), offene Fragen darin klären. Danach ist die Suite die verbindliche Beschreibung des Bestands.
+5. **Jedes weitere Pilotmodul bringt Fachvertrag und Tests mit** (`tests/fachvertraege/NN-….md`, `tests/schaubilder/NN.spec.js`). Getrennte Sitzungen nach TDG gelten ab dem Ende der Pilotphase, wenn die Module im Terminal gebaut werden. Vorher einmal probeweise durchspielen und dabei die Rechteeinstellungen in `tests/tdg/` erproben.
+6. Optional: Browsertests in der CI (etwa wöchentlich oder von Hand gestartet). Bisher laufen sie nur lokal.

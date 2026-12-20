@@ -74,7 +74,7 @@ Danach zeigt eine einzelne Zeile ein Schaubild an:
 Diese Prüfungen laufen automatisch bei jedem Push und Pull Request (Workflow „Module prüfen“):
 
 ```sh
-node --test werkzeuge/rechnen.test.js                      # Rechenfunktionen gegen Referenzwerte
+cd tests && npm ci && npx playwright test --project=einheit --project=aufbau && cd ..   # Rechenfunktionen und Aufbau
 uv run --group pruefen playwright install chromium         # einmalig
 uv run --group pruefen python werkzeuge/pruefen.py         # alle Module
 uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main   # nur betroffene, wie die CI
@@ -83,6 +83,20 @@ uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main   # nur be
 `pruefen.py` prüft den Aufbau jedes Moduls, führt es als Notebook aus und lädt jedes Schaubild in Chromium. Dort klickt es in die Zeichenfläche, drückt Tasten, klickt jeden Knopf, probiert jede Auswahl durch und tippt gültige und ungültige Werte in jedes Eingabefeld. Jede Fehlermeldung zählt. Bilder fehlerhafter Schaubilder landen in `pruefung/`. Ein anderes Chromium als das von Playwright gibt die Umgebungsvariable `CHROMIUM` an.
 
 Geprüft wird nur, was eine Änderung betreffen kann (`werkzeuge/auswahl.py`): zentrale Dateien → alle Module, ein Modul → dieses, ein Schaubild → die Module, die es zeigen.
+
+### Testsuite
+
+Im Ordner [`tests/`](tests/README.md) steht die vollständige Testsuite mit [Playwright Test](https://playwright.dev/): Rechenfunktionen, Aufbau der Module, das Verhalten jedes Schaubilds im Browser und die gebaute Kursseite. Was jedes Modul können soll, beschreibt ein **Fachvertrag** in `tests/fachvertraege/`. Die Browsertests laufen nur lokal:
+
+```sh
+cd tests
+npm ci
+npx playwright install chromium
+npm test              # alles, etwa 3 Minuten
+npm run test:ui       # mit Oberfläche zum Zuschauen
+```
+
+Neue Module entstehen testgetrieben, mit getrennten Sitzungen für Tests und Umsetzung ([tests/TDG.md](tests/TDG.md)).
 
 ## Herkunft
 

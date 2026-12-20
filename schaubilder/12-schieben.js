@@ -103,6 +103,8 @@ function draw() {
   textStyle(NORMAL);
   textSize(16);
   text(erklaerung(t), 20, 220, width - 40, 72);
+  for (let stelle = 0; stelle < BITS; stelle++) klickziel(`Bit ${2 ** stelle}`, xVon(stelle), Y);
+  if (t >= 1) beschreibe(`Speicher ${Rechnen.gruppiere(Rechnen.zuBasis(wert, 2, BITS))} = ${wert}. Verlauf: ${verlauf.join(", ")}. ${erklaerung(t)}`);
 }
 
 function erklaerung(t) {

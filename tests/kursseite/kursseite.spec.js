@@ -1,0 +1,138 @@
+// Browsertests für die gebaute Kursseite (GitHub Pages): Startseite, Module in Voici,
+// Rückweg zur Startseite und JupyterLab.
+// Fachvertrag: tests/fachvertraege/kursseite.md
+//
+// Voraussetzung: Die Seite ist gebaut, aus dem Kursordner mit
+//   uv run --group lite --group pruefen python werkzeuge/lite_bauen.py
+// Ohne _site/ werden diese Tests übersprungen und nicht als Fehler gezählt.
+//
+// Achtung: Voici lädt beim ersten Öffnen Python (Pyodide) in den Browser.
+// Ein Modul braucht deshalb 10 bis 60 Sekunden, bis alle Schaubilder stehen.
+
+const fs = require("node:fs");
+const path = require("node:path");
+const { test, expect } = require("@playwright/test");
+
+const KURS = path.resolve(__dirname, "../..");
+const SEITE = path.join(KURS, "_site");
+const MODULE = fs
+  .readdirSync(KURS)
+  .filter((datei) => /^\d\d .+\.md$/.test(datei))
+  .sort()
+  .map((datei) => {
+    const text = fs.readFileSync(path.join(KURS, datei), "utf-8");
+    return {
+      nr: datei.slice(0, 2),
+      titel: datei.slice(3, -3),
+      schaubilder: (text.match(/^%schaubild /gm) ?? []).length,
+    };
+  });
+
+test.skip(!fs.existsSync(path.join(SEITE, "index.html")), "Kursseite nicht gebaut: uv run --group lite --group pruefen python werkzeuge/lite_bauen.py");
+
+/** Sammelt JavaScript-Ausnahmen einer Seite. */
+function fehlerSammeln(page) {
+  const fehler = [];
+  page.on("pageerror", (e) => fehler.push(String(e).slice(0, 200)));
+  return fehler;
+}
+
+test.describe("Startseite", () => {
+  test.beforeEach(async ({ page }) => {
+    page.fehler = fehlerSammeln(page);
+    await page.goto("/seite/index.html");
+  });
+  test.afterEach(async ({ page }) => expect(page.fehler).toEqual([]));
+
+  test("nennt Kurs, Startknopf und Zahl der fertigen Module", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Mit Modul \d\d starten/ })).toBeVisible();
+    await expect(page.locator(".kopf .stand")).toContainText(`${MODULE.length} von`);
+  });
+
+  test("die Lernkarte verlinkt jedes fertige Modul mit Vorschaubild", async ({ page }) => {
+    for (const modul of MODULE) {
+      const karte = page.locator("ul.fertig a").filter({ has: page.locator(".nr", { hasText: modul.nr }) });
+      await expect(karte, `Karte für Modul ${modul.nr}`).toHaveCount(1);
+      await expect(karte.locator(".name")).toHaveText(modul.titel);
+      await expect(karte.locator("img")).toHaveJSProperty("complete", true);
+      expect(await karte.locator("img").evaluate((bild) => bild.naturalWidth)).toBeGreaterThan(0);
+    }
+    await expect(page.locator("ul.fertig a")).toHaveCount(MODULE.length);
+  });
+
+  test("das Byte zählt von selbst und hört beim ersten Klick auf", async ({ page }) => {
+    const dezimal = page.locator("#dezimal");
+    await expect(dezimal).not.toHaveText("0", { timeout: 3_000 });
+    await page.getByRole("button", { name: "Bit für 1", exact: true }).click();
+    const stand = await dezimal.textContent();
+    await page.waitForTimeout(1_000);
+    await expect(dezimal).toHaveText(stand);
+    await expect(page.locator("#aufgabe")).toHaveText("Stell die Zahl 42 ein.");
+  });
+
+  test("die Byte-Aufgabe 42 lässt sich lösen", async ({ page }) => {
+    // Erst anhalten, dann alle Lampen aus: so ist der Startwert bekannt.
+    await page.getByRole("button", { name: "Bit für 1", exact: true }).click();
+    for (let stelle = 0; stelle < 8; stelle++) {
+      const lampe = page.getByRole("button", { name: `Bit für ${2 ** stelle}`, exact: true });
+      if ((await lampe.getAttribute("aria-pressed")) === "true") await lampe.click();
+    }
+    await expect(page.locator("#dezimal")).toHaveText("0");
+    for (const wert of [32, 8, 2]) await page.getByRole("button", { name: `Bit für ${wert}`, exact: true }).click();
+    await expect(page.locator("#binaer")).toHaveText("0010 1010₂");
+    await expect(page.locator("#aufgabe")).toContainText("Geschafft: 42 = 32 + 8 + 2.");
+    await page.getByRole("button", { name: "Nächste Zahl" }).click();
+    await expect(page.locator("#aufgabe")).toHaveText("Stell die Zahl 100 ein.");
+  });
+});
+
+test.describe("Module in Voici", () => {
+  for (const modul of MODULE) {
+    test(`Modul ${modul.nr}: alle ${modul.schaubilder} Schaubilder erscheinen, kein Code ist zu sehen`, async ({ page }) => {
+      const fehler = fehlerSammeln(page);
+      await page.goto("/seite/index.html");
+      await page.locator("ul.fertig a").filter({ has: page.locator(".nr", { hasText: modul.nr }) }).click();
+      await expect(page.locator("h1").first()).toContainText(`${modul.nr} ${modul.titel}`, { timeout: 60_000 });
+      // Jedes Schaubild ist ein eigenes iframe. Python muss erst laden, daher viel Geduld.
+      await expect(page.locator("iframe.schaubild")).toHaveCount(modul.schaubilder, { timeout: 90_000 });
+      // Im Schaubild selbst: Leinwand oder Trainer, keine rote Fehlerzeile
+      for (const rahmen of await page.locator("iframe.schaubild").all()) {
+        const innen = rahmen.contentFrame();
+        await expect(innen.locator("canvas, .trainer").first()).toBeAttached({ timeout: 30_000 });
+        await expect(innen.locator("#fehler .fehler")).toHaveCount(0);
+      }
+      await expect(page.locator(".jp-InputArea-editor:visible")).toHaveCount(0);
+      await expect(page.locator('[data-mime-type*="error"], [data-mime-type*="stderr"]')).toHaveCount(0);
+      expect(fehler).toEqual([]);
+    });
+  }
+
+  test("„← Alle Module“ führt zurück zur Startseite", async ({ page }) => {
+    await page.goto("/seite/index.html");
+    await page.locator("ul.fertig a").first().click();
+    await page.getByRole("link", { name: "← Alle Module" }).click();
+    await expect(page).toHaveURL(/\/seite\/index\.html$/);
+    await expect(page.locator("ul.fertig").first()).toBeVisible();
+  });
+
+  test("Lösungen sind eingeklappt und lassen sich aufklappen", async ({ page }) => {
+    const modul = MODULE.find((m) => m.nr !== "00") ?? MODULE[0];
+    await page.goto("/seite/index.html");
+    await page.locator("ul.fertig a").filter({ has: page.locator(".nr", { hasText: modul.nr }) }).click();
+    const loesung = page.locator("details").first();
+    await expect(loesung).toBeAttached({ timeout: 60_000 });
+    await expect(loesung).not.toHaveAttribute("open");
+    await loesung.locator("summary").click();
+    await expect(loesung).toHaveAttribute("open");
+  });
+});
+
+test("JupyterLab öffnet ein Modul mit Code", async ({ page }) => {
+  const fehler = fehlerSammeln(page);
+  await page.goto("/seite/index.html");
+  await page.getByRole("link", { name: "in JupyterLab mit Code" }).click();
+  await expect(page.locator(".jp-Notebook")).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator(".jp-Cell").first()).toBeVisible();
+  expect(fehler).toEqual([]);
+});

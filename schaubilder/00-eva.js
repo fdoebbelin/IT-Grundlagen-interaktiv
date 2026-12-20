@@ -64,4 +64,5 @@ function draw() {
   fill(FARBE.text);
   textSize(16);
   text(ERKLAERUNG[s], width / 2, height - 28);
+  beschreibe(`Schritt ${s} von 3. ${ERKLAERUNG[s]}`);
 }

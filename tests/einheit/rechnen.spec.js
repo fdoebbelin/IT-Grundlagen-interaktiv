@@ -1,0 +1,200 @@
+// Einheitentests für schaubilder/rechnen.js: die reine Rechnung hinter den Schaubildern.
+// Kein Browser nötig. Aufruf: npm run test:einheit
+//
+// Referenz ist, wo es geht, die eingebaute Rechnung von JavaScript
+// (toString, parseInt, Int8Array, Bitoperatoren), nicht dieselbe Rechnung noch einmal.
+//
+// Viele Tests probieren alle Eingaben eines Bereichs durch. Damit das schnell bleibt,
+// sammelt `abweichungen()` erst alle Fälle, in denen Ergebnis und Referenz verschieden
+// sind, und prüft am Ende einmal, dass die Liste leer ist. Schlägt ein Test fehl,
+// zeigt der Bericht die ersten Abweichungen mit Eingabe, Ergebnis und Erwartung.
+
+const { test, expect } = require("@playwright/test");
+const R = require("../../schaubilder/rechnen.js");
+
+/** Sammelt Abweichungen: pruefe(eingabe, ergebnis, erwartet). */
+function abweichungen() {
+  const liste = [];
+  const pruefe = (eingabe, ergebnis, erwartet) => {
+    if (ergebnis !== erwartet && liste.length < 10) liste.push({ eingabe, ergebnis, erwartet });
+  };
+  return { liste, pruefe };
+}
+
+/** Bitmuster mit Vorzeichen lesen, per Bitoperator (bits ≤ 31). */
+const vzReferenz = (muster, bits) => (muster << (32 - bits)) >> (32 - bits);
+
+test.describe("Modul 10: Stellenwertsysteme", () => {
+  test("zuBasis stimmt mit toString überein", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const basis of [2, 3, 5, 8, 10, 16]) {
+      for (let zahl = 0; zahl <= 5000; zahl++) {
+        pruefe({ zahl, basis }, R.zuBasis(zahl, basis), zahl.toString(basis).toUpperCase());
+      }
+    }
+    expect(liste).toEqual([]);
+    expect(R.zuBasis(45, 2, 8)).toBe("00101101");
+    expect(R.zuBasis(255, 16)).toBe("FF");
+  });
+
+  test("vonBasis stimmt mit parseInt überein und lehnt Ungültiges ab", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const basis of [2, 3, 8, 10, 16]) {
+      for (let zahl = 0; zahl <= 5000; zahl += 7) {
+        const text = zahl.toString(basis);
+        pruefe({ text, basis }, R.vonBasis(text, basis), parseInt(text, basis));
+      }
+    }
+    expect(liste).toEqual([]);
+    expect(R.vonBasis("1011 0110", 2)).toBe(182);
+    expect(R.vonBasis("0010_1101", 2)).toBe(45);
+    expect(R.vonBasis("ff", 16)).toBe(255);
+    expect(R.vonBasis("102", 2)).toBeNaN();
+    expect(R.vonBasis("", 2)).toBeNaN();
+    expect(R.vonBasis("12a", 10)).toBeNaN();
+  });
+
+  test("zerlegung: Summe der Beiträge ergibt die Zahl", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const basis of [2, 10]) {
+      for (let zahl = 0; zahl <= 3000; zahl++) {
+        const teile = R.zerlegung(zahl, basis);
+        pruefe({ zahl, basis }, teile.reduce((s, t) => s + t.beitrag, 0), zahl);
+        pruefe({ zahl, basis, was: "letzter Stellenwert" }, teile.at(-1).stellenwert, 1);
+      }
+    }
+    expect(liste).toEqual([]);
+    expect(R.zerlegung(304, 10).map((t) => t.beitrag)).toEqual([300, 0, 4]);
+  });
+
+  test("restwertSchritte: Reste von unten nach oben ergeben die Zahl", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const basis of [2, 3, 8]) {
+      for (let zahl = 0; zahl <= 3000; zahl++) {
+        const schritte = R.restwertSchritte(zahl, basis);
+        pruefe({ zahl, basis }, schritte.map((s) => s.rest).reverse().join(""), zahl.toString(basis));
+        for (const s of schritte) pruefe({ zahl, basis, schritt: s }, s.quotient * basis + s.rest, s.dividend);
+        pruefe({ zahl, basis, was: "letzter Quotient" }, schritte.at(-1).quotient, 0);
+      }
+    }
+    expect(liste).toEqual([]);
+    expect(R.restwertSchritte(45, 2).map((s) => s.rest)).toEqual([1, 0, 1, 1, 0, 1]);
+  });
+
+  test("subtraktionsSchritte: gepasste Stellenwerte ergeben die Bits", () => {
+    const { liste, pruefe } = abweichungen();
+    for (let zahl = 0; zahl <= 255; zahl++) {
+      const schritte = R.subtraktionsSchritte(zahl, 8);
+      pruefe({ zahl, was: "Anzahl" }, schritte.length, 8);
+      pruefe({ zahl }, schritte.map((s) => (s.passt ? 1 : 0)).join(""), zahl.toString(2).padStart(8, "0"));
+      pruefe({ zahl, was: "Rest" }, schritte.at(-1).nachher, 0);
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("bitsNoetig", () => {
+    expect(R.bitsNoetig(0)).toBe(1);
+    expect(R.bitsNoetig(1)).toBe(1);
+    expect(R.bitsNoetig(2)).toBe(2);
+    expect(R.bitsNoetig(255)).toBe(8);
+    expect(R.bitsNoetig(256)).toBe(9);
+    expect(R.bitsNoetig(1000)).toBe(10);
+    expect(R.bitsNoetig(1023)).toBe(10);
+    expect(R.bitsNoetig(1024)).toBe(11);
+    const { liste, pruefe } = abweichungen();
+    for (let zahl = 1; zahl <= 5000; zahl++) pruefe({ zahl }, R.bitsNoetig(zahl), zahl.toString(2).length);
+    expect(liste).toEqual([]);
+  });
+
+  test("gruppiere und deutsch", () => {
+    expect(R.gruppiere("10110110")).toBe("1011 0110");
+    expect(R.gruppiere("101101")).toBe("10 1101");
+    expect(R.gruppiere("1")).toBe("1");
+    expect(R.deutsch(1024)).toBe("1024");
+    expect(R.deutsch(65536)).toBe("65.536");
+    expect(R.deutsch(4294967296)).toBe("4.294.967.296");
+    expect(R.deutsch(-12345)).toBe("-12.345");
+  });
+});
+
+// Referenz für Modul 12 sind die Ganzzahl-Arrays und Bitoperatoren von JavaScript,
+// die genau so mit fester Bitbreite und Zweierkomplement rechnen.
+test.describe("Modul 12: Binär rechnen", () => {
+  test("mitVorzeichen stimmt mit Int8Array, Int16Array und Bitoperatoren überein", () => {
+    const { liste, pruefe } = abweichungen();
+    for (let muster = 0; muster < 256; muster++) pruefe({ muster, bits: 8 }, R.mitVorzeichen(muster, 8), new Int8Array([muster])[0]);
+    for (let muster = 0; muster < 65536; muster += 13) pruefe({ muster, bits: 16 }, R.mitVorzeichen(muster, 16), new Int16Array([muster])[0]);
+    for (let muster = 0; muster < 16; muster++) pruefe({ muster, bits: 4 }, R.mitVorzeichen(muster, 4), vzReferenz(muster, 4));
+    expect(liste).toEqual([]);
+    expect(R.bereichMitVorzeichen(8)).toEqual([-128, 127]);
+    expect(R.bereichMitVorzeichen(4)).toEqual([-8, 7]);
+  });
+
+  test("zweierkomplement liefert das Muster von −x wie Uint8Array", () => {
+    const { liste, pruefe } = abweichungen();
+    for (let x = -128; x <= 127; x++) {
+      const muster = new Uint8Array([x])[0];
+      pruefe({ x, was: "zweierkomplement" }, R.zweierkomplement(muster, 8), new Uint8Array([-x])[0]);
+      pruefe({ x, was: "invertiere" }, R.invertiere(muster, 8), ~muster & 0xff);
+    }
+    expect(liste).toEqual([]);
+    expect(R.zweierkomplement(0, 8)).toBe(0);
+    expect(R.zweierkomplement(128, 8)).toBe(128); // −128 hat kein positives Gegenstück
+    expect(R.zweierkomplement(0b0101, 4)).toBe(0b1011);
+  });
+
+  test("addiere: Ergebnis, Übertrag, Überlauf und Spalten", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const bits of [4, 8]) {
+      const grenze = 2 ** bits;
+      for (let a = 0; a < grenze; a++) {
+        for (let b = 0; b < grenze; b++) {
+          const r = R.addiere(a, b, bits);
+          pruefe({ a, b, bits, was: "ergebnis" }, r.ergebnis, (a + b) & (grenze - 1));
+          pruefe({ a, b, bits, was: "uebertrag" }, r.uebertrag, a + b >= grenze ? 1 : 0);
+          const echt = vzReferenz(a, bits) + vzReferenz(b, bits);
+          pruefe({ a, b, bits, was: "ueberlauf" }, r.ueberlauf, echt !== vzReferenz(r.ergebnis, bits));
+          // Jede Spalte rechnet richtig, und der Übertrag wandert weiter.
+          r.spalten.forEach((s, i) => {
+            pruefe({ a, b, bits, spalte: i }, s.a + s.b + s.ein, s.summe + 2 * s.aus);
+            if (i > 0) pruefe({ a, b, bits, spalte: i, was: "ein" }, s.ein, r.spalten[i - 1].aus);
+          });
+        }
+      }
+    }
+    expect(liste).toEqual([]);
+    // Beispiel aus Modul 12, Teil 1: 91 + 46 = 137
+    const r = R.addiere(0b01011011, 0b00101110, 8);
+    expect(r.ergebnis).toBe(0b10001001);
+    expect(r.spalten.map((s) => s.aus)).toEqual([0, 1, 1, 1, 1, 1, 1, 0]);
+  });
+
+  test("subtrahiere stimmt mit Uint8Array und Int8Array überein", () => {
+    const { liste, pruefe } = abweichungen();
+    for (let a = 0; a < 256; a++) {
+      for (let b = 0; b < 256; b++) {
+        const r = R.subtrahiere(a, b, 8);
+        pruefe({ a, b, was: "ergebnis" }, r.ergebnis, new Uint8Array([a - b])[0]);
+        pruefe({ a, b, was: "negB" }, r.negB, new Uint8Array([-b])[0]);
+        // ohne Vorzeichen: Übertrag 1 genau dann, wenn a ≥ b (für b = 0 ist −b = 0, kein Übertrag)
+        if (b !== 0) pruefe({ a, b, was: "uebertrag" }, r.uebertrag, a >= b ? 1 : 0);
+        const echt = new Int8Array([a])[0] - new Int8Array([b])[0];
+        pruefe({ a, b, was: "ueberlauf" }, r.ueberlauf, echt !== new Int8Array([r.ergebnis])[0]);
+      }
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("schiebe: links wie << mit Maske, rechts wie >>>", () => {
+    const { liste, pruefe } = abweichungen();
+    for (let muster = 0; muster < 256; muster++) {
+      const l = R.schiebe(muster, 8, "links");
+      pruefe({ muster, links: "ergebnis" }, l.ergebnis, (muster << 1) & 0xff);
+      pruefe({ muster, links: "heraus" }, l.heraus, muster >>> 7);
+      const r = R.schiebe(muster, 8, "rechts");
+      pruefe({ muster, rechts: "ergebnis" }, r.ergebnis, muster >>> 1);
+      pruefe({ muster, rechts: "heraus" }, r.heraus, muster & 1);
+    }
+    expect(liste).toEqual([]);
+  });
+});

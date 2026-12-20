@@ -130,4 +130,5 @@ function draw() {
   textAlign(LEFT, TOP);
   text(erklaerung(s), 16, 298, width - 32, 60);
   textAlign(CENTER, CENTER);
+  beschreibe(`A = ${a}, B = ${b}, Schritt ${s} von 4. ${erklaerung(s)}`);
 }

@@ -143,6 +143,16 @@ function draw() {
   textAlign(LEFT, TOP);
   text(hinweis || unten(e), 16, 262, width - 32, 72);
   textAlign(CENTER, CENTER);
+  for (let stelle = 0; stelle < BITS; stelle++) {
+    klickziel(`A ${2 ** stelle}`, xVon(stelle), Y_A_EIN);
+    klickziel(`B ${2 ** stelle}`, xVon(stelle), Y_B_EIN);
+  }
+  const urteil = (b) => (b.ok ? "stimmt" : op === "durch2" ? "falsch" : "Überlauf");
+  beschreibe(
+    `${OPS.find((o) => o[0] === op)[1]}: Ergebnis ${Rechnen.gruppiere(Rechnen.zuBasis(e.ergebnis, 2, BITS))}. ` +
+    `Ohne Vorzeichen: ${e.ohne.rechnung}, ${urteil(e.ohne)}. Mit Vorzeichen: ${e.mit.rechnung}, ${urteil(e.mit)}.` +
+    (hinweis ? ` Hinweis: ${hinweis}` : ""),
+  );
 }
 
 function deutung(x, y, titel, bereich, [wa, wb, we], bewertung) {

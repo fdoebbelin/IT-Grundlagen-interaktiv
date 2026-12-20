@@ -23,6 +23,8 @@ canvas { display: block; border-radius: 6px; }
 #fehler { order: 99; font: 12px/1.4 monospace; white-space: pre-wrap; }
 #fehler:empty { display: none; }
 .fehler { color: var(--falsch); }
+/* Zustand als Text: unsichtbar, aber für Bildschirmleser und Tests lesbar */
+.zustand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Bedienleiste: Knöpfe, Regler, Auswahl, Eingabefelder */
 .leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }

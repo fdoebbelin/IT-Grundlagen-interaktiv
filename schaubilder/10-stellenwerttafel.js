@@ -84,7 +84,13 @@ function draw() {
   textStyle(NORMAL);
   textSize(17);
   const teile = Rechnen.zerlegung(zahl, 10, 4);
-  text(teile.map((t) => `${t.ziffer} · ${Rechnen.deutsch(t.stellenwert)}`).join(" + ") + ` = ${Rechnen.deutsch(zahl)}`, width / 2, height - 52);
+  const zerlegt = teile.map((t) => `${t.ziffer} · ${Rechnen.deutsch(t.stellenwert)}`).join(" + ") + ` = ${Rechnen.deutsch(zahl)}`;
+  text(zerlegt, width / 2, height - 52);
+  beschreibe(`Zahl ${zahl}: ${zerlegt}`);
+  for (let i = 0; i < 4; i++) {
+    klickziel(`${SPALTEN[i].name} ▲`, spaltenX(i), Y_HOCH);
+    klickziel(`${SPALTEN[i].name} ▼`, spaltenX(i), Y_RUNTER);
+  }
   fill(FARBE.hell);
   textSize(15);
   text(teile.map((t) => `${t.ziffer} · 10${hoch(t.stelle)}`).join(" + "), width / 2, height - 24);

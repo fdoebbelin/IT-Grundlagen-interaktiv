@@ -1,0 +1,16 @@
+{
+  "$comment": "ENTWURF, noch nicht erprobt. Rechte der Testsitzung: schreibt nur in tests/, liest keine Schaubilder und keine Module (sie entstehen ja erst). Start aus dem Kursordner: claude --settings tests/tdg/pruefung.settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./schaubilder/[0-9]*.js)",
+      "Read(./[0-9]*.md)",
+      "Edit(./schaubilder/**)",
+      "Edit(./werkzeuge/**)",
+      "Edit(./*.md)",
+      "Write(./schaubilder/**)",
+      "Write(./werkzeuge/**)",
+      "Write(./*.md)"
+    ],
+    "ask": ["Bash"]
+  }
+}

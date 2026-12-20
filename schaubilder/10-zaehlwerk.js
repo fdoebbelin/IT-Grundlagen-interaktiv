@@ -94,7 +94,9 @@ function draw() {
   const groesster = String(basis - 1).repeat(ROLLEN) + (basis === 10 ? "" : `${tief(basis)} = ${Rechnen.deutsch(basis ** ROLLEN - 1)}`);
   text(`Ziffern auf jeder Rolle: 0 bis ${basis - 1}.  Größter Stand: ${groesster}`, width / 2, 240);
 
-  if (millis() - ueberlauf < 2500) {
+  const voll = millis() - ueberlauf < 2500;
+  beschreibe(`Basis ${basis}, Zählerstand ${stand}, im Zehnersystem ${zahl}.` + (voll ? " Überlauf: Das Zählwerk beginnt wieder bei 0." : ""));
+  if (voll) {
     fill(FARBE.falsch);
     textStyle(BOLD);
     text("Überlauf: Das Zählwerk ist voll und beginnt wieder bei 0.", width / 2, 272);

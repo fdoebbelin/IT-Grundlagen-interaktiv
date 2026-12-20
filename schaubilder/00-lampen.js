@@ -26,6 +26,8 @@ function draw() {
   textSize(16);
   textStyle(NORMAL);
   text(`Es leuchten ${leuchten} von ${anzahl} Lampen. Klicke auf eine Lampe, um sie umzuschalten.`, width / 2, 135);
+  for (let i = 0; i < anzahl; i++) klickziel(`Lampe ${i + 1}`, xVon(i), 65);
+  beschreibe(`Es leuchten ${leuchten} von ${anzahl} Lampen.`);
 }
 
 function mousePressed() {

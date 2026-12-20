@@ -1,0 +1,17 @@
+{
+  "name": "it-grundlagen-tests",
+  "private": true,
+  "description": "Testsuite des Kurses IT-Grundlagen zum Anfassen (Playwright Test)",
+  "scripts": {
+    "test": "playwright test",
+    "test:einheit": "playwright test --project=einheit",
+    "test:aufbau": "playwright test --project=aufbau",
+    "test:schaubilder": "playwright test --project=schaubilder",
+    "test:kursseite": "playwright test --project=kursseite",
+    "test:ui": "playwright test --ui",
+    "bericht": "playwright show-report bericht"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

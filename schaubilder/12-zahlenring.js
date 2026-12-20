@@ -110,6 +110,8 @@ function draw() {
   text("16 Muster", MX, MY + 8);
 
   rechtsZeichnen(unterwegs);
+  for (let i = 0; i < ANZAHL; i++) klickziel(`Muster ${Rechnen.zuBasis(i, 2, BITS)}`, ...punkt(i, R));
+  beschreibe(`Speicher ${Rechnen.zuBasis(wert, 2, BITS)} = ${wert}. ${beschreibung(unterwegs)}`);
 }
 
 function rechtsZeichnen(unterwegs) {

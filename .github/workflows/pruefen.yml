@@ -1,7 +1,7 @@
 name: Module prüfen
 
-# Testet die Rechenfunktionen der Schaubilder (werkzeuge/rechnen.test.js),
-# führt Module als Notebook aus und lädt jedes Schaubild in Chromium
+# Testet die Rechenfunktionen der Schaubilder und den Aufbau der Module
+# (tests/, nur die Projekte ohne Browser), führt Module als Notebook aus und lädt jedes Schaubild in Chromium
 # (werkzeuge/pruefen.py). Fehler erscheinen als Anmerkung an der Datei.
 #
 # Geprüft wird nur, was eine Änderung betreffen kann (werkzeuge/auswahl.py):
@@ -32,8 +32,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Rechenfunktionen testen
-        run: node --test werkzeuge/rechnen.test.js
+      # Die Browsertests in tests/ laufen nur lokal (tests/README.md).
+      - name: Rechenfunktionen und Aufbau testen
+        working-directory: tests
+        run: |
+          npm ci
+          npx playwright test --project=einheit --project=aufbau
       - name: Betroffene Module auswählen
         id: auswahl
         env:

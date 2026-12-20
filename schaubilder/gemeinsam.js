@@ -38,6 +38,29 @@ const hoch = (n) => String(n).replace(/\d/g, (z) => _HOCH[z]).replace("-", "⁻"
 /** Tiefgestellte Ziffern, etwa "1011" + tief(2) → "1011₂". */
 const tief = (n) => String(n).replace(/\d/g, (z) => _TIEF[z]);
 
+// ---------- Schnittstelle für Bildschirmleser und Tests ----------
+// Was auf der Leinwand steht, sehen Bildschirmleser und Tests nicht. Deshalb
+// beschreibt jedes Schaubild seinen Zustand zusätzlich als Text, und Stellen
+// auf der Leinwand, die man anklicken kann, bekommen einen Namen.
+
+let _zustand = null;
+const KLICKZIELE = {};
+
+/** Schreibt den Zustand als Text in #zustand (unsichtbar, für Bildschirmleser und Tests). */
+function beschreibe(textInhalt) {
+  if (!_zustand) {
+    _zustand = createDiv("").id("zustand").addClass("zustand");
+    _zustand.attribute("role", "status");
+    _zustand.attribute("aria-live", "polite");
+  }
+  if (_zustand.elt.textContent !== textInhalt) _zustand.elt.textContent = textInhalt;
+}
+
+/** Meldet eine anklickbare Stelle der Leinwand unter einem Namen, etwa „Bit 128“. */
+function klickziel(name, x, y) {
+  KLICKZIELE[name] = { x, y };
+}
+
 // ---------- Bedienelemente (HTML) ----------
 
 let _leiste = null;
@@ -181,8 +204,9 @@ function pfeil(x1, y1, x2, y2, farbe = FARBE.text, dicke = 2) {
  * Das höchstwertige Bit steht links. wert ist die dargestellte Zahl.
  */
 class Bitreihe {
-  constructor({ x, y, anzahl = 8, abstand = 64, groesse = 44, wert = 0, stellenwerte = true, potenzen = true, schrift = 15, beiAenderung = () => {} }) {
-    Object.assign(this, { x, y, anzahl, abstand, groesse, stellenwerte, potenzen, schrift, beiAenderung });
+  constructor({ x, y, anzahl = 8, abstand = 64, groesse = 44, wert = 0, stellenwerte = true, potenzen = true, schrift = 15, name = "Bit", beiAenderung = () => {} }) {
+    Object.assign(this, { x, y, anzahl, abstand, groesse, stellenwerte, potenzen, schrift, name, beiAenderung });
+    for (let stelle = 0; stelle < anzahl; stelle++) klickziel(`${name} ${2 ** stelle}`, this.xVon(stelle), y);
     this.wert = wert;
   }
 

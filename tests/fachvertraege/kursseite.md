@@ -1,0 +1,49 @@
+# Fachvertrag: Kursseite
+
+> **Stand:** nachträglich aus dem Bestand beschrieben, Entwurf zur Prüfung durch die Kursleitung · **geprüft von:** – · **Datum:** 20.12.2026
+>
+> Grundlage von `tests/kursseite/kursseite.spec.js`. Gemeint ist die gebaute Seite in `_site/`, wie GitHub Pages sie ausliefert.
+
+## Zweck
+
+Lernende öffnen den Kurs im Browser, ohne etwas zu installieren. Die Startseite macht neugierig und zeigt, welche Module fertig sind. Jedes fertige Modul öffnet sich als Seite, auf der alle Schaubilder von selbst erscheinen und kein Code zu sehen ist. Wer den Code sehen will, kommt in JupyterLab.
+
+## Startseite
+
+- **Kopf:** Kurstitel als Überschrift, ein Link „Mit Modul NN starten →“ (das erste fertige Fachmodul), eine Zeile „f von g Modulen fertig“.
+- **Byte:** acht Lampen als Knöpfe („Bit für 1“ … „Bit für 128“) mit Dezimal- und Binäranzeige. Es zählt von selbst hoch, solange niemand eine Lampe anklickt und die Person keine reduzierte Bewegung eingestellt hat. Nach dem ersten Klick steht es still und stellt die Aufgabe „Stell die Zahl 42 ein.“
+  - Ist die Zahl erreicht: „Geschafft: 42 = 32 + 8 + 2. Wie das funktioniert, zeigt Modul 10.“ und ein Knopf „Nächste Zahl“.
+  - Die Zahlen folgen der Reihe 42, 100, 255, 7, 128, 200, 13 und beginnen dann von vorn.
+- **Lernkarte:** die Blöcke aus PLANUNG.md. Fertige Module sind Karten mit Vorschaubild, Nummer, Titel, Inhalt und AP1-Bezug und verlinken das Modul. Geplante Module stehen gestrichelt und ohne Link.
+- **Fuß:** AP1-Legende, Link „in JupyterLab mit Code“, Link auf GitHub.
+
+## Modulseiten (Voici)
+
+- Jedes fertige Modul ist unter `voici/render/NN Titel.html` erreichbar.
+- Nach dem Laden erscheinen alle Schaubilder des Moduls (eines je `%schaubild`-Zeile), ohne dass jemand etwas ausführen muss. Das darf beim ersten Öffnen bis etwa eine Minute dauern.
+- Codezellen sind nicht zu sehen, es gibt keine Fehlerausgaben, und kein Schaubild zeigt eine rote Fehlerzeile.
+- Lösungen sind eingeklappt und lassen sich aufklappen.
+- Oben steht ein Link „← Alle Module“ zurück zur Startseite.
+
+## JupyterLab
+
+- Der Link im Fuß öffnet JupyterLab mit einem Modul als Notebook. Die Codezellen sind dort sichtbar.
+
+## Nicht-Ziele
+
+Kein Speichern von Fortschritt zwischen Besuchen (geplant als Idee 5 in HANDOFF.md). Keine Anmeldung. Keine Suche.
+
+## Schnittstelle
+
+| Art | Name oder Kennung | Bedeutung |
+|---|---|---|
+| Link | „Mit Modul NN starten →“ | Kopf |
+| Element | `.kopf .stand` | `{f} von {g} Modulen fertig · …` |
+| Knöpfe | „Bit für 1“ … „Bit für 128“, `aria-pressed` | Lampen des Bytes |
+| Element | `#dezimal`, `#binaer` | `{z}` und `{xxxx xxxx}₂` |
+| Element | `#aufgabe` | Aufgabe und Rückmeldung |
+| Knopf | „Nächste Zahl“ | nach gelöster Aufgabe |
+| Karten | `ul.fertig a` mit `.nr`, `.name`, `img` | fertige Module |
+| Link | „← Alle Module“ | auf jeder Modulseite |
+| Element | `iframe.schaubild` | ein Schaubild auf der Modulseite |
+| Link | „in JupyterLab mit Code“ | Fuß |

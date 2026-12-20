@@ -180,6 +180,11 @@ function draw() {
   textAlign(LEFT, TOP);
   text(erklaerung(s), 16, 322, width - 32, 48);
   textAlign(CENTER, CENTER);
+  for (let stelle = 0; stelle < BITS; stelle++) {
+    klickziel(`A ${2 ** stelle}`, xVon(stelle), Y_A);
+    klickziel(`B ${2 ** stelle}`, xVon(stelle), Y_B);
+  }
+  beschreibe(`A = ${a}, B = ${b}, Schritt ${s} von ${BITS + 1}. ${erklaerung(s)}`);
 }
 
 function mousePressed() {

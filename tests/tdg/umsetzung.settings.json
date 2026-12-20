@@ -1,0 +1,16 @@
+{
+  "$comment": "ENTWURF, noch nicht erprobt. Rechte der Umsetzungssitzung: Fachvertrag lesen, Tests weder lesen noch ändern, jede Shell-Anfrage bestätigen (cat oder git diff würden die Lesesperre umgehen). Start aus dem Kursordner: claude --settings tests/tdg/umsetzung.settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./tests/einheit/**)",
+      "Read(./tests/aufbau/**)",
+      "Read(./tests/schaubilder/**)",
+      "Read(./tests/kursseite/**)",
+      "Read(./tests/hilfen/**)",
+      "Read(./tests/tdg/pruefkontext.md)",
+      "Edit(./tests/**)",
+      "Write(./tests/**)"
+    ],
+    "ask": ["Bash"]
+  }
+}

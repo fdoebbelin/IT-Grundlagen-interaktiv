@@ -105,6 +105,8 @@ function draw() {
   marke(x, FARBE.daten, s >= 2 && neg === x ? "x = −x" : "x", false);
 
   rechtsZeichnen(s, inv, neg);
+  for (let i = 0; i < ANZAHL; i++) klickziel(`Muster ${muster(i)}`, ...punkt(i, R));
+  beschreibe(`x = ${zt(vz(x))}, Schritt ${s} von 2. ${erklaerung(s, inv, neg)}`);
 }
 
 function zeile(y, titel, m, sichtbar, farbe) {

@@ -86,4 +86,5 @@ function draw() {
     text(b.wofuer, 392, y);
   }
   textAlign(CENTER, CENTER);
+  beschreibe(`${n} Bit: ${Rechnen.deutsch(anzahl)} Bitmuster, Zahlen 0 bis ${Rechnen.deutsch(anzahl - 1)}.`);
 }

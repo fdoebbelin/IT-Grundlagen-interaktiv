@@ -61,6 +61,7 @@ function draw() {
     textStyle(BOLD);
     text(hinweis, width / 2, 270);
   }
+  beschreibe(`Bitmuster ${Rechnen.gruppiere(Rechnen.zuBasis(z, 2, BITS))} = ${z}.` + (hinweis ? ` Hinweis: ${hinweis}` : ""));
 }
 
 function mousePressed() {

@@ -32,6 +32,7 @@ function draw() {
   textSize(17);
   const summe = summanden.length > 1 ? `= ${summanden.join(" + ")} ` : "";
   text(`${summe}= ${Rechnen.deutsch(reihe.wert)}${tief(10)}`, width / 2, 236);
+  beschreibe(`Bitmuster ${Rechnen.gruppiere(binaer)} = ${reihe.wert}`);
 }
 
 function mousePressed() {
