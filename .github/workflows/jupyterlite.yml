@@ -30,8 +30,11 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
       - uses: astral-sh/setup-uv@v6
+      # Chromium fotografiert das Gesamtbild jedes Moduls für die Startseite.
+      - name: Browser für Vorschaubilder installieren
+        run: uv run --group lite --group pruefen playwright install --with-deps chromium
       - name: Kursseite bauen
-        run: uv run --group lite python werkzeuge/lite_bauen.py
+        run: uv run --group lite --group pruefen python werkzeuge/lite_bauen.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

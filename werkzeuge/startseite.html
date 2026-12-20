@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$titel</title>
+<!-- Vorlage für _site/index.html, wird von werkzeuge/lite_bauen.py gefüllt. -->
+$konfiguration
+<style>
+  :root {
+    --text: #222; --hell: #5f5f5f; --flaeche: #f6f6f4; --rahmen: #dcdcd8;
+    --betont: #2f6fd6; --an: #f2b705; --nacht: #1d2633;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--text); background: var(--flaeche); }
+  a { color: var(--betont); }
+  .breite { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+
+  /* Kopf mit dem Byte */
+  .kopf { background: var(--nacht); color: #fff; padding: 40px 0 44px; }
+  .kopf .breite { display: grid; grid-template-columns: 1fr 420px; gap: 36px; align-items: center; }
+  .kopf h1 { font-size: 38px; line-height: 1.15; margin: 0 0 12px; }
+  .kopf h1 span { color: var(--an); }
+  .kopf p { color: #cfd6df; margin: 0 0 20px; font-size: 17px; }
+  .los { display: inline-block; background: var(--an); color: var(--nacht); font-weight: 700;
+         padding: 10px 18px; border-radius: 8px; text-decoration: none; }
+  .los:hover, .los:focus-visible { background: #ffd23f; outline: none; }
+  .stand { display: block; margin-top: 14px; font-size: 14px; color: #9fb0c3; }
+
+  .byte { background: #26323f; border: 1px solid #3a4858; border-radius: 14px; padding: 18px 18px 16px; }
+  .byte .titel { font-size: 13px; color: #9fb0c3; margin: 0 0 10px; }
+  .reihe { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; text-align: center; }
+  .reihe .wert { font-size: 12px; color: #9fb0c3; font-variant-numeric: tabular-nums; }
+  .lampe { aspect-ratio: 1; width: 100%; border-radius: 50%; border: 2px solid #6b7785;
+           background: #3c4754; color: #9fb0c3; font: 700 16px/1 system-ui, sans-serif;
+           cursor: pointer; transition: background .15s, box-shadow .15s; }
+  .lampe[aria-pressed="true"] { background: var(--an); border-color: #ffd23f; color: var(--nacht);
+           box-shadow: 0 0 14px 3px rgba(242, 183, 5, .55); }
+  .lampe:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .zahl { margin: 14px 0 6px; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .zahl small { font-size: 15px; font-weight: 400; color: #9fb0c3; margin-left: 8px; }
+  #aufgabe { margin: 0; min-height: 3em; color: #e6ebf0; font-size: 15px; }
+  #aufgabe a { color: #ffd23f; }
+  #aufgabe button { margin-left: 6px; font: inherit; font-size: 14px; padding: 2px 10px; border-radius: 6px;
+           border: 1px solid #6b7785; background: transparent; color: #fff; cursor: pointer; }
+
+  /* Lernkarte */
+  .karte { padding: 36px 0 8px; }
+  .karte > .breite > p { margin: 0 0 8px; color: var(--hell); }
+  .block { margin: 26px 0 0; padding-left: 16px; border-left: 6px solid var(--farbe); }
+  .block h2 { font-size: 21px; margin: 0 0 12px; }
+  .block h2 .kennung { color: var(--hell); font-weight: 400; margin-right: 6px; }
+  .fertig { list-style: none; padding: 0; margin: 0 0 12px; display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .fertig a { display: flex; flex-direction: column; height: 100%; background: #fff; border: 1px solid var(--rahmen);
+              border-radius: 12px; overflow: hidden; color: inherit; text-decoration: none;
+              transition: transform .12s, box-shadow .12s; }
+  .fertig a:hover, .fertig a:focus-visible { transform: translateY(-2px); outline: none;
+              box-shadow: 0 6px 18px rgba(0, 0, 0, .12), 0 0 0 2px var(--farbe); }
+  .fertig img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: contain; padding: 6px;
+                background: #f6f6f4; border-bottom: 1px solid var(--rahmen); }
+  .fertig .text { padding: 12px 14px 14px; }
+  .nr { font-variant-numeric: tabular-nums; color: var(--hell); margin-right: 6px; }
+  .name { font-weight: 650; font-size: 17px; }
+  .ap1 { float: right; color: #b88a00; letter-spacing: 1px; }
+  .inhalt { display: block; color: #555; font-size: 14px; margin-top: 4px; }
+  .bald { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .bald li { padding: 4px 10px; border: 1px dashed #c4c4bf; border-radius: 999px; font-size: 14px; color: var(--hell); }
+  .bald li .nr { margin-right: 4px; }
+
+  .fuss { padding: 32px 0 48px; font-size: 14px; color: var(--hell); }
+
+  @media (max-width: 820px) {
+    .kopf .breite { grid-template-columns: 1fr; }
+    .kopf h1 { font-size: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lampe, .fertig a { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header class="kopf">
+  <div class="breite">
+    <div>
+      <h1>IT-Grundlagen <span>zum Anfassen</span></h1>
+      <p>Wie rechnet ein Prozessor, wie findet ein Paket seinen Weg, warum hat ein Byte genau 256 Werte?
+      Jedes Modul erklärt ein Thema mit Schaubildern zum Anklicken und Durchspielen, passend zu Teil 1
+      der Abschlussprüfung für Fachinformatikerinnen und Fachinformatiker.</p>
+      <a class="los" href="$start_url">Mit Modul $start_nr starten →</a>
+      <span class="stand">$fertig von $geplant Modulen fertig · Beim ersten Öffnen eines Moduls dauert es einige Sekunden, bis die Schaubilder erscheinen.</span>
+    </div>
+    <div class="byte" role="group" aria-labelledby="byte-titel">
+      <p class="titel" id="byte-titel">Ein Byte: acht Lampen, jede ist ein Bit. Klick sie an!</p>
+      <div class="reihe" id="werte" aria-hidden="true"></div>
+      <div class="reihe" id="lampen" style="margin-top: 4px"></div>
+      <div class="zahl"><span id="dezimal">0</span><small id="binaer">0000 0000₂</small></div>
+      <p id="aufgabe" aria-live="polite"></p>
+    </div>
+  </div>
+</header>
+
+<main class="karte">
+  <div class="breite">
+    <p>Die Module bauen aufeinander auf, jeder Block beginnt bei einer runden Nummer. Gestrichelt sind Module, die noch entstehen.</p>
+$bloecke
+  </div>
+</main>
+
+<footer class="fuss">
+  <div class="breite">
+    AP1-Bezug: ●●● kommt in der Prüfung häufig vor · ●● hilft beim Verstehen · ● Vertiefung<br>
+    Wie die Schaubilder programmiert sind, zeigt dieselbe Sammlung <a href="lab/index.html?path=$lab_pfad">in JupyterLab mit Code</a>.
+    Quelltext und Themenplan stehen auf <a href="$github">GitHub</a>.
+  </div>
+</footer>
+
+<script>
+// Das Byte im Kopf: zählt von selbst, bis jemand eine Lampe anklickt.
+// Danach stellt es kleine Aufgaben.
+(() => {
+  const ZIELE = [42, 100, 255, 7, 128, 200, 13];
+  const werte = document.getElementById("werte");
+  const lampen = document.getElementById("lampen");
+  const dezimal = document.getElementById("dezimal");
+  const binaer = document.getElementById("binaer");
+  const aufgabe = document.getElementById("aufgabe");
+  const knoepfe = [];
+  let wert = 0, ziel = 0, uhr = null;
+
+  for (let stelle = 7; stelle >= 0; stelle--) {
+    const w = document.createElement("span");
+    w.className = "wert";
+    w.textContent = 2 ** stelle;
+    werte.append(w);
+    const k = document.createElement("button");
+    k.className = "lampe";
+    k.type = "button";
+    k.setAttribute("aria-label", "Bit für " + 2 ** stelle);
+    k.addEventListener("click", () => { anhalten(); setze(wert ^ (2 ** stelle)); pruefe(); });
+    lampen.append(k);
+    knoepfe[stelle] = k;
+  }
+
+  function setze(neu) {
+    wert = neu;
+    for (let stelle = 0; stelle < 8; stelle++) {
+      const an = Math.floor(wert / 2 ** stelle) % 2 === 1;
+      knoepfe[stelle].setAttribute("aria-pressed", an);
+      knoepfe[stelle].textContent = an ? "1" : "0";
+    }
+    const bits = wert.toString(2).padStart(8, "0");
+    dezimal.textContent = wert;
+    binaer.textContent = bits.slice(0, 4) + " " + bits.slice(4) + "₂";
+  }
+
+  function neueAufgabe() {
+    aufgabe.textContent = "Stell die Zahl " + ZIELE[ziel] + " ein.";
+  }
+
+  function pruefe() {
+    if (wert !== ZIELE[ziel]) return neueAufgabe();
+    const teile = [];
+    for (let stelle = 7; stelle >= 0; stelle--) if (wert & (2 ** stelle)) teile.push(2 ** stelle);
+    aufgabe.innerHTML = "Geschafft: " + wert + (teile.length > 1 ? " = " + teile.join(" + ") : "") +
+      ". Wie das funktioniert, zeigt <a href=\"$byte_url\">Modul $byte_nr</a>.";
+    const weiter = document.createElement("button");
+    weiter.type = "button";
+    weiter.textContent = "Nächste Zahl";
+    weiter.addEventListener("click", () => { ziel = (ziel + 1) % ZIELE.length; neueAufgabe(); });
+    aufgabe.append(weiter);
+  }
+
+  function anhalten() {
+    if (uhr === null) return;
+    clearInterval(uhr);
+    uhr = null;
+  }
+
+  setze(0);
+  aufgabe.textContent = "Es zählt gerade von selbst hoch. Klick eine Lampe an, dann bekommst du eine Aufgabe.";
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    uhr = setInterval(() => setze((wert + 1) % 256), 700);
+  }
+})();
+</script>
+</body>
+</html>

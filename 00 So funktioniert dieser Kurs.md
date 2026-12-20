@@ -20,6 +20,8 @@ Der Kurs richtet sich an angehende Fachinformatikerinnen und Fachinformatiker un
 
 **Einstieg · AP1 ●**
 
+<!-- vorschau: 00-eva -->
+
 ## Lernziele
 
 - Du öffnest ein Modul und bringst seine Schaubilder zum Laufen.

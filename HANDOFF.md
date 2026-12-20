@@ -15,7 +15,12 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 - `rechnen.js` hat neue Funktionen für feste Bitbreite (`begrenze`, `addiere`, `mitVorzeichen`, `invertiere`, `zweierkomplement`, `bereichMitVorzeichen`, `subtrahiere`, `schiebe`). Die Tests vergleichen sie mit `Int8Array`, `Uint8Array` und Bitoperatoren von JavaScript (12 Tests).
 - Das Gesamtbild von Modul 12 weicht vom Plan ab („Rechenwerk auf Papier“): Die wandernden Überträge zeigt schon Teil 1. Das Gesamtbild zeigt dafür, dass dasselbe Bitmuster in einer Deutung stimmt und in der anderen überläuft. PLANUNG.md ist angepasst.
 
+- Neue Startseite (`werkzeuge/startseite.html`): dunkler Kopf mit einem Byte, das von selbst zählt und nach dem ersten Klick Aufgaben stellt, Lernkarte aller acht Blöcke aus PLANUNG.md (fertige Module als Karten mit Vorschaubild, geplante gestrichelt), „3 von 42 Modulen fertig“. Die Vorschaubilder fotografiert Chromium beim Bau, der Pages-Workflow installiert ihn dafür.
+- Weitere Vorschläge für die Startseite, noch nicht umgesetzt: drei Einstiegsfragen mit Links zu den Modulen, Fortschritt im Browser merken (besuchte Module, Trainer-Ergebnisse).
+
 Gelernt:
+
+- p5.js startet nur beim ersten Laden einer Seite. Für mehrere Schaubilder nacheinander je eine frische Playwright-Seite öffnen, nicht `set_content` wiederverwenden.
 
 - Codeblöcke mit ```` ```text ```` in Lösungen meiden (Jupytext könnte Zellen daraus machen). Schriftliche Rechnungen stehen als `<pre>` im `<details>`-Block und werden in Voici richtig ausgerichtet.
 - `python schaubild.py NAME` gibt das Innere des iframes aus, nicht eine Seite mit iframe. Für Vorschaubilder die Datei direkt laden.
@@ -26,7 +31,6 @@ Gelernt:
 Nach Priorität:
 
 1. **Pilot fortsetzen** (PLANUNG.md, Phase 1), je ein Modul: 23 Von-Neumann-Architektur, 24 Die CPU bei der Arbeit (Flags für Übertrag und Überlauf aufgreifen, Modul 12 verweist darauf), 26 CPU/GPU/NPU, 43 + 44 IPv4 und Subnetze (Subnetz-Rechnungen gegen Pythons `ipaddress` testen), 51 Compiler und Interpreter.
-2. **Startseite auffälliger gestalten** (Vorschläge an die Kursleitung vom 20. Dezember 2026, Entscheidung offen).
-3. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
-4. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung, Name des Mini-Rechners.
-5. Optional: die Kursseite in der CI im Browser testen. Bisher prüft die CI nur, dass der Bau gelingt.
+2. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
+3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung, Name des Mini-Rechners.
+4. Optional: die Kursseite in der CI im Browser testen. Bisher prüft die CI nur, dass der Bau gelingt.

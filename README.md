@@ -43,9 +43,11 @@ Wer sehen will, wie die Schaubilder entstehen, öffnet dieselben Module über de
 Die Seite wird bei jedem Push auf `main` von `.github/workflows/jupyterlite.yml` neu gebaut. Lokal bauen und ansehen:
 
 ```sh
-uv run --group lite python werkzeuge/lite_bauen.py
+uv run --group lite --group pruefen python werkzeuge/lite_bauen.py
 python -m http.server --directory _site
 ```
+
+Die Startseite entsteht aus `werkzeuge/startseite.html`. Die Blöcke und geplanten Module liest sie aus [PLANUNG.md](PLANUNG.md), Inhalt und AP1-Bezug der fertigen Module aus der Tabelle oben. Ihr Vorschaubild ist ein Foto des Gesamtbilds, das Chromium beim Bau aufnimmt. Ohne die Gruppe `pruefen` bleiben die Karten ohne Bild.
 
 ## Wie die Schaubilder im Notebook erscheinen
 

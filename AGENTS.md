@@ -29,7 +29,8 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
 | `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
 | `werkzeuge/lesebeispiele.py` | Fasst ```` ```javascript ````-Blöcke in `<!-- #region -->` ein |
-| `werkzeuge/lite_bauen.py` | Baut die Kursseite nach `_site/`: Startseite aus der Modultabelle der README, Module in Voici (läuft selbst, ohne Code), dieselben Module in JupyterLab mit eingeklappten Codezellen |
+| `werkzeuge/lite_bauen.py` | Baut die Kursseite nach `_site/`: Startseite mit Lernkarte und Vorschaubildern, Module in Voici (läuft selbst, ohne Code), dieselben Module in JupyterLab mit eingeklappten Codezellen |
+| `werkzeuge/startseite.html` | Vorlage der Startseite (`$`-Platzhalter), mit dem Byte zum Anklicken im Kopf |
 | `.github/workflows/pruefen.yml` | CI „Module prüfen“ bei jedem PR und Push auf `main` |
 | `.github/workflows/jupyterlite.yml` | Baut die Kursseite und veröffentlicht sie auf GitHub Pages bei jedem Push auf `main` |
 
@@ -46,7 +47,7 @@ uv run --group pruefen python werkzeuge/pruefen.py         # alle Module prüfen
 uv run --group pruefen python werkzeuge/pruefen.py "10 Stellenwertsysteme.md"
 uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main
 uv run python schaubild.py 10-bitlampen > vorschau.html    # Schaubild ohne Jupyter ansehen
-uv run --group lite python werkzeuge/lite_bauen.py         # Kursseite bauen (Voici + JupyterLite)
+uv run --group lite --group pruefen python werkzeuge/lite_bauen.py   # Kursseite bauen (Voici + JupyterLite)
 ```
 
 Passt die Chromium-Version von Playwright nicht zur Umgebung (etwa in Cloud-Sitzungen mit vorinstalliertem Browser), gibt `CHROMIUM=/pfad/zu/chrome` die ausführbare Datei an.
@@ -131,7 +132,7 @@ Eigene Dateien kommen nach `medien/` (noch nicht angelegt) mit Urheber und Lizen
 Bei neuen oder geänderten Modulen immer mitpflegen:
 
 - **README.md:** Modultabelle. Die Startseite der Kursseite liest daraus Name, Inhalt und AP1-Punkte, die Tabelle muss also fünf Spalten behalten.
-- **PLANUNG.md:** Status ✅, offene Punkte
+- **PLANUNG.md:** Status ✅, offene Punkte. Die Startseite liest daraus die Blöcke (Überschriften `### Block X – Titel (NN–NN)`) und die geplanten Module. Das Vorschaubild eines Moduls zeigt das Schaubild im Teil „Gesamtbild“, sonst das erste. Ein Kommentar `<!-- vorschau: NAME -->` im Modul wählt ein anderes (Modul 00 nutzt das).
 - **HANDOFF.md** am Ende der Sitzung
 
 ## Git-Arbeitsweise
