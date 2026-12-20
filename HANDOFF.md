@@ -4,16 +4,16 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 
 | | |
 |---|---|
-| Stand | 20.12.2026, 22:10 |
+| Stand | 20.12.2026, nach dem Zusammenführen |
 | Von Rechner | fedora.fritz.box |
-| Zweig | `modul-23` (Pull Request #1, CI grün, noch nicht zusammengeführt) |
+| Zweig | `main` (Pull Requests #1 und #2 zusammengeführt) |
 | Nicht committet | nein |
 | Chat-Protokoll | keins |
 
 ## Stand (20. Dezember 2026)
 
 - Das Gerüst steht (Phase 0 in [PLANUNG.md](PLANUNG.md)): `%schaubild`-Magie, gemeinsame Bausteine, getestete Rechenfunktionen, Prüfskript, CI, Bau der Kursseite.
-- Fertig sind Modul 00, 10, 12 und **neu 23 (Die Von-Neumann-Architektur)** mit zusammen 23 Schaubildern. Modul 23 liegt erst auf dem Zweig `modul-23`, auf `main` sind es noch 00, 10 und 12.
+- Fertig sind Modul 00, 10, 12 und **neu 23 (Die Von-Neumann-Architektur)** mit zusammen 23 Schaubildern.
 - Kursseite: https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/ (wird bei jedem Push auf `main` neu gebaut).
 - Testsuite `tests/`: 212 Tests, alle grün (mit lokal gebauter Kursseite). Kein TDG-Durchgang läuft, keine Worktrees.
 - Arbeitsweise: **ein Modul pro Auftrag**, Sitzungen beginnen mit `/pickup` und enden mit `/handoff`.
@@ -21,7 +21,7 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 ## Letzte Sitzung (20. Dezember 2026)
 
 - Umgebung auf fedora.fritz.box eingerichtet (`uv sync`, `npm ci`, Chromium für Playwright, Gruppe `pruefen`), Kursseite gebaut.
-- **Modul 23** gebaut, Commit `e05950e`, Pull Request https://github.com/fdoebbelin/IT-Grundlagen-interaktiv/pull/1:
+- **Modul 23** gebaut und über Pull Request #1 nach `main` gebracht. Nachtrag über #2: Lehrbuchverweis (Kersken, 10. Auflage, Abschnitte 4.1 und 4.2.1, in Modul 12 der Buchtitel angeglichen) und diese Übergabe.
   - `23 Die Von-Neumann-Architektur.md` mit fünf Teilen: Bausteine (Karten zuordnen), Busse (Lesen/Schreiben), Busbreite und Adressraum, ein Speicher für Befehle und Daten, Gesamtbild Von Neumann gegen Harvard im Takt-Vergleich. Dazu der Trainer `23-trainer` (Adressen, Speichergröße, Adressleitungen, Zugriffe).
   - Schaubilder `schaubilder/23-*.js`. Neue Funktionen in `rechnen.js`: `adressen`, `groesseText`, `liesGroesse`, `zugriffe`, `PROGRAMME`, `befehlText`, `fuehreAus`.
   - Fachvertrag `tests/fachvertraege/23-von-neumann-architektur.md` (Entwurf), Browsertests `tests/schaubilder/23.spec.js`, Einheitentests ergänzt. README und PLANUNG nachgetragen.
@@ -43,7 +43,7 @@ Gelernt:
 
 Nach Priorität:
 
-1. **Pull Request #1 (Modul 23) sichten und zusammenführen** (Kursleitung). Vorher klären:
+1. **Offene Fragen zu Modul 23 klären** (Kursleitung):
    - Taktmodell im Gesamtbild (ein Takt je Speicherzugriff, Rechnen kostenlos): so lassen?
    - Fachvertrag 23 freigeben („geprüft von“ eintragen).
 2. **Pilot fortsetzen mit Modul 24 Die CPU bei der Arbeit** auf neuem Zweig `modul-24`. Entscheiden: Übernimmt der Mini-Rechner die Befehle LADE, ADDIERE, SUBTRAHIERE, SPEICHERE, HALT aus `Rechnen.PROGRAMME` (Modul 23)? Name des Mini-Rechners klären (PLANUNG.md, offene Frage 3). Flags für Übertrag und Überlauf aus Modul 12 aufgreifen.
