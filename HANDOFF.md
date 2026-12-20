@@ -1,6 +1,6 @@
 # Übergabe: aktueller Stand und nächste Schritte
 
-Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neue Sitzung beginnt, liest sie nach [AGENTS.md](AGENTS.md). Wer eine Sitzung beendet, aktualisiert sie: Stand, erledigte Arbeiten (nur die letzte Sitzung), nächste Schritte. Ältere Sitzungen stehen in der Git-Geschichte.
+Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neue Sitzung beginnt, liest sie nach [AGENTS.md](AGENTS.md), am einfachsten mit `/pickup`. Wer eine Sitzung beendet, aktualisiert sie mit `/handoff`: Stand, erledigte Arbeiten (nur die letzte Sitzung), nächste Schritte. Ältere Sitzungen stehen in der Git-Geschichte.
 
 ## Stand (20. Dezember 2026)
 
@@ -16,6 +16,7 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 - Testschnittstelle in `gemeinsam.js`: `beschreibe(text)` schreibt den Zustand in ein unsichtbares `#zustand` (role=status, auch für Bildschirmleser), `klickziel(name, x, y)` meldet anklickbare Stellen der Leinwand. Alle Schaubilder rufen beides am Ende von `draw()` auf, `Bitreihe` meldet ihre Lampen selbst.
 - Fachverträge für 00, 10, 12 und die Kursseite, nachträglich aus dem Bestand beschrieben und als **Entwurf zur Prüfung durch die Kursleitung** markiert. Dazu Vorlage, Prüf- und Umsetzungskontext und Rechteeinstellungen für die beiden Sitzungen (Entwurf, noch nicht erprobt).
 - Leitfaden `tests/HERDR.md` für zwei Claude-Code-Sitzungen in herdr 0.9.5 auf Linux, nach der offiziellen Doku, die herdr-Befehle noch unerprobt. Dazu `tests/hilfen/fehlerprotokoll.js`: macht aus dem JSON-Bericht ein Protokoll mit „erwartet / beobachtet“ je Schaubild, ohne Testnamen und Testcode.
+- Skills `/pickup` und `/handoff` in `.claude/skills/` für Beginn und Ende einer Sitzung, mit Abgleich gegen GitHub für den Wechsel zwischen Cloud und Linux-Rechner. Sie erkennen die TDG-Rolle (Zweig `…-bau` = Umsetzung) und lassen dort Tests und HANDOFF.md in Ruhe.
 - `tests/README.md` erklärt Browsertests für Einsteiger: Locator, automatisches Warten, UI-Modus, Trace Viewer, Codegen, wackelige Tests.
 
 Gelernt:

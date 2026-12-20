@@ -305,7 +305,7 @@ uv run --group lite --group pruefen python werkzeuge/lite_bauen.py
 cd tests && npm test; cd ..
 ```
 
-HANDOFF.md aktualisieren, dann den Zweig hochladen und einen Pull Request öffnen (oder nach Absprache direkt auf `main`). Die CI muss grün sein.
+HANDOFF.md aktualisieren: in einer gewöhnlichen Sitzung im Kursordner (`claude`, ohne `--settings`) mit `/handoff`, nicht in `pruefer` oder `bau`. Was die beiden noch offen gemeldet haben, gibst du dort mit. Dann den Zweig hochladen und einen Pull Request öffnen (oder nach Absprache direkt auf `main`). Die CI muss grün sein.
 
 ```bash
 git push -u origin modul-23

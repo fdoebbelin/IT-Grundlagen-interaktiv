@@ -4,8 +4,9 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 
 ## Sitzungen beginnen und beenden
 
-- **Zu Beginn jeder Sitzung [HANDOFF.md](HANDOFF.md) lesen.** Dort stehen der aktuelle Stand, was zuletzt gemacht wurde, und die nächsten Schritte.
-- **Am Ende einer Sitzung HANDOFF.md aktualisieren:** Stand mit Datum, was in dieser Sitzung erledigt wurde und die nächsten Schritte nach Priorität. Ältere Sitzungen nicht stapeln, die Git-Geschichte reicht. Was dauerhaft geplant ist, gehört in PLANUNG.md.
+- **Zu Beginn jeder Sitzung [HANDOFF.md](HANDOFF.md) lesen.** Dort stehen der aktuelle Stand, was zuletzt gemacht wurde, und die nächsten Schritte. Der Skill `/pickup` (`.claude/skills/pickup/`) erledigt das mit: Abgleich mit GitHub, offene Zweige und Worktrees, schnelle Tests, Vorschlag für den nächsten Schritt.
+- **Am Ende einer Sitzung HANDOFF.md aktualisieren:** Stand mit Datum, was in dieser Sitzung erledigt wurde und die nächsten Schritte nach Priorität. Ältere Sitzungen nicht stapeln, die Git-Geschichte reicht. Was dauerhaft geplant ist, gehört in PLANUNG.md. Der Skill `/handoff` (`.claude/skills/handoff/`) führt durch Übergabe, Abgleich der Dokumentation, Prüfung und Push (nach Rückfrage).
+- In der Test- und der Umsetzungssitzung nach TDG ändert niemand HANDOFF.md. Beide Skills erkennen die Rolle und halten sich an ihre Grenzen.
 
 ## Das Projekt in Kürze
 
@@ -25,6 +26,7 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `schaubilder/gemeinsam.js` | Farbsprache `FARBE`, Bedienelemente (`leiste`, `knopf`, `regler`, `auswahl`, `eingabefeld`), `zeichneBit`, `kasten`, `pfeil`, `Bitreihe`, `Ablauf`, `Trainer`, Testschnittstelle `beschreibe`, `klickziel` |
 | `schaubilder/gemeinsam.css` | Stil der Bedienelemente und des Trainers |
 | `schaubilder/rechnen.js` | alle Rechenfunktionen, ohne p5.js, in Node getestet |
+| `.claude/skills/` | Skills `pickup` und `handoff` für Beginn und Ende einer Sitzung |
 | `tests/` | Testsuite mit Playwright Test: Einheit (`rechnen.js`), Aufbau der Module, Browsertests je Schaubild und der Kursseite, Fachverträge, TDG-Kontexte. Siehe `tests/README.md` und `tests/TDG.md` |
 | `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
 | `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
