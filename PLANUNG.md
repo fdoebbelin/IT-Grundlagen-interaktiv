@@ -82,8 +82,8 @@ Farbe nie allein: Jede Bedeutung steht zusätzlich als Text oder Symbol da (Farb
 **Geklärt im Pilot (Dezember 2026):**
 
 1. Der Pyodide-Kern in JupyterLite liest `schaubild.py` und `schaubilder/` aus dem Inhaltsordner. `%schaubild` läuft dort ohne Anpassung.
-2. Vorab ausgeführte Notebooks zeigen in JupyterLite **keine** Schaubilder: JupyterLab entfernt iframes aus Ausgaben, die nicht im eigenen Browser entstanden sind. Die Lernenden müssen einmal „Run All Cells“ wählen. Modul 00 erklärt das.
-3. Entscheidung vorerst: **JupyterLite wie im Schwesterkurs.** Eine statische Seite aus denselben Markdown-Dateien bleibt eine Option (siehe offene Fragen).
+2. Vorab ausgeführte Notebooks zeigen in JupyterLite **keine** Schaubilder: JupyterLab entfernt iframes aus Ausgaben, die nicht im eigenen Browser entstanden sind.
+3. Entscheidung: **Voici für die Lernenden, JupyterLite für Neugierige.** Voici führt jedes Notebook beim Öffnen im Browser aus und zeigt nur Text und Schaubilder, ohne Code und ohne Jupyter-Oberfläche. Eine eigene Startseite listet die Module. Dieselben Module stehen zusätzlich in JupyterLab bereit, mit eingeklappten Codezellen und „Run All Cells“.
 
 ---
 
@@ -212,7 +212,6 @@ Die verbindlichen Regeln für Texte, Schaubilder und Prüfung stehen in [AGENTS.
 
 ## 8. Offene Fragen
 
-1. **Statische Seite zusätzlich zu JupyterLite?** Da niemand Code ändert, wäre eine statische Seite (Schaubilder erscheinen sofort, läuft auf dem Handy, druckt gut) bequemer. Sie ließe sich aus denselben Markdown-Dateien bauen.
-2. **Fachrichtung:** Bleibt der Kurs fachrichtungsübergreifend (AP1 ist für alle gleich), oder kommen später Module für die AP2 hinzu?
-3. **Kaufmännische Themen** (Block G): ins Kernprogramm aufnehmen, weil sie in der AP1 viele Punkte bringen, oder bewusst draußen lassen?
-4. **Name des Mini-Rechners** in Modul 24 (Arbeitstitel „Kleiner Klaus“).
+1. **Fachrichtung:** Bleibt der Kurs fachrichtungsübergreifend (AP1 ist für alle gleich), oder kommen später Module für die AP2 hinzu?
+2. **Kaufmännische Themen** (Block G): ins Kernprogramm aufnehmen, weil sie in der AP1 viele Punkte bringen, oder bewusst draußen lassen?
+3. **Name des Mini-Rechners** in Modul 24 (Arbeitstitel „Kleiner Klaus“).

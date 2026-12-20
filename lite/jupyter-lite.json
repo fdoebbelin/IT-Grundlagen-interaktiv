@@ -1,6 +1,7 @@
 {
   "jupyter-lite-schema-version": 0,
   "jupyter-config-data": {
-    "appName": "IT-Grundlagen zum Anfassen"
+    "appName": "IT-Grundlagen zum Anfassen",
+    "disabledExtensions": ["jupyterlab-jupytext"]
   }
 }

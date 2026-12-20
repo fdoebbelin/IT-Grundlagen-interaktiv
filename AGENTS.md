@@ -29,9 +29,9 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
 | `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
 | `werkzeuge/lesebeispiele.py` | Fasst ```` ```javascript ````-Blöcke in `<!-- #region -->` ein |
-| `werkzeuge/lite_bauen.py` | Baut die JupyterLite-Seite nach `_site/`, Codezellen eingeklappt |
+| `werkzeuge/lite_bauen.py` | Baut die Kursseite nach `_site/`: Startseite aus der Modultabelle der README, Module in Voici (läuft selbst, ohne Code), dieselben Module in JupyterLab mit eingeklappten Codezellen |
 | `.github/workflows/pruefen.yml` | CI „Module prüfen“ bei jedem PR und Push auf `main` |
-| `.github/workflows/jupyterlite.yml` | Baut JupyterLite und veröffentlicht es auf GitHub Pages bei jedem Push auf `main` |
+| `.github/workflows/jupyterlite.yml` | Baut die Kursseite und veröffentlicht sie auf GitHub Pages bei jedem Push auf `main` |
 
 `*.ipynb`, `_site/`, `_lite_inhalt/`, `pruefung/` und `.pruefseiten/` sind erzeugt und stehen in `.gitignore`. Notebooks nie einchecken.
 
@@ -46,10 +46,12 @@ uv run --group pruefen python werkzeuge/pruefen.py         # alle Module prüfen
 uv run --group pruefen python werkzeuge/pruefen.py "10 Stellenwertsysteme.md"
 uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main
 uv run python schaubild.py 10-bitlampen > vorschau.html    # Schaubild ohne Jupyter ansehen
-uv run --group lite python werkzeuge/lite_bauen.py         # JupyterLite bauen
+uv run --group lite python werkzeuge/lite_bauen.py         # Kursseite bauen (Voici + JupyterLite)
 ```
 
 Passt die Chromium-Version von Playwright nicht zur Umgebung (etwa in Cloud-Sitzungen mit vorinstalliertem Browser), gibt `CHROMIUM=/pfad/zu/chrome` die ausführbare Datei an.
+
+Die Versionen der Gruppe `lite` in `pyproject.toml` sind bewusst festgelegt: `voici-core` 0.10 verlangt `jupyterlite-core` 0.7, und `jupyterlite-pyodide-kernel` ab 0.7.1 bricht unter Voici ab („Shared module @jupyterlab/pluginmanager doesn't exist“). Nach einem Update beide Seiten im Browser testen: ein Voici-Modul (Schaubilder erscheinen von selbst) und `lab/index.html` (Notebook öffnet sich). Die eigene Startseite muss den Block `jupyter-config-data` der ursprünglichen behalten, sonst startet JupyterLab nicht. Die Meldung „getter for the shared module is not a function“ in der Konsole stammt von der Jupytext-Erweiterung und ist harmlos.
 
 ## Format einer Moduldatei
 
@@ -128,7 +130,7 @@ Eigene Dateien kommen nach `medien/` (noch nicht angelegt) mit Urheber und Lizen
 
 Bei neuen oder geänderten Modulen immer mitpflegen:
 
-- **README.md:** Modultabelle
+- **README.md:** Modultabelle. Die Startseite der Kursseite liest daraus Name, Inhalt und AP1-Punkte, die Tabelle muss also fünf Spalten behalten.
 - **PLANUNG.md:** Status ✅, offene Punkte
 - **HANDOFF.md** am Ende der Sitzung
 

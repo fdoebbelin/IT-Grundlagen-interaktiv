@@ -42,16 +42,16 @@ Dieses Modul hat fünf Teile:
 
 ## Teil 1: Ein Modul öffnen
 
-Jedes Modul ist ein **Notebook**: eine Seite, die Text und kleine Programme mischt. Die Programme erzeugen die Schaubilder. Damit sie erscheinen, müssen sie einmal ausgeführt werden:
+Jedes Modul ist ein **Notebook**: eine Seite, die Text und kleine Programme mischt. Die Programme erzeugen die Schaubilder. Wie sie erscheinen, hängt davon ab, wo du das Modul öffnest:
 
-- Wähle im Menü **Run** den Punkt **Run All Cells** (in deutscher Oberfläche: **Ausführen → Alle Zellen ausführen**).
-- Nach ein paar Sekunden erscheinen die Schaubilder an ihren Stellen im Text.
+- **Auf der Kursseite im Browser** laufen die Programme von selbst. Beim ersten Öffnen eines Moduls dauert das einige Sekunden, weil der Browser zuerst Python lädt. Die Leiste oben führt mit **← Alle Module** zurück zur Übersicht.
+- **In JupyterLab**, ob auf dem eigenen Rechner oder über den Link „in JupyterLab mit Code“ auf der Kursseite, startest du sie selbst: Wähle im Menü **Run** den Punkt **Run All Cells** (in deutscher Oberfläche: **Ausführen → Alle Zellen ausführen**). Nach ein paar Sekunden erscheinen die Schaubilder an ihren Stellen im Text.
 
-Die Programme selbst sind eingeklappt. Du siehst an ihrer Stelle nur eine schmale Leiste. Neugierige finden den Code im Ordner `schaubilder/`. Für diesen Kurs brauchst du ihn nicht.
+Die Programme selbst siehst du auf der Kursseite gar nicht, in JupyterLab sind sie zu einer schmalen Leiste eingeklappt. Neugierige finden den Code im Ordner `schaubilder/` des Kurses. Für diesen Kurs brauchst du ihn nicht.
 
 Das erste Schaubild steht in Teil 2. Wenn dort eine Reihe Lampen erscheint, hat alles geklappt.
 
-> **Merke:** Erscheint kein Schaubild, führe alle Zellen aus. Steht unter einem Schaubild eine rote Zeile, ist etwas schiefgegangen. Meist hilft es, die Seite neu zu laden.
+> **Merke:** Erscheint kein Schaubild, warte einige Sekunden. In JupyterLab führst du alle Zellen aus. Steht unter einem Schaubild eine rote Zeile, ist etwas schiefgegangen. In beiden Fällen hilft meist, die Seite neu zu laden.
 
 ## Teil 2: Schaubilder bedienen
 
@@ -157,7 +157,7 @@ Kein Schaubild verlässt sich allein auf die Farbe. Was eine Farbe zeigt, steht 
 
 ## Auf einen Blick
 
-- Schaubilder erscheinen nach **Run → Run All Cells**.
+- Auf der Kursseite erscheinen die Schaubilder von selbst, in JupyterLab nach **Run → Run All Cells**.
 - Gelb heißt 1, grau heißt 0.
 - Ablaufsteuerung: ⏮ Anfang, ◀ zurück, ▶ weiter, ▶▶ abspielen.
 - **EVA-Prinzip:** Eingabe → Verarbeitung → Ausgabe

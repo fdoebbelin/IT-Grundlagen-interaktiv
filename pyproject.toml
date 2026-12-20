@@ -15,8 +15,11 @@ pruefen = [
     "playwright>=1.49",
 ]
 lite = [
-    "jupyterlite-core>=0.8",
-    "jupyterlite-pyodide-kernel>=0.8",
+    # voici-core 0.10 setzt jupyterlite-core 0.7 voraus. Der Pyodide-Kern 0.7.1
+    # und neuer braucht ein Oberflächenmodul, das Voici nicht mitbringt.
+    "jupyterlite-core>=0.7,<0.8",
+    "jupyterlite-pyodide-kernel==0.7.0",
+    "voici-core>=0.10",
     "jupytext>=1.16",
 ]
 

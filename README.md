@@ -4,6 +4,8 @@ Ein Kurs zu den Grundlagen der IT: Zahlensysteme, Rechnerarchitektur, Hardware, 
 
 Der Kurs richtet sich an angehende Fachinformatikerinnen und Fachinformatiker und deckt den Stoff von Teil 1 der Abschlussprüfung (AP1, „Einrichten eines IT-gestützten Arbeitsplatzes“) ab. Jedes Modul endet mit Übungen im Stil der Prüfung und, wo es passt, mit einem Trainer, der zufällige Aufgaben stellt und die Antwort prüft.
 
+**[Kurs im Browser öffnen](https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/)**, ohne Installation und ohne Anmeldung. Die Schaubilder erscheinen von selbst.
+
 Die Module sind Markdown-Dateien, die JupyterLab als Notebook öffnet.
 
 ## Module
@@ -33,15 +35,9 @@ Damit die Schaubilder erscheinen, im Menü **Run → Run All Cells** wählen. Mo
 
 ### Im Browser ohne Installation
 
-Der Kurs steht als [JupyterLite](https://jupyterlite.readthedocs.io/)-Seite auf GitHub Pages bereit:
+Die [Kursseite auf GitHub Pages](https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/) braucht nur einen Browser. Sie zeigt eine Übersicht der Module. Jedes Modul öffnet sich mit [Voici](https://github.com/voila-dashboards/voici): Das Notebook läuft beim Öffnen von selbst, der Code und die Bedienelemente von Jupyter bleiben verborgen. Python kommt über [Pyodide](https://pyodide.org/) in den Browser, deshalb dauert der erste Start einige Sekunden.
 
-**[Kurs im Browser öffnen](https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/lab/index.html?path=00%20So%20funktioniert%20dieser%20Kurs.ipynb)**
-
-JupyterLab läuft dort vollständig im Browser, Python kommt über Pyodide dazu. Hinweise:
-
-- Der erste Start dauert einige Sekunden, weil Python in den Browser geladen wird.
-- Damit die Schaubilder erscheinen, einmal **Run → Run All Cells** wählen. Die Codezellen sind eingeklappt. Vorab ausgeführte Notebooks helfen nicht: JupyterLab zeigt die Schaubilder aus Sicherheitsgründen erst, wenn die Zellen im eigenen Browser gelaufen sind.
-- Eigene Notizen speichert der Browser lokal. Wer ein Modul auf den Originalzustand zurücksetzen will, löscht es in der Dateiliste. Danach erscheint wieder die Fassung vom Server.
+Wer sehen will, wie die Schaubilder entstehen, öffnet dieselben Module über den Link auf der Kursseite in [JupyterLite](https://jupyterlite.readthedocs.io/), also JupyterLab im Browser. Dort sind die Codezellen eingeklappt, und die Schaubilder erscheinen nach **Run → Run All Cells**. Eigene Änderungen speichert der Browser lokal. Wer ein Modul auf den Originalzustand zurücksetzen will, löscht es in der Dateiliste. Danach erscheint wieder die Fassung vom Server.
 
 Die Seite wird bei jedem Push auf `main` von `.github/workflows/jupyterlite.yml` neu gebaut. Lokal bauen und ansehen:
 

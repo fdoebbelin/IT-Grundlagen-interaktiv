@@ -1,6 +1,6 @@
-name: JupyterLite auf GitHub Pages
+name: Kursseite auf GitHub Pages
 
-# Baut den Kurs als JupyterLite-Seite (werkzeuge/lite_bauen.py). Gebaut wird
+# Baut die Kursseite mit Voici und JupyterLite (werkzeuge/lite_bauen.py). Gebaut wird
 # immer, damit ein kaputter Bau auffällt. Veröffentlicht wird nur, wenn das
 # Repository öffentlich ist oder die Repository-Variable PAGES den Wert „an“
 # hat. GitHub Pages muss dafür eingeschaltet sein (Settings → Pages → Source:
@@ -30,7 +30,7 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
       - uses: astral-sh/setup-uv@v6
-      - name: JupyterLite-Seite bauen
+      - name: Kursseite bauen
         run: uv run --group lite python werkzeuge/lite_bauen.py
       - uses: actions/upload-pages-artifact@v3
         with:
