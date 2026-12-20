@@ -7,7 +7,7 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 - Das Gerüst steht (Phase 0 in [PLANUNG.md](PLANUNG.md)): `%schaubild`-Magie, gemeinsame Bausteine, getestete Rechenfunktionen, Prüfskript, CI, JupyterLite-Bau.
 - Fertig sind Modul 00 (So funktioniert dieser Kurs) und Modul 10 (Stellenwertsysteme) mit zusammen zehn Schaubildern.
 - Lokal sind alle Prüfungen grün: `node --test werkzeuge/rechnen.test.js` (7 Tests) und `pruefen.py` (2 Module, 10 Schaubilder, 0 Fehler).
-- Das Repository ist privat. GitHub Pages ist noch nicht eingeschaltet, der JupyterLite-Workflow baut deshalb nur und veröffentlicht nicht.
+- Das Repository ist öffentlich, GitHub Pages ist eingeschaltet (Quelle: GitHub Actions). Der Kurs steht unter https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/ bereit.
 
 ## Letzte Sitzung (20. Dezember 2026)
 
@@ -29,7 +29,6 @@ Gelernt:
 
 Nach Priorität:
 
-1. **CI auf GitHub ansehen.** Der erste Lauf von „Module prüfen“ und „JupyterLite auf GitHub Pages“ (nur Bau) muss grün sein.
-2. **Modul 10 mit Lernenden ausprobieren** und Rückmeldungen zu Tempo, Textmenge und Schaubildern einarbeiten, bevor weitere Module entstehen.
-3. **Pilot fortsetzen** (PLANUNG.md, Phase 1): 12 Binär rechnen, 23 Von-Neumann-Architektur, 24 Die CPU bei der Arbeit, 26 CPU/GPU/NPU, 43 + 44 IPv4 und Subnetze, 51 Compiler und Interpreter. Für 43/44 die Subnetz-Rechnungen in `rechnen.js` gegen Pythons `ipaddress` testen.
-4. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): GitHub Pages bzw. öffentliches Repository, statische Seite zusätzlich, kaufmännische Themen.
+1. **Modul 10 mit Lernenden ausprobieren** und Rückmeldungen zu Tempo, Textmenge und Schaubildern einarbeiten, bevor weitere Module entstehen.
+2. **Pilot fortsetzen** (PLANUNG.md, Phase 1): 12 Binär rechnen, 23 Von-Neumann-Architektur, 24 Die CPU bei der Arbeit, 26 CPU/GPU/NPU, 43 + 44 IPv4 und Subnetze, 51 Compiler und Interpreter. Für 43/44 die Subnetz-Rechnungen in `rechnen.js` gegen Pythons `ipaddress` testen.
+3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): statische Seite zusätzlich, kaufmännische Themen, Fachrichtung.

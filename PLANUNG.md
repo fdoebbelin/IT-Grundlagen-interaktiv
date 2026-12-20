@@ -213,7 +213,6 @@ Die verbindlichen Regeln für Texte, Schaubilder und Prüfung stehen in [AGENTS.
 ## 8. Offene Fragen
 
 1. **Statische Seite zusätzlich zu JupyterLite?** Da niemand Code ändert, wäre eine statische Seite (Schaubilder erscheinen sofort, läuft auf dem Handy, druckt gut) bequemer. Sie ließe sich aus denselben Markdown-Dateien bauen.
-2. **GitHub Pages:** Für ein privates Repository braucht Pages ein bezahltes Konto. Alternativ das Repository öffentlich machen. Erst dann können auch Medien über jsDelivr geladen werden.
-3. **Fachrichtung:** Bleibt der Kurs fachrichtungsübergreifend (AP1 ist für alle gleich), oder kommen später Module für die AP2 hinzu?
-4. **Kaufmännische Themen** (Block G): ins Kernprogramm aufnehmen, weil sie in der AP1 viele Punkte bringen, oder bewusst draußen lassen?
-5. **Name des Mini-Rechners** in Modul 24 (Arbeitstitel „Kleiner Klaus“).
+2. **Fachrichtung:** Bleibt der Kurs fachrichtungsübergreifend (AP1 ist für alle gleich), oder kommen später Module für die AP2 hinzu?
+3. **Kaufmännische Themen** (Block G): ins Kernprogramm aufnehmen, weil sie in der AP1 viele Punkte bringen, oder bewusst draußen lassen?
+4. **Name des Mini-Rechners** in Modul 24 (Arbeitstitel „Kleiner Klaus“).

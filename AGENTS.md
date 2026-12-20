@@ -31,7 +31,7 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `werkzeuge/lesebeispiele.py` | Fasst ```` ```javascript ````-Blöcke in `<!-- #region -->` ein |
 | `werkzeuge/lite_bauen.py` | Baut die JupyterLite-Seite nach `_site/`, Codezellen eingeklappt |
 | `.github/workflows/pruefen.yml` | CI „Module prüfen“ bei jedem PR und Push auf `main` |
-| `.github/workflows/jupyterlite.yml` | Baut JupyterLite, veröffentlicht nur bei öffentlichem Repo oder Variable `PAGES=an` |
+| `.github/workflows/jupyterlite.yml` | Baut JupyterLite und veröffentlicht es auf GitHub Pages bei jedem Push auf `main` |
 
 `*.ipynb`, `_site/`, `_lite_inhalt/`, `pruefung/` und `.pruefseiten/` sind erzeugt und stehen in `.gitignore`. Notebooks nie einchecken.
 
@@ -115,7 +115,7 @@ Vorbild ist Modul 10:
 
 ## Medien
 
-Eigene Dateien kommen nach `medien/` (noch nicht angelegt) mit Urheber und Lizenz in `medien/QUELLEN.md`. Nur CC0 oder gemeinfrei. jsDelivr liefert nur aus öffentlichen Repositories. Solange dieses Repository privat ist, Schaubilder ohne nachgeladene Medien bauen.
+Eigene Dateien kommen nach `medien/` (noch nicht angelegt) mit Urheber und Lizenz in `medien/QUELLEN.md`. Nur CC0 oder gemeinfrei. Geladen werden sie über jsDelivr: `https://cdn.jsdelivr.net/gh/fdoebbelin/IT-Grundlagen-interaktiv@main/medien/<datei>`. Die Prüfung liefert sie aus dem Arbeitsordner.
 
 ## Prüfen vor dem Commit
 

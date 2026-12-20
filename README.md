@@ -33,16 +33,22 @@ Damit die Schaubilder erscheinen, im Menü **Run → Run All Cells** wählen. Mo
 
 ### Im Browser ohne Installation
 
-`.github/workflows/jupyterlite.yml` baut bei jedem Push auf `main` eine [JupyterLite](https://jupyterlite.readthedocs.io/)-Seite, die komplett im Browser läuft. Veröffentlicht wird sie auf GitHub Pages, sobald Pages eingeschaltet ist (siehe unten). Lokal bauen und ansehen:
+Der Kurs steht als [JupyterLite](https://jupyterlite.readthedocs.io/)-Seite auf GitHub Pages bereit:
+
+**[Kurs im Browser öffnen](https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/lab/index.html?path=00%20So%20funktioniert%20dieser%20Kurs.ipynb)**
+
+JupyterLab läuft dort vollständig im Browser, Python kommt über Pyodide dazu. Hinweise:
+
+- Der erste Start dauert einige Sekunden, weil Python in den Browser geladen wird.
+- Damit die Schaubilder erscheinen, einmal **Run → Run All Cells** wählen. Die Codezellen sind eingeklappt. Vorab ausgeführte Notebooks helfen nicht: JupyterLab zeigt die Schaubilder aus Sicherheitsgründen erst, wenn die Zellen im eigenen Browser gelaufen sind.
+- Eigene Notizen speichert der Browser lokal. Wer ein Modul auf den Originalzustand zurücksetzen will, löscht es in der Dateiliste. Danach erscheint wieder die Fassung vom Server.
+
+Die Seite wird bei jedem Push auf `main` von `.github/workflows/jupyterlite.yml` neu gebaut. Lokal bauen und ansehen:
 
 ```sh
 uv run --group lite python werkzeuge/lite_bauen.py
 python -m http.server --directory _site
 ```
-
-In der JupyterLite-Fassung sind die Codezellen eingeklappt. Auch dort müssen die Zellen einmal ausgeführt werden (**Run → Run All Cells**). Vorab ausgeführte Notebooks helfen nicht: JupyterLab zeigt die Schaubilder aus Sicherheitsgründen erst, wenn die Zellen im eigenen Browser gelaufen sind.
-
-**GitHub Pages einschalten:** Unter *Settings → Pages* als Quelle *GitHub Actions* wählen. Solange das Repository privat ist, braucht Pages ein kostenpflichtiges GitHub-Konto. Dann zusätzlich unter *Settings → Secrets and variables → Actions → Variables* die Variable `PAGES` mit dem Wert `an` anlegen. Bei einem öffentlichen Repository ist die Variable nicht nötig.
 
 ## Wie die Schaubilder im Notebook erscheinen
 
