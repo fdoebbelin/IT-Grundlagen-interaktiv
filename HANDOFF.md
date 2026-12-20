@@ -5,27 +5,28 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 ## Stand (20. Dezember 2026)
 
 - Das Gerüst steht (Phase 0 in [PLANUNG.md](PLANUNG.md)): `%schaubild`-Magie, gemeinsame Bausteine, getestete Rechenfunktionen, Prüfskript, CI, Bau der Kursseite.
-- Fertig sind Modul 00 (So funktioniert dieser Kurs) und Modul 10 (Stellenwertsysteme) mit zusammen zehn Schaubildern.
-- Das Repository ist öffentlich. Die Kursseite steht unter https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/: eine Startseite mit den Modulen, jedes Modul in Voici (läuft beim Öffnen von selbst, ohne Code und Jupyter-Oberfläche), dieselben Module zusätzlich in JupyterLab.
+- Fertig sind Modul 00 (So funktioniert dieser Kurs), 10 (Stellenwertsysteme) und 12 (Binär rechnen) mit zusammen 17 Schaubildern.
+- Die Kursseite steht unter https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/: Startseite mit den Modulen, jedes Modul in Voici (läuft beim Öffnen von selbst), dieselben Module zusätzlich in JupyterLab.
+- Arbeitsweise mit der Kursleitung: **ein Modul pro Auftrag**.
 
 ## Letzte Sitzung (20. Dezember 2026)
 
-- Kursseite von JupyterLite auf **Voici** umgestellt, damit die Lernenden nicht mehr „Run All Cells“ wählen müssen. `werkzeuge/lite_bauen.py` baut mit `voici build --apps lab --apps voici`, ergänzt in den Voici-Seiten eine Leiste „← Alle Module“ und schreibt eine eigene Startseite aus der Modultabelle der README.
-- Modul 00, Teil 1, README, AGENTS.md und PLANUNG.md beschreiben beide Wege (Kursseite und JupyterLab). Die offene Frage „statische Seite“ ist damit entschieden.
-- Im Browser getestet: Modul 00 zeigt 3 von 3, Modul 10 7 von 7 Schaubildern nach etwa 10 s, keine Codezellen sichtbar, Rücklink und JupyterLab funktionieren.
+- Modul 12 „Binär rechnen“: schriftliche Addition mit wanderndem Übertrag, Zahlenring für 4 Bit (Überlauf), Zweierkomplement am Ring, Subtraktion als Addition, Schieben mit Animation, Gesamtbild „Rechenwerk für 8 Bit“ mit Deutung ohne und mit Vorzeichen, Trainer mit fünf Stufen.
+- `rechnen.js` hat neue Funktionen für feste Bitbreite (`begrenze`, `addiere`, `mitVorzeichen`, `invertiere`, `zweierkomplement`, `bereichMitVorzeichen`, `subtrahiere`, `schiebe`). Die Tests vergleichen sie mit `Int8Array`, `Uint8Array` und Bitoperatoren von JavaScript (12 Tests).
+- Das Gesamtbild von Modul 12 weicht vom Plan ab („Rechenwerk auf Papier“): Die wandernden Überträge zeigt schon Teil 1. Das Gesamtbild zeigt dafür, dass dasselbe Bitmuster in einer Deutung stimmt und in der anderen überläuft. PLANUNG.md ist angepasst.
 
 Gelernt:
 
-- Versionen: `voici-core` 0.10 braucht `jupyterlite-core` 0.7. `jupyterlite-pyodide-kernel` 0.7.1 und 0.7.2 brechen unter Voici ab, 0.7.0 läuft. `voici` (ohne `-core`) zieht xeus nach und wird nicht gebraucht.
-- JupyterLab liest beim Start den Block `jupyter-config-data` aus der `index.html` darüber. Die eigene Startseite übernimmt ihn deshalb aus der erzeugten.
-- In Cloud-Sitzungen passt das vorinstallierte Chromium nicht zur Playwright-Version von `uv`: `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` setzen. Für Tests der Kursseite im Browser muss Chromium den Proxy der Umgebung benutzen (`proxy: { server: $HTTPS_PROXY, bypass: "127.0.0.1" }`), sonst startet der Pyodide-Kern nicht.
-- Die hochgestellte ⁰ sieht in der Schrift des Testbrowsers wie ein kleines o aus. Auf üblichen Systemschriften ist sie korrekt. Beobachten.
+- Codeblöcke mit ```` ```text ```` in Lösungen meiden (Jupytext könnte Zellen daraus machen). Schriftliche Rechnungen stehen als `<pre>` im `<details>`-Block und werden in Voici richtig ausgerichtet.
+- `python schaubild.py NAME` gibt das Innere des iframes aus, nicht eine Seite mit iframe. Für Vorschaubilder die Datei direkt laden.
+- Versionen und Proxy-Einstellungen für Tests: siehe AGENTS.md. In Cloud-Sitzungen `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` setzen.
 
 ## Nächste Schritte
 
 Nach Priorität:
 
-1. **Kursseite und Modul 10 mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge, Schaubilder.
-2. **Pilot fortsetzen** (PLANUNG.md, Phase 1): 12 Binär rechnen, 23 Von-Neumann-Architektur, 24 Die CPU bei der Arbeit, 26 CPU/GPU/NPU, 43 + 44 IPv4 und Subnetze, 51 Compiler und Interpreter. Für 43/44 die Subnetz-Rechnungen in `rechnen.js` gegen Pythons `ipaddress` testen.
-3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung, Name des Mini-Rechners.
-4. Optional: die Kursseite in der CI im Browser testen (Voici-Modul lädt alle Schaubilder). Bisher prüft die CI nur, dass der Bau gelingt.
+1. **Pilot fortsetzen** (PLANUNG.md, Phase 1), je ein Modul: 23 Von-Neumann-Architektur, 24 Die CPU bei der Arbeit (Flags für Übertrag und Überlauf aufgreifen, Modul 12 verweist darauf), 26 CPU/GPU/NPU, 43 + 44 IPv4 und Subnetze (Subnetz-Rechnungen gegen Pythons `ipaddress` testen), 51 Compiler und Interpreter.
+2. **Startseite auffälliger gestalten** (Vorschläge an die Kursleitung vom 20. Dezember 2026, Entscheidung offen).
+3. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
+4. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung, Name des Mini-Rechners.
+5. Optional: die Kursseite in der CI im Browser testen. Bisher prüft die CI nur, dass der Bau gelingt.

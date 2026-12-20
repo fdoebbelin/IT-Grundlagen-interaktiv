@@ -110,11 +110,96 @@ const Rechnen = (() => {
     return vorzeichen + mitPunkten + (nach ? "," + nach : "");
   }
 
+  // ---------- Rechnen mit fester Bitbreite (Modul 12) ----------
+
+  /** Bitmuster auf bits Stellen begrenzen: 0 bis 2^bits − 1, negative Werte wickeln herum. */
+  function begrenze(muster, bits) {
+    const grenze = 2 ** bits;
+    return ((muster % grenze) + grenze) % grenze;
+  }
+
+  /**
+   * Schriftliche Addition zweier Bitmuster mit bits Stellen.
+   * spalten: von rechts (Stelle 0) nach links, je {stelle, a, b, ein, summe, aus}.
+   * ergebnis: die unteren bits Stellen. uebertrag: Übertrag aus der obersten
+   * Stelle (Ergebnis passt ohne Vorzeichen nicht). ueberlauf: Ergebnis passt
+   * mit Vorzeichen (Zweierkomplement) nicht.
+   */
+  function addiere(a, b, bits, uebertragEin = 0) {
+    a = begrenze(a, bits);
+    b = begrenze(b, bits);
+    const spalten = [];
+    let ein = uebertragEin ? 1 : 0;
+    let ergebnis = 0;
+    for (let stelle = 0; stelle < bits; stelle++) {
+      const x = Math.floor(a / 2 ** stelle) % 2;
+      const y = Math.floor(b / 2 ** stelle) % 2;
+      const gesamt = x + y + ein;
+      const spalte = { stelle, a: x, b: y, ein, summe: gesamt % 2, aus: gesamt >= 2 ? 1 : 0 };
+      spalten.push(spalte);
+      ergebnis += spalte.summe * 2 ** stelle;
+      ein = spalte.aus;
+    }
+    const vzA = mitVorzeichen(a, bits), vzB = mitVorzeichen(b, bits);
+    const ueberlauf = (vzA < 0) === (vzB < 0) && (mitVorzeichen(ergebnis, bits) < 0) !== (vzA < 0);
+    return { spalten, ergebnis, uebertrag: ein, ueberlauf };
+  }
+
+  /** Bitmuster als Zahl mit Vorzeichen (Zweierkomplement) lesen. */
+  function mitVorzeichen(muster, bits) {
+    muster = begrenze(muster, bits);
+    return muster >= 2 ** (bits - 1) ? muster - 2 ** bits : muster;
+  }
+
+  /** Alle Bits umdrehen (Einerkomplement). */
+  function invertiere(muster, bits) {
+    return 2 ** bits - 1 - begrenze(muster, bits);
+  }
+
+  /** Zweierkomplement: alle Bits umdrehen und 1 addieren. Liefert das Muster für −x. */
+  function zweierkomplement(muster, bits) {
+    return begrenze(invertiere(muster, bits) + 1, bits);
+  }
+
+  /** Kleinste und größte Zahl mit Vorzeichen bei bits Stellen. */
+  function bereichMitVorzeichen(bits) {
+    return [-(2 ** (bits - 1)), 2 ** (bits - 1) - 1];
+  }
+
+  /**
+   * Subtraktion a − b als Addition von a und dem Zweierkomplement von b.
+   * Wie addiere(), dazu negB (Muster für −b). uebertrag = 1 heißt hier:
+   * ohne Vorzeichen gelesen ist a ≥ b, das Ergebnis also gültig.
+   */
+  function subtrahiere(a, b, bits) {
+    const negB = zweierkomplement(b, bits);
+    const summe = addiere(a, negB, bits);
+    const vzA = mitVorzeichen(a, bits), vzB = mitVorzeichen(b, bits);
+    const [min, max] = bereichMitVorzeichen(bits);
+    return { ...summe, negB, ueberlauf: vzA - vzB < min || vzA - vzB > max };
+  }
+
+  /**
+   * Bitmuster um eine Stelle schieben. richtung "links" oder "rechts".
+   * Liefert {ergebnis, heraus}: heraus ist das Bit, das hinausfällt.
+   * Rechts wird von links eine 0 nachgeschoben (logisches Schieben).
+   */
+  function schiebe(muster, bits, richtung) {
+    muster = begrenze(muster, bits);
+    if (richtung === "links") {
+      return { ergebnis: begrenze(muster * 2, bits), heraus: Math.floor(muster / 2 ** (bits - 1)) };
+    }
+    return { ergebnis: Math.floor(muster / 2), heraus: muster % 2 };
+  }
+
   function pruefeBasis(basis) {
     if (!Number.isInteger(basis) || basis < 2 || basis > 16) throw new RangeError(`Basis muss 2 bis 16 sein: ${basis}`);
   }
 
-  return { ZIFFERN, zuBasis, vonBasis, ziffern, zerlegung, restwertSchritte, subtraktionsSchritte, bitsNoetig, gruppiere, deutsch };
+  return {
+    ZIFFERN, zuBasis, vonBasis, ziffern, zerlegung, restwertSchritte, subtraktionsSchritte, bitsNoetig, gruppiere, deutsch,
+    begrenze, addiere, mitVorzeichen, invertiere, zweierkomplement, bereichMitVorzeichen, subtrahiere, schiebe,
+  };
 })();
 
 if (typeof module !== "undefined") module.exports = Rechnen;

@@ -92,3 +92,78 @@ test("gruppiere und deutsch", () => {
   assert.equal(R.deutsch(4294967296), "4.294.967.296");
   assert.equal(R.deutsch(-12345), "-12.345");
 });
+
+// ---------- Modul 12: feste Bitbreite ----------
+// Referenz sind die Ganzzahl-Arrays und Bitoperatoren von JavaScript, die
+// genau so mit fester Bitbreite und Zweierkomplement rechnen.
+
+/** Bitmuster mit Vorzeichen lesen, per Bitoperator (bits ≤ 31). */
+const vzReferenz = (muster, bits) => (muster << (32 - bits)) >> (32 - bits);
+
+test("mitVorzeichen stimmt mit Int8Array, Int16Array und Bitoperatoren überein", () => {
+  for (let muster = 0; muster < 256; muster++) assert.equal(R.mitVorzeichen(muster, 8), new Int8Array([muster])[0]);
+  for (let muster = 0; muster < 65536; muster += 13) assert.equal(R.mitVorzeichen(muster, 16), new Int16Array([muster])[0]);
+  for (let muster = 0; muster < 16; muster++) assert.equal(R.mitVorzeichen(muster, 4), vzReferenz(muster, 4));
+  assert.deepEqual(R.bereichMitVorzeichen(8), [-128, 127]);
+  assert.deepEqual(R.bereichMitVorzeichen(4), [-8, 7]);
+});
+
+test("zweierkomplement liefert das Muster von −x wie Uint8Array", () => {
+  for (let x = -128; x <= 127; x++) {
+    const muster = new Uint8Array([x])[0];
+    assert.equal(R.zweierkomplement(muster, 8), new Uint8Array([-x])[0]);
+    assert.equal(R.invertiere(muster, 8), ~muster & 0xff);
+  }
+  assert.equal(R.zweierkomplement(0, 8), 0);
+  assert.equal(R.zweierkomplement(128, 8), 128); // −128 hat kein positives Gegenstück
+  assert.equal(R.zweierkomplement(0b0101, 4), 0b1011);
+});
+
+test("addiere: Ergebnis, Übertrag, Überlauf und Spalten", () => {
+  for (const bits of [4, 8]) {
+    const grenze = 2 ** bits;
+    for (let a = 0; a < grenze; a++) {
+      for (let b = 0; b < grenze; b++) {
+        const r = R.addiere(a, b, bits);
+        assert.equal(r.ergebnis, (a + b) & (grenze - 1));
+        assert.equal(r.uebertrag, a + b >= grenze ? 1 : 0);
+        const echt = vzReferenz(a, bits) + vzReferenz(b, bits);
+        assert.equal(r.ueberlauf, echt !== vzReferenz(r.ergebnis, bits));
+        // Jede Spalte rechnet richtig, und der Übertrag wandert weiter.
+        r.spalten.forEach((s, i) => {
+          assert.equal(s.a + s.b + s.ein, s.summe + 2 * s.aus);
+          if (i > 0) assert.equal(s.ein, r.spalten[i - 1].aus);
+        });
+      }
+    }
+  }
+  // Beispiel aus Modul 12, Teil 1
+  const r = R.addiere(0b01011011, 0b00101110, 8);
+  assert.equal(r.ergebnis, 0b10001001);
+  assert.deepEqual(r.spalten.map((s) => s.aus), [0, 1, 1, 1, 1, 1, 1, 0]);
+});
+
+test("subtrahiere stimmt mit Uint8Array und Int8Array überein", () => {
+  for (let a = 0; a < 256; a++) {
+    for (let b = 0; b < 256; b++) {
+      const r = R.subtrahiere(a, b, 8);
+      assert.equal(r.ergebnis, new Uint8Array([a - b])[0]);
+      assert.equal(r.negB, new Uint8Array([-b])[0]);
+      // ohne Vorzeichen: Übertrag 1 genau dann, wenn a ≥ b (für b = 0 ist −b = 0, kein Übertrag)
+      if (b !== 0) assert.equal(r.uebertrag, a >= b ? 1 : 0);
+      const echt = new Int8Array([a])[0] - new Int8Array([b])[0];
+      assert.equal(r.ueberlauf, echt !== new Int8Array([r.ergebnis])[0]);
+    }
+  }
+});
+
+test("schiebe: links wie << mit Maske, rechts wie >>>", () => {
+  for (let muster = 0; muster < 256; muster++) {
+    const l = R.schiebe(muster, 8, "links");
+    assert.equal(l.ergebnis, (muster << 1) & 0xff);
+    assert.equal(l.heraus, muster >>> 7);
+    const r = R.schiebe(muster, 8, "rechts");
+    assert.equal(r.ergebnis, muster >>> 1);
+    assert.equal(r.heraus, muster & 1);
+  }
+});
