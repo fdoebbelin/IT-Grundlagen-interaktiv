@@ -271,5 +271,5 @@ Die Stufen üben die Rechnungen aus Teil 3. Für die Prüfung solltest du vor al
 ## Weiterlesen
 
 - **Nächste Module:** 24 Die CPU bei der Arbeit (wie das Steuerwerk Befehle Schritt für Schritt abarbeitet), 25 Schneller rechnen (Cache und Pipeline gegen den Flaschenhals), 13 Bits, Bytes und Einheiten (Kilo und Kibi)
-- **Lehrbuch:** Sascha Kersken, *IT-Handbuch für Fachinformatiker*, Kapitel zur Hardware, Abschnitt über den Aufbau des Prozessors und die Von-Neumann-Architektur
+- **Lehrbuch:** Sascha Kersken, *IT-Handbuch für Fachinformatiker\*innen*, 10. Auflage, Kapitel 4 „Hardware“, Abschnitt 4.1 „Grundlagen“ (Von-Neumann-Rechner) und Abschnitt 4.2.1 „Aufbau und Aufgaben des Prozessors“ (Steuerwerk, ALU, Busse und ihre Breite)
 - **Lernfeld:** LF 2 (Arbeitsplätze nach Kundenwunsch ausstatten)

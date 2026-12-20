@@ -296,5 +296,5 @@ Die Stufen folgen den Teilen des Moduls. Für die Prüfung solltest du vor allem
 ## Weiterlesen
 
 - **Nächste Module:** 11 Hexadezimal und Oktal (Bitmuster kürzer schreiben), 21 Rechnen mit Gattern (wie ein Addierer aus Gattern entsteht), 23 Die Von-Neumann-Architektur (wo das Rechenwerk im Prozessor sitzt)
-- **Lehrbuch:** Sascha Kersken, *IT-Handbuch für Fachinformatiker*, Abschnitt 2.3.2 „Bits und Bytes“, Unterabschnitt „Binäre Speicherung verschiedener Daten“
+- **Lehrbuch:** Sascha Kersken, *IT-Handbuch für Fachinformatiker\*innen*, 10. Auflage, Abschnitt 2.3.2 „Bits und Bytes“, Unterabschnitt „Binäre Speicherung verschiedener Daten“
 - **Lernfeld:** LF 5 (Daten im Computer darstellen und verarbeiten)
