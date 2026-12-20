@@ -192,6 +192,124 @@ const Rechnen = (() => {
     return { ergebnis: Math.floor(muster / 2), heraus: muster % 2 };
   }
 
+  // ---------- Busse und Speicher (Modul 23) ----------
+
+  const EINHEITEN = [["GiB", 2 ** 30], ["MiB", 2 ** 20], ["KiB", 2 ** 10], ["Byte", 1]];
+
+  /** Wie viele Adressen hat ein Adressbus mit bits Leitungen? 2^bits */
+  function adressen(bits) {
+    if (!Number.isInteger(bits) || bits < 0 || bits > 52) throw new RangeError(`Adressbus mit ${bits} Bit`);
+    return 2 ** bits;
+  }
+
+  /**
+   * Speichergröße als Text mit Binärpräfix, etwa 65536 → "64 KiB".
+   * Nimmt die größte Einheit, in der die Zahl ganz ist und mindestens 1 beträgt.
+   */
+  function groesseText(bytes) {
+    if (!Number.isSafeInteger(bytes) || bytes < 0) throw new RangeError(`keine Bytezahl: ${bytes}`);
+    for (const [einheit, faktor] of EINHEITEN) {
+      if (bytes >= faktor && bytes % faktor === 0) return `${deutsch(bytes / faktor)} ${einheit}`;
+    }
+    return `${deutsch(bytes)} Byte`;
+  }
+
+  /**
+   * Größenangabe als Bytezahl, etwa "64 KiB", "64kib", "65.536 Byte", "1 MiB", "0,5 KiB".
+   * Erlaubt sind Byte (oder B), KiB, MiB und GiB, Groß- und Kleinschreibung egal.
+   * Dezimale Einheiten (KB, MB) gelten nicht. Liefert NaN bei ungültiger Eingabe.
+   */
+  function liesGroesse(text) {
+    const t = String(text).trim().replace(/\s+/g, " ");
+    const m = t.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))? ?(byte|b|kib|mib|gib)$/i);
+    if (!m) return NaN;
+    const zahl = Number(m[1].replace(/\./g, "") + (m[2] ? "." + m[2] : ""));
+    const faktor = { byte: 1, b: 1, kib: 2 ** 10, mib: 2 ** 20, gib: 2 ** 30 }[m[3].toLowerCase()];
+    const bytes = zahl * faktor;
+    return Number.isSafeInteger(bytes) ? bytes : NaN;
+  }
+
+  /** Wie viele Buszugriffe braucht es für bytes Byte über einen Datenbus mit bits Leitungen? */
+  function zugriffe(bytes, datenbusBits) {
+    if (!Number.isInteger(datenbusBits) || datenbusBits < 8 || datenbusBits % 8 !== 0) throw new RangeError(`Datenbus mit ${datenbusBits} Bit`);
+    return Math.ceil(bytes / (datenbusBits / 8));
+  }
+
+  /**
+   * Kleine Programme für die Schaubilder von Modul 23. Befehle stehen ab Adresse 0,
+   * Daten ab Adresse 8. Jeder Befehl hat höchstens einen Datenzugriff.
+   */
+  const PROGRAMME = {
+    addieren: {
+      titel: "c = a + b",
+      befehle: [{ op: "LADE", adresse: 8 }, { op: "ADDIERE", adresse: 9 }, { op: "SPEICHERE", adresse: 10 }, { op: "HALT" }],
+      daten: { 8: 7, 9: 5, 10: 0 },
+      namen: { 8: "a", 9: "b", 10: "c" },
+    },
+    subtrahieren: {
+      titel: "c = a − b",
+      befehle: [{ op: "LADE", adresse: 8 }, { op: "SUBTRAHIERE", adresse: 9 }, { op: "SPEICHERE", adresse: 10 }, { op: "HALT" }],
+      daten: { 8: 7, 9: 5, 10: 0 },
+      namen: { 8: "a", 9: "b", 10: "c" },
+    },
+    dreisumme: {
+      titel: "d = a + b + c",
+      befehle: [{ op: "LADE", adresse: 8 }, { op: "ADDIERE", adresse: 9 }, { op: "ADDIERE", adresse: 10 }, { op: "SPEICHERE", adresse: 11 }, { op: "HALT" }],
+      daten: { 8: 7, 9: 5, 10: 4, 11: 0 },
+      namen: { 8: "a", 9: "b", 10: "c", 11: "d" },
+    },
+  };
+
+  /** Befehl als Text, etwa "LADE 8" oder "HALT". */
+  function befehlText(befehl) {
+    return befehl.adresse === undefined ? befehl.op : `${befehl.op} ${befehl.adresse}`;
+  }
+
+  /**
+   * Führt ein Programm aus und liefert die Buszugriffe, nach Takten geordnet.
+   * architektur "neumann": ein Speicher, ein Bus, ein Zugriff je Takt.
+   * architektur "harvard": Befehls- und Datenspeicher mit eigenen Bussen. Während
+   * ein Befehl auf Daten zugreift, holt das Steuerwerk schon den nächsten Befehl.
+   * Ergebnis: { takte: [[zugriff, …], …], speicher, rechenwerk }
+   * zugriff: { art: "befehl" | "lesen" | "schreiben", adresse, wert, befehl (Nummer),
+   *            rechenwerk (Wert im Rechenwerk nach dem Zugriff) }
+   */
+  function fuehreAus(programm, architektur = "neumann") {
+    const speicher = {};
+    programm.befehle.forEach((b, i) => { speicher[i] = befehlText(b); });
+    Object.assign(speicher, programm.daten);
+    let rechenwerk = 0;
+    const holen = [], datenzugriff = [];
+    programm.befehle.forEach((b, i) => {
+      holen.push({ art: "befehl", adresse: i, wert: befehlText(b), befehl: i, rechenwerk });
+      if (b.op === "HALT") { datenzugriff.push(null); return; }
+      if (b.op === "SPEICHERE") {
+        speicher[b.adresse] = rechenwerk;
+        datenzugriff.push({ art: "schreiben", adresse: b.adresse, wert: rechenwerk, befehl: i, rechenwerk });
+        return;
+      }
+      const wert = speicher[b.adresse];
+      if (b.op === "LADE") rechenwerk = wert;
+      if (b.op === "ADDIERE") rechenwerk += wert;
+      if (b.op === "SUBTRAHIERE") rechenwerk -= wert;
+      datenzugriff.push({ art: "lesen", adresse: b.adresse, wert, befehl: i, rechenwerk });
+    });
+    const takte = [];
+    if (architektur === "neumann") {
+      holen.forEach((h, i) => {
+        takte.push([h]);
+        if (datenzugriff[i]) takte.push([datenzugriff[i]]);
+      });
+    } else {
+      takte.push([holen[0]]);
+      for (let i = 0; i < holen.length; i++) {
+        const takt = [datenzugriff[i], holen[i + 1]].filter(Boolean);
+        if (takt.length) takte.push(takt);
+      }
+    }
+    return { takte, speicher, rechenwerk };
+  }
+
   function pruefeBasis(basis) {
     if (!Number.isInteger(basis) || basis < 2 || basis > 16) throw new RangeError(`Basis muss 2 bis 16 sein: ${basis}`);
   }
@@ -199,6 +317,7 @@ const Rechnen = (() => {
   return {
     ZIFFERN, zuBasis, vonBasis, ziffern, zerlegung, restwertSchritte, subtraktionsSchritte, bitsNoetig, gruppiere, deutsch,
     begrenze, addiere, mitVorzeichen, invertiere, zweierkomplement, bereichMitVorzeichen, subtrahiere, schiebe,
+    adressen, groesseText, liesGroesse, zugriffe, PROGRAMME, befehlText, fuehreAus,
   };
 })();
 

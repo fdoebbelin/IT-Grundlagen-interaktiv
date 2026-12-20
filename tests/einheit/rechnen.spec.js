@@ -198,3 +198,101 @@ test.describe("Modul 12: Binär rechnen", () => {
     expect(liste).toEqual([]);
   });
 });
+
+test.describe("Modul 23: Busse und Speicher", () => {
+  test("adressen: 2ⁿ wie mit BigInt geschoben", () => {
+    for (let bits = 0; bits <= 52; bits++) expect(BigInt(R.adressen(bits))).toBe(1n << BigInt(bits));
+    expect(R.adressen(16)).toBe(65536);
+    expect(R.adressen(20)).toBe(1048576); // Intel 8086: 1 MiB
+    expect(() => R.adressen(-1)).toThrow();
+    expect(() => R.adressen(2.5)).toThrow();
+  });
+
+  test("groesseText: Beispiele und Hin-und-zurück mit liesGroesse", () => {
+    expect(R.groesseText(1)).toBe("1 Byte");
+    expect(R.groesseText(512)).toBe("512 Byte");
+    expect(R.groesseText(1536)).toBe("1536 Byte");
+    expect(R.groesseText(1024)).toBe("1 KiB");
+    expect(R.groesseText(65536)).toBe("64 KiB");
+    expect(R.groesseText(1048576)).toBe("1 MiB");
+    expect(R.groesseText(4294967296)).toBe("4 GiB");
+    expect(R.groesseText(2 ** 40)).toBe("1024 GiB"); // Tausenderpunkt erst ab fünf Stellen
+    expect(R.groesseText(2 ** 44)).toBe("16.384 GiB");
+    const { liste, pruefe } = abweichungen();
+    for (let k = 0; k <= 40; k++) pruefe({ k }, R.liesGroesse(R.groesseText(2 ** k)), 2 ** k);
+    for (let bytes = 1; bytes <= 5000; bytes++) pruefe({ bytes }, R.liesGroesse(R.groesseText(bytes)), bytes);
+    expect(liste).toEqual([]);
+  });
+
+  test("liesGroesse: Schreibweisen und Ungültiges", () => {
+    expect(R.liesGroesse("64 KiB")).toBe(65536);
+    expect(R.liesGroesse("64kib")).toBe(65536);
+    expect(R.liesGroesse("  64   KiB ")).toBe(65536);
+    expect(R.liesGroesse("65.536 Byte")).toBe(65536);
+    expect(R.liesGroesse("65536 B")).toBe(65536);
+    expect(R.liesGroesse("0,5 KiB")).toBe(512);
+    expect(R.liesGroesse("4 GiB")).toBe(4294967296);
+    expect(R.liesGroesse("1 MiB")).toBe(1048576);
+    for (const unsinn of ["", "abc", "64", "64 KB", "64 MB", "KiB", "-1 KiB", "1,5 Byte", "65.53 Byte"]) {
+      expect(R.liesGroesse(unsinn), unsinn).toBeNaN();
+    }
+  });
+
+  test("zugriffe: so oft, wie ein Datenbus Bytes tragen muss", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const bits of [8, 16, 32, 64]) {
+      for (let bytes = 0; bytes <= 2000; bytes++) {
+        // Referenz: Stück für Stück übertragen und zählen
+        let rest = bytes, n = 0;
+        while (rest > 0) { rest -= bits / 8; n++; }
+        pruefe({ bytes, bits }, R.zugriffe(bytes, bits), n);
+      }
+    }
+    expect(liste).toEqual([]);
+    expect(R.zugriffe(8, 8)).toBe(8);
+    expect(R.zugriffe(8, 64)).toBe(1);
+    expect(() => R.zugriffe(8, 12)).toThrow();
+  });
+
+  test("fuehreAus: Programme rechnen richtig, Befehle und Daten über die Busse", () => {
+    const { PROGRAMME: P } = R;
+    const a = P.addieren.daten;
+    expect(R.fuehreAus(P.addieren).speicher[10]).toBe(a[8] + a[9]);
+    expect(R.fuehreAus(P.subtrahieren).speicher[10]).toBe(a[8] - a[9]);
+    const d = P.dreisumme.daten;
+    expect(R.fuehreAus(P.dreisumme).speicher[11]).toBe(d[8] + d[9] + d[10]);
+    // von Hand gezählt (Modul 23, Teil 5)
+    expect(R.fuehreAus(P.addieren, "neumann").takte).toHaveLength(7);
+    expect(R.fuehreAus(P.addieren, "harvard").takte).toHaveLength(4);
+    expect(R.fuehreAus(P.dreisumme, "neumann").takte).toHaveLength(9);
+    expect(R.fuehreAus(P.dreisumme, "harvard").takte).toHaveLength(5);
+    expect(R.befehlText(P.addieren.befehle[0])).toBe("LADE 8");
+    expect(R.befehlText(P.addieren.befehle[3])).toBe("HALT");
+
+    for (const [name, programm] of Object.entries(P)) {
+      const n = programm.befehle.length;
+      const vn = R.fuehreAus(programm, "neumann").takte;
+      const hv = R.fuehreAus(programm, "harvard").takte;
+      const text = (z) => `${z.art} ${z.adresse} ${z.wert}`;
+      // Beide Architekturen machen dieselben Zugriffe, nur anders auf Takte verteilt.
+      expect(hv.flat().map(text).sort(), name).toEqual(vn.flat().map(text).sort());
+      // Jeder Befehl wird genau einmal geholt, von Adresse 0 an.
+      expect(vn.flat().filter((z) => z.art === "befehl").map((z) => z.adresse), name).toEqual([...Array(n).keys()]);
+      // Von Neumann: ein Zugriff je Takt.
+      for (const takt of vn) expect(takt, name).toHaveLength(1);
+      // Harvard: höchstens ein Befehl und ein Datenzugriff je Takt.
+      for (const takt of hv) {
+        expect(takt.filter((z) => z.art === "befehl").length, name).toBeLessThanOrEqual(1);
+        expect(takt.filter((z) => z.art !== "befehl").length, name).toBeLessThanOrEqual(1);
+      }
+      // Ein Datenzugriff kommt immer nach dem Holen seines Befehls.
+      for (const takte of [vn, hv]) {
+        const reihenfolge = takte.flatMap((t, i) => t.map((z) => ({ ...z, takt: i })));
+        for (const z of reihenfolge.filter((z) => z.art !== "befehl")) {
+          const geholt = reihenfolge.find((h) => h.art === "befehl" && h.befehl === z.befehl);
+          expect(geholt.takt, name).toBeLessThan(z.takt);
+        }
+      }
+    }
+  });
+});
