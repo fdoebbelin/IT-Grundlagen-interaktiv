@@ -8,10 +8,10 @@
 const FARBE = {
   an: "#f2b705", //       1, Strom fließt, aktiv
   aus: "#d0d0d0", //      0, inaktiv
-  daten: "#2f6fd6", //    Daten, Datenbus
+  daten: "#2f6fd6", //    Daten, Datenbus, Hostanteil
   adresse: "#2a9d5c", //  Adressen, Adressbus, Netzanteil
   steuerung: "#e0662b", // Steuersignale, Steuerbus
-  ergebnis: "#8a4fbf", // Ergebnis, Hostanteil
+  ergebnis: "#8a4fbf", // Ergebnis
   text: "#222222",
   hell: "#6b6b6b", //     Nebentext, Beschriftungen
   flaeche: "#f6f6f4", //  Hintergrund der Leinwand
@@ -381,6 +381,131 @@ class Bitreihe {
   }
 }
 
+// ---------- IPv4-Adressen (Block D) ----------
+
+/**
+ * Eingabefeld für eine IPv4-Adresse. adresse behält den letzten gültigen Wert,
+ * hinweis ist die Meldung zu einer Fehleingabe, sonst leer.
+ */
+function adressfeld(beschriftung, start) {
+  const f = { adresse: Rechnen.liesAdresse(start).adresse, hinweis: "" };
+  const feld = eingabefeld(beschriftung, {
+    breite: 16,
+    platzhalter: start,
+    beiEingabe: (t) => {
+      const e = t.trim() === "" ? {} : Rechnen.liesAdresse(t);
+      f.hinweis = e.fehler || "";
+      if (e.adresse !== undefined) f.adresse = e.adresse;
+    },
+  });
+  feld.value(start);
+  f.setze = (adresse) => {
+    f.adresse = adresse;
+    f.hinweis = "";
+    feld.value(Rechnen.adresseText(adresse));
+  };
+  /** Schaltet ein Bit um, stelle 0 ist ganz links. */
+  f.kippe = (stelle) => f.setze((f.adresse ^ (2 ** (31 - stelle))) >>> 0);
+  return f;
+}
+
+const ADRESSREIHE = { x: 98, schritt: 16, luecke: 8, hoehe: 22 };
+
+/** Linke Kante der Bitzelle, stelle 0 ist ganz links, 31 ganz rechts. */
+const adressbitX = (stelle) => ADRESSREIHE.x + stelle * ADRESSREIHE.schritt + Math.floor(stelle / 8) * ADRESSREIHE.luecke;
+
+/** Grenze zwischen Netz- und Hostanteil, bei /8, /16, /24 mitten in der Lücke. */
+const adressgrenzeX = (praefix) => adressbitX(praefix) - (praefix % 8 === 0 ? ADRESSREIHE.luecke / 2 : 0);
+
+/**
+ * 32 Bitzellen in einer Reihe, darüber die Oktette dezimal. praefix färbt den
+ * Strich darunter: Netzanteil grün, Hostanteil blau. markiert: Stellen mit
+ * rotem Rahmen. klickbar: meldet die Klickziele „Oktett 1 Bit 128“ usw.
+ */
+function zeichneAdressreihe(y, titel, adresse, { praefix = null, dezimal = true, klickbar = false, markiert = [] } = {}) {
+  const { schritt, hoehe } = ADRESSREIHE;
+  push();
+  noStroke();
+  fill(FARBE.text);
+  textAlign(LEFT, CENTER);
+  textSize(14);
+  text(titel, 12, y + hoehe / 2);
+  textAlign(CENTER, CENTER);
+  Rechnen.oktette(adresse).forEach((oktett, i) => {
+    if (dezimal) {
+      noStroke();
+      fill(FARBE.text);
+      textStyle(BOLD);
+      textSize(15);
+      text(oktett, adressbitX(i * 8) + 4 * schritt, y - 11);
+    }
+    for (let k = 0; k < 8; k++) {
+      const stelle = i * 8 + k, x = adressbitX(stelle), bit = (oktett >> (7 - k)) & 1;
+      const rot = markiert.includes(stelle);
+      stroke(rot ? FARBE.falsch : "#9a9a9a");
+      strokeWeight(rot ? 3 : 1);
+      fill(bit ? FARBE.an : FARBE.aus);
+      rect(x + 1, y, schritt - 2, hoehe, 3);
+      noStroke();
+      fill(FARBE.text);
+      textStyle(BOLD);
+      textSize(13);
+      text(bit, x + schritt / 2, y + hoehe / 2 + 1);
+      if (praefix !== null) {
+        fill(stelle < praefix ? FARBE.adresse : FARBE.daten);
+        rect(x, y + hoehe + 3, schritt, 4);
+      }
+      if (klickbar) klickziel(`Oktett ${i + 1} Bit ${2 ** (7 - k)}`, x + schritt / 2, y + hoehe / 2);
+    }
+  });
+  pop();
+}
+
+/** Beschriftung „Netzanteil: 24 Bit“ und „Hostanteil: 8 Bit“ über oder unter einer Reihe. */
+function zeichneAnteile(y, praefix) {
+  push();
+  noStroke();
+  textStyle(BOLD);
+  textSize(14);
+  fill(FARBE.adresse);
+  textAlign(LEFT, CENTER);
+  text(`Netzanteil: ${praefix} Bit`, adressbitX(0), y);
+  fill(FARBE.daten);
+  textAlign(RIGHT, CENTER);
+  text(`Hostanteil: ${32 - praefix} Bit`, adressbitX(31) + ADRESSREIHE.schritt, y);
+  pop();
+}
+
+/** Gestrichelte Grenze zwischen Netz- und Hostanteil, durch jede Reihe bei y. */
+function zeichneGrenze(praefix, ...reihen) {
+  push();
+  stroke(FARBE.text);
+  strokeWeight(2);
+  drawingContext.setLineDash([5, 3]);
+  for (const y of reihen) line(adressgrenzeX(praefix), y - 3, adressgrenzeX(praefix), y + ADRESSREIHE.hoehe + 12);
+  pop();
+}
+
+/** Stelle der angeklickten Bitzelle in der Reihe bei y, sonst −1. */
+function adressbitBei(mx, my, y) {
+  if (my < y || my > y + ADRESSREIHE.hoehe) return -1;
+  for (let stelle = 0; stelle < 32; stelle++) {
+    if (mx >= adressbitX(stelle) && mx < adressbitX(stelle) + ADRESSREIHE.schritt) return stelle;
+  }
+  return -1;
+}
+
+/** Rote Meldung zu einer Fehleingabe, sonst der normale Text. */
+function zeichneHinweis(hinweis, normal, y, hoehe = 44) {
+  push();
+  noStroke();
+  fill(hinweis ? FARBE.falsch : FARBE.text);
+  textAlign(LEFT, TOP);
+  textSize(15);
+  text(hinweis || normal, 16, y, width - 32, hoehe);
+  pop();
+}
+
 // ---------- Ablauf: Schritt für Schritt ----------
 
 /**
@@ -465,6 +590,7 @@ class Ablauf {
  * Übungsaufgaben mit Prüfung. erzeuge(stufe) liefert eine Aufgabe:
  *   { frage: "HTML-Text", loesung: "Text der Lösung",
  *     pruefe: (eingabe) => true/false,   // optional, sonst Textvergleich
+ *     hinweis: (eingabe) => "Text",      // optional: Eingabe zurückweisen, ohne zu werten
  *     rechenweg: ["Zeile", ...] }
  * stufen: Liste von [wert, text] für die Auswahl des Schwierigkeitsgrads.
  */
@@ -504,6 +630,11 @@ class Trainer {
     const eingabe = this.eingabe.value().trim();
     if (eingabe === "") {
       this.rueckmeldung.html("Gib zuerst eine Antwort ein.").removeClass("richtig").removeClass("falsch");
+      return;
+    }
+    const hinweis = this.aufgabe.hinweis?.(eingabe);
+    if (hinweis) {
+      this.rueckmeldung.html(hinweis).removeClass("richtig").removeClass("falsch");
       return;
     }
     const pruefe = this.aufgabe.pruefe || ((e) => e.replace(/\s/g, "").toLowerCase() === String(this.aufgabe.loesung).replace(/\s/g, "").toLowerCase());
