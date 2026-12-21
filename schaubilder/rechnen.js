@@ -459,6 +459,121 @@ const Rechnen = (() => {
   /** Name einer Phase, wie er in den Schaubildern steht. */
   const PHASEN = { holen: "Holen", dekodieren: "Dekodieren", ausfuehren: "Ausführen" };
 
+  // ---------- CPU, GPU und NPU (Modul 26) ----------
+
+  /**
+   * Taktmodell des Moduls: kerne Recheneinheiten, takte je Teilaufgabe, start Takte
+   * Datentransport, energie je Takt. Erfundene Modellwerte mit passenden Verhältnissen.
+   */
+  const EINHEIT26 = {
+    CPU: { kerne: 4, takte: 1, start: 0, energie: 8 },
+    GPU: { kerne: 128, takte: 4, start: 8, energie: 32 },
+    NPU: { kerne: 16, takte: 1, start: 0, energie: 2 },
+  };
+
+  /** Aufgaben im Wettrennen. kette: jeder Schritt braucht das vorige Ergebnis. */
+  const RENNAUFGABEN = {
+    bild: { titel: "Bild schwarz-weiß", kette: false, einheiten: ["CPU", "GPU"] },
+    kette: { titel: "Kette", kette: true, einheiten: ["CPU", "GPU"] },
+    ki: { titel: "KI-Schicht", kette: false, einheiten: ["CPU", "GPU", "NPU"] },
+  };
+
+  /** Takte für n unabhängige Teilaufgaben auf kerne Kernen, takte je Teilaufgabe. */
+  function takteFuer(n, kerne, takte = 1) {
+    return Math.ceil(n / kerne) * takte;
+  }
+
+  /** Gesamtzeit einer Einheit ("CPU", "GPU", "NPU") für n Teilaufgaben in Takten. */
+  function gesamtzeit(einheit, n, { kette = false, transport = true } = {}) {
+    const e = EINHEIT26[einheit];
+    return (transport ? e.start : 0) + takteFuer(n, kette ? 1 : e.kerne, e.takte);
+  }
+
+  /** Wie viele Teilaufgaben sind nach takt Takten fertig, wie viele Kerne arbeiten gerade? */
+  function rennstand(einheit, n, takt, kette = false) {
+    const e = EINHEIT26[einheit];
+    const kerne = kette ? 1 : e.kerne;
+    const zeit = gesamtzeit(einheit, n, { kette });
+    const fertig = Math.min(n, Math.max(0, Math.floor((takt - e.start) / e.takte)) * kerne);
+    const transport = takt > 0 && takt <= e.start;
+    const runde = Math.floor((takt - 1 - e.start) / e.takte);
+    const aktiv = takt <= e.start || takt > zeit ? 0 : Math.min(kerne, n - runde * kerne);
+    return { fertig, aktiv, transport };
+  }
+
+  /** Alle Schlüssel mit dem kleinsten Wert, etwa {CPU: 5, GPU: 5} → ["CPU", "GPU"]. */
+  function kleinste(werte) {
+    const min = Math.min(...Object.values(werte));
+    return Object.keys(werte).filter((k) => werte[k] === min);
+  }
+
+  /** Wettrennen: Zeit und Energie je geeigneter Einheit, dazu die Sieger. */
+  function rennen(aufgabe, n) {
+    const { kette, einheiten } = RENNAUFGABEN[aufgabe];
+    const zeit = {}, energie = {};
+    for (const e of einheiten) {
+      zeit[e] = gesamtzeit(e, n, { kette });
+      energie[e] = zeit[e] * EINHEIT26[e].energie;
+    }
+    return { zeit, energie, laenge: Math.max(...Object.values(zeit)), schnellste: kleinste(zeit), sparsamste: kleinste(energie) };
+  }
+
+  /**
+   * Zeitplan für 12 Teilaufgaben (Modul 26, Teil 1): je Takt eine Liste mit der
+   * Nummer der Teilaufgabe für jeden Kern, null heißt: Der Kern wartet.
+   */
+  function zeitplan(art, kerne) {
+    const inKette = { unabhaengig: 0, kette: 12, gemischt: 4 }[art];
+    const plan = [];
+    let nummer = 1;
+    while (nummer <= 12) {
+      const anzahl = nummer <= inKette ? 1 : Math.min(kerne, 13 - nummer);
+      plan.push(Array.from({ length: kerne }, (_, k) => (k < anzahl ? nummer + k : null)));
+      nummer += anzahl;
+    }
+    return plan;
+  }
+
+  /** Helligkeit erhöhen, höchstens 255. */
+  const aufhellen = (pixel, plus) => Math.min(255, pixel + plus);
+
+  /** Graustufe in Schwarz (0) oder Weiß (255) wandeln: über 127 wird weiß. */
+  const schwarzweiss = (pixel) => (pixel > 127 ? 255 : 0);
+
+  /** Wie viele SIMD-Anweisungen brauchen n Werte zu wertBits in einem Register mit registerBits? */
+  function simdAnweisungen(n, wertBits, registerBits) {
+    return Math.ceil(n / (registerBits / wertBits));
+  }
+
+  /**
+   * Matrix-Multiplikation als Folge von Multiplizier-Additionen. Jeder Schritt ist
+   * eine Liste von { zeile, spalte, vorher, a, b, nachher }. parallel: alle Felder zugleich.
+   */
+  function matrixSchritte(A, B, parallel = false) {
+    const felder = A.map((zeile, i) => B[0].map((_, j) => {
+      let summe = 0;
+      return zeile.map((a, k) => {
+        const vorher = summe;
+        summe += a * B[k][j];
+        return { zeile: i, spalte: j, k, vorher, a, b: B[k][j], nachher: summe };
+      });
+    })).flat();
+    if (!parallel) return felder.flat().map((s) => [s]);
+    return B.map((_, k) => felder.map((f) => f[k]));
+  }
+
+  /** Ganze Zahl mit oder ohne Tausenderpunkte und Leerzeichen, sonst NaN. */
+  function liesGanzzahl(text) {
+    const t = String(text).replace(/\s/g, "");
+    return /^(\d+|\d{1,3}(\.\d{3})+)$/.test(t) ? Number(t.replace(/\./g, "")) : NaN;
+  }
+
+  /** Dezimalzahl mit Komma oder Punkt, sonst NaN. */
+  function liesDezimal(text) {
+    const t = String(text).replace(/\s/g, "");
+    return /^\d+([.,]\d+)?$/.test(t) ? Number(t.replace(",", ".")) : NaN;
+  }
+
   function pruefeBasis(basis) {
     if (!Number.isInteger(basis) || basis < 2 || basis > 16) throw new RangeError(`Basis muss 2 bis 16 sein: ${basis}`);
   }
@@ -468,6 +583,8 @@ const Rechnen = (() => {
     begrenze, addiere, mitVorzeichen, invertiere, zweierkomplement, bereichMitVorzeichen, subtrahiere, schiebe,
     adressen, groesseText, liesGroesse, zugriffe, PROGRAMME, befehlText, fuehreAus,
     BEFEHLE, kodiere, dekodiere, musterText, KLAUS, klausLauf, klausText, PHASEN,
+    EINHEIT26, RENNAUFGABEN, takteFuer, gesamtzeit, rennstand, kleinste, rennen, zeitplan, aufhellen, schwarzweiss,
+    simdAnweisungen, matrixSchritte, liesGanzzahl, liesDezimal,
   };
 })();
 

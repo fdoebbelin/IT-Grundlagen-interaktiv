@@ -395,3 +395,118 @@ test.describe("Modul 24: Der Kleine Klaus", () => {
     expect(R.klausText(unbekannt.zustaende.at(-1))).toBe("Unbekannter Befehl. Der Rechner hält an.");
   });
 });
+
+test.describe("Modul 26: CPU, GPU und NPU", () => {
+  // Modellwerte aus dem Fachvertrag, hier absichtlich noch einmal von Hand
+  const MODELL = { CPU: [4, 1, 0, 8], GPU: [128, 4, 8, 32], NPU: [16, 1, 0, 2] };
+
+  /** Unabhängige Referenz: Takt für Takt zählen. Liefert den Stand nach jedem Takt. */
+  function simuliere(einheit, n, kette) {
+    const [kerne, dauer, start] = MODELL[einheit];
+    const stand = [0];
+    let fertig = 0, inArbeit = 0, rest = 0;
+    for (let takt = 1; fertig < n; takt++) {
+      if (takt > start) {
+        if (rest === 0) { inArbeit = Math.min(kette ? 1 : kerne, n - fertig); rest = dauer; }
+        if (--rest === 0) fertig += inArbeit;
+      }
+      stand.push(fertig);
+    }
+    return stand;
+  }
+
+  test("gesamtzeit und rennstand stimmen mit der Simulation überein", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const einheit of ["CPU", "GPU", "NPU"]) {
+      for (const kette of [false, true]) {
+        for (const n of [1, 3, 4, 5, 16, 17, 64, 127, 128, 129, 256, 1024]) {
+          const stand = simuliere(einheit, n, kette);
+          pruefe({ einheit, kette, n }, R.gesamtzeit(einheit, n, { kette }), stand.length - 1);
+          stand.forEach((f, takt) => pruefe({ einheit, kette, n, takt }, R.rennstand(einheit, n, takt, kette).fertig, f));
+          pruefe({ einheit, kette, n, takt: "danach" }, R.rennstand(einheit, n, stand.length + 5, kette).fertig, n);
+        }
+      }
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("aktive Kerne: Summe über alle Takte ergibt die ganze Arbeit", () => {
+    for (const [einheit, n, kette] of [["CPU", 17, false], ["GPU", 200, false], ["NPU", 30, false], ["GPU", 9, true]]) {
+      let summe = 0;
+      for (let t = 0; t <= 200; t++) summe += R.rennstand(einheit, n, t, kette).aktiv;
+      expect(summe, einheit).toBe(n * MODELL[einheit][1]);
+    }
+    expect(R.rennstand("GPU", 16, 0).transport).toBe(false);
+    expect(R.rennstand("GPU", 16, 8).transport).toBe(true);
+    expect(R.rennstand("GPU", 16, 9).transport).toBe(false);
+  });
+
+  test("rennen: Ergebnistabelle aus dem Fachvertrag", () => {
+    const tabelle = {
+      bild: { 16: [[4, 12], [32, 384], "CPU", "CPU"], 64: [[16, 12], [128, 384], "GPU", "CPU"], 256: [[64, 16], [512, 512], "GPU", "CPU GPU"], 1024: [[256, 40], [2048, 1280], "GPU", "GPU"] },
+      kette: { 16: [[16, 72], [128, 2304], "CPU", "CPU"], 64: [[64, 264], [512, 8448], "CPU", "CPU"], 256: [[256, 1032], [2048, 33024], "CPU", "CPU"], 1024: [[1024, 4104], [8192, 131328], "CPU", "CPU"] },
+      ki: { 16: [[4, 12, 1], [32, 384, 2], "NPU", "NPU"], 64: [[16, 12, 4], [128, 384, 8], "NPU", "NPU"], 256: [[64, 16, 16], [512, 512, 32], "GPU NPU", "NPU"], 1024: [[256, 40, 64], [2048, 1280, 128], "GPU", "NPU"] },
+    };
+    for (const [aufgabe, zeilen] of Object.entries(tabelle)) {
+      for (const [n, [zeit, energie, schnell, sparsam]] of Object.entries(zeilen)) {
+        const r = R.rennen(aufgabe, Number(n));
+        expect([Object.values(r.zeit), Object.values(r.energie), r.schnellste.join(" "), r.sparsamste.join(" ")], `${aufgabe} ${n}`).toEqual([zeit, energie, schnell, sparsam]);
+      }
+    }
+  });
+
+  test("zeitplan: jede Teilaufgabe einmal, Ketten nacheinander, mehr Kerne nie langsamer", () => {
+    const laenge = { unabhaengig: { 1: 12, 4: 3, 5: 3, 12: 1, 16: 1 }, kette: { 1: 12, 16: 12 }, gemischt: { 1: 12, 4: 6, 8: 5, 16: 5 } };
+    for (const [art, erwartet] of Object.entries(laenge)) {
+      let vorher = Infinity;
+      for (let k = 1; k <= 16; k++) {
+        const plan = R.zeitplan(art, k);
+        expect(plan.flat().filter((x) => x !== null)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+        for (const takt of plan) expect(takt).toHaveLength(k);
+        expect(plan.length).toBeLessThanOrEqual(vorher);
+        vorher = plan.length;
+        if (erwartet[k]) expect(plan.length, `${art}, ${k} Kerne`).toBe(erwartet[k]);
+        const kette = { unabhaengig: 0, kette: 12, gemischt: 4 }[art];
+        for (const takt of plan.slice(0, kette)) expect(takt.filter((x) => x !== null)).toHaveLength(1);
+      }
+    }
+  });
+
+  test("Pixel und SIMD", () => {
+    // Referenz: Uint8ClampedArray begrenzt selbst auf 0 bis 255
+    for (let p = 0; p <= 255; p++) {
+      expect(R.aufhellen(p, 50)).toBe(Uint8ClampedArray.of(p + 50)[0]);
+      expect(R.schwarzweiss(p)).toBe(p >= 128 ? 255 : 0);
+    }
+    for (const register of [128, 256, 512]) for (const wert of [8, 16, 32]) for (let n = 1; n <= 256; n++) {
+      let anweisungen = 0;
+      for (let bits = n * wert; bits > 0; bits -= register) anweisungen++;
+      expect(R.simdAnweisungen(n, wert, register)).toBe(anweisungen);
+    }
+  });
+
+  test("matrixSchritte: beide Arten liefern das Produkt", () => {
+    const A = [[1, 2], [3, 4]], B = [[5, 6], [7, 8]];
+    const ergebnis = (schritte) => {
+      const C = [[], []];
+      for (const r of schritte.flat()) {
+        expect(r.nachher).toBe(r.vorher + r.a * r.b);
+        C[r.zeile][r.spalte] = r.nachher;
+      }
+      return C;
+    };
+    const einzeln = R.matrixSchritte(A, B), parallel = R.matrixSchritte(A, B, true);
+    expect(einzeln).toHaveLength(8);
+    expect(parallel).toHaveLength(2);
+    expect(ergebnis(einzeln)).toEqual([[19, 22], [43, 50]]);
+    expect(ergebnis(parallel)).toEqual([[19, 22], [43, 50]]);
+    expect(R.matrixSchritte([[1, 2, 3], [4, 5, 6]], [[1, 2], [3, 4], [5, 6]])).toHaveLength(12);
+  });
+
+  test("liesGanzzahl und liesDezimal", () => {
+    for (const t of ["1024", "1.024", "1 024", " 01024 "]) expect(R.liesGanzzahl(t), t).toBe(1024);
+    for (const t of ["", "abc", "1,5", "1.5", "10.24", "-3"]) expect(R.liesGanzzahl(t), t).toBeNaN();
+    for (const [t, w] of [["5", 5], ["5,0", 5], ["5.0", 5], ["2,5", 2.5], ["02.5", 2.5]]) expect(R.liesDezimal(t), t).toBe(w);
+    for (const t of ["", "abc", "1,2,3", ",", "-1"]) expect(R.liesDezimal(t), t).toBeNaN();
+  });
+});
