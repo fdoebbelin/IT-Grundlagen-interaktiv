@@ -74,6 +74,7 @@ Nur nachsehen, nichts installieren:
 - `.venv/` vorhanden? Sonst fehlt `uv sync`.
 - `tests/node_modules/` vorhanden? Sonst fehlt `cd tests && npm ci && npx playwright install chromium`.
 - `_site/` vorhanden? Sonst überspringt die Testsuite die Kursseite.
+- Nur in der Hauptsitzung: `python3 werkzeuge/quellen.py` zeigt, welche Dokumente aus `QUELLEN.md` fehlen. In Cloud-Sitzungen fehlen sie immer, das ist kein Problem.
 
 Fehlt etwas, nenne die Befehle aus `AGENTS.md`, Abschnitt „Befehle“. Ausführen nur auf Auftrag, denn die Installation dauert.
 
