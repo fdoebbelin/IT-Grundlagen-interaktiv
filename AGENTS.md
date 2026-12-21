@@ -5,6 +5,7 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 ## Sitzungen beginnen und beenden
 
 - **Zu Beginn jeder Sitzung [HANDOFF.md](HANDOFF.md) lesen.** Dort stehen der aktuelle Stand, was zuletzt gemacht wurde, und die nächsten Schritte. Der Skill `/pickup` (`.claude/skills/pickup/`) erledigt das mit: Abgleich mit GitHub, offene Zweige und Worktrees, schnelle Tests, Vorschlag für den nächsten Schritt.
+- **Dokumente außerhalb des Repos** (Lehrbuch, Rahmenlehrplan) stehen in [QUELLEN.md](QUELLEN.md). Zu Beginn der Hauptsitzung zeigt `python3 werkzeuge/quellen.py`, was auf diesem Rechner fehlt. Fehlendes melden und weiterarbeiten. Verweise, die sich nicht nachschlagen lassen, nicht raten, sondern als „nicht geprüft“ melden.
 - **Am Ende einer Sitzung HANDOFF.md aktualisieren:** Stand mit Datum, was in dieser Sitzung erledigt wurde und die nächsten Schritte nach Priorität. Ältere Sitzungen nicht stapeln, die Git-Geschichte reicht. Was dauerhaft geplant ist, gehört in PLANUNG.md. Der Skill `/handoff` (`.claude/skills/handoff/`) führt durch Übergabe, Abgleich der Dokumentation, Prüfung und Push (nach Rückfrage).
 - In der Test- und der Umsetzungssitzung nach TDG ändert niemand HANDOFF.md. Beide Skills erkennen die Rolle und halten sich an ihre Grenzen.
 
@@ -26,10 +27,12 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `schaubilder/gemeinsam.js` | Farbsprache `FARBE`, Bedienelemente (`leiste`, `knopf`, `regler`, `auswahl`, `eingabefeld`), `zeichneBit`, `kasten`, `pfeil`, `Bitreihe`, `Ablauf`, `Trainer`, Testschnittstelle `beschreibe`, `klickziel` |
 | `schaubilder/gemeinsam.css` | Stil der Bedienelemente und des Trainers |
 | `schaubilder/rechnen.js` | alle Rechenfunktionen, ohne p5.js, in Node getestet |
+| `QUELLEN.md` | Dokumente außerhalb des Repos: was gebraucht wird, wohin es gehört, Regeln |
 | `.claude/skills/` | Skills `pickup` und `handoff` für Beginn und Ende einer Sitzung |
 | `tests/` | Testsuite mit Playwright Test: Einheit (`rechnen.js`), Aufbau der Module, Browsertests je Schaubild und der Kursseite, Fachverträge, TDG-Kontexte. Siehe `tests/README.md` und `tests/TDG.md` |
 | `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
 | `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
+| `werkzeuge/quellen.py` | Zeigt, welche Dokumente aus `QUELLEN.md` auf diesem Rechner vorhanden sind |
 | `werkzeuge/lesebeispiele.py` | Fasst ```` ```javascript ````-Blöcke in `<!-- #region -->` ein |
 | `werkzeuge/lite_bauen.py` | Baut die Kursseite nach `_site/`: Startseite mit Lernkarte und Vorschaubildern, Module in Voici (läuft selbst, ohne Code), dieselben Module in JupyterLab mit eingeklappten Codezellen |
 | `werkzeuge/startseite.html` | Vorlage der Startseite (`$`-Platzhalter), mit dem Byte zum Anklicken im Kopf |
@@ -49,6 +52,7 @@ uv run --group pruefen python werkzeuge/pruefen.py "10 Stellenwertsysteme.md"
 uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main
 uv run python schaubild.py 10-bitlampen > vorschau.html    # Schaubild ohne Jupyter ansehen
 uv run --group lite --group pruefen python werkzeuge/lite_bauen.py   # Kursseite bauen (Voici + JupyterLite)
+python3 werkzeuge/quellen.py                               # Dokumente außerhalb des Repos prüfen
 cd tests && npm ci && npx playwright install chromium     # Testsuite einrichten, einmalig
 cd tests && npm test                                       # ganze Testsuite (ca. 3 min)
 cd tests && npm run test:einheit                           # nur Rechenfunktionen (1 s)

@@ -39,7 +39,7 @@ Gelernt:
 - Projekt-Skills lädt Claude Code nur aus dem Ordner, in dem die Sitzung gestartet wurde.
 - In Cloud-Sitzungen weist der Proxy `gh pr list` ab. `gh api "repos/…/pulls?state=open"` geht. Dort `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` setzen.
 - Pull Request #1 wurde zusammengeführt, bevor zwei weitere Commits auf `modul-23` lagen. Die kamen über #2 nach. Vor weiteren Commits auf einen PR-Zweig prüfen, ob er schon zusammengeführt ist.
-- Lehrbücher als PDF liegen in `~/Nextcloud/Books/` (auf jedem Rechner). Mit `pdftotext -layout` durchsuchbar. Abschnittsnummern zitieren, keine Seitenzahlen (die PDF-Zählung weicht ab). Nichts daraus in den Kurs übernehmen.
+- Dokumente außerhalb des Repos liegen in `~/Nextcloud/IT-Grundlagen-Quellen/`, Liste und Regeln in [QUELLEN.md](QUELLEN.md). Prüfen mit `python3 werkzeuge/quellen.py`.
 - Playwright meldet auf Fedora „OS is not officially supported“ und lädt einen Ersatz-Build für Ubuntu. Der läuft trotzdem.
 
 ## Nächste Schritte
@@ -56,4 +56,4 @@ Nach Priorität:
 
 ## Nicht in Git
 
-Auf fedora.fritz.box sind `.venv/`, `tests/node_modules/`, Chromium für Playwright und `_site/` jetzt vorhanden. Auf einem anderen Rechner fehlen sie gegebenenfalls: Befehle in AGENTS.md, Abschnitt „Befehle“. Die Lehrbuch-PDFs liegen außerhalb des Repos in `~/Nextcloud/Books/`. Gearbeitet wird ab jetzt nur noch auf Linux.
+Auf fedora.fritz.box sind `.venv/`, `tests/node_modules/`, Chromium für Playwright und `_site/` jetzt vorhanden. Auf einem anderen Rechner fehlen sie gegebenenfalls: Befehle in AGENTS.md, Abschnitt „Befehle“. Dokumente wie das Lehrbuch: siehe [QUELLEN.md](QUELLEN.md), auf fedora vollständig. Gearbeitet wird ab jetzt nur noch auf Linux.
