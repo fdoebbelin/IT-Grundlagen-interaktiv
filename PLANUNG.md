@@ -1,6 +1,6 @@
 # Planung: IT-Grundlagen zum Anfassen
 
-Stand: Dezember 2026. Fertig: Module 00, 10, 12, 23, 24 und 26 sowie das technische Gerüst (Phase 0).
+Stand: Dezember 2026. Fertig: Module 00, 10, 12, 23, 24, 26 und 43 sowie das technische Gerüst (Phase 0).
 
 Ein neues Kursprojekt nach dem Vorbild von *p5-Kreativ-Programmieren*, aber mit anderem Ziel: Die Lernenden programmieren nicht. Sie lesen eine Erklärung und probieren das Thema an einem **interaktiven Schaubild** aus. p5.js ist nur das Werkzeug für die Schaubilder, der Code bleibt verborgen.
 
@@ -62,10 +62,10 @@ Damit 40 Module einheitlich aussehen und nicht jedes Schaubild das Rad neu erfin
 |---|---|
 | Gelb | 1 / Strom fließt / aktiv |
 | Grau | 0 / inaktiv |
-| Blau | Daten, Datenbus |
+| Blau | Daten, Datenbus, Hostanteil |
 | Grün | Adressen, Adressbus, Netzanteil |
 | Rot/Orange | Steuersignale, Steuerbus, Fehler |
-| Violett | Hostanteil, Ergebnis |
+| Violett | Ergebnis |
 
 Farbe nie allein: Jede Bedeutung steht zusätzlich als Text oder Symbol da (Farbsehschwäche).
 
@@ -139,7 +139,7 @@ Nummern wie im bisherigen Kurs: Jeder Block beginnt bei einer runden Zahl. ★ =
 | 40 | Netzwerke im Überblick | Netzwerkplan zum Zusammenstecken | LAN, WLAN, WAN, Topologien, Switch, Router, Access Point, physischer und logischer Netzplan | 3 | ●●● |  |
 | 41 | Schichtenmodelle | Briefumschlag-Animation: Kapselung von oben nach unten | OSI- und TCP/IP-Modell, Geräte und Protokolle den Schichten zuordnen, Trainer zum Zuordnen | 3 | ●●● |  |
 | 42 | Ethernet und MAC-Adressen | Switch lernt seine MAC-Tabelle | Aufbau eines Frames, MAC-Adresse, Broadcast, Hub vs. Switch, VLAN als Idee | 3 | ●● |  |
-| 43 ★ | IPv4-Adressen | Adresse und Maske als Bitreihen, UND-Verknüpfung live | Aufbau, Netz- und Hostanteil, Subnetzmaske, CIDR-Schreibweise, Netz- und Broadcastadresse, private Bereiche | 3 | ●●● |  |
+| 43 ★ | IPv4-Adressen | Adresse und Maske als Bitreihen, UND-Verknüpfung live | Aufbau, Netz- und Hostanteil, Subnetzmaske, CIDR-Schreibweise, Netz- und Broadcastadresse, private Bereiche, Zahl der Hosts, gleiches Netz oder Standardgateway | 3 | ●●● | ✅ |
 | 44 ★ | Subnetze berechnen | Subnetz-Planer: Netz teilen, Bereiche einfärben | Bits borgen, Anzahl Netze und Hosts, Schrittweite, Netzbereiche tabellieren, unterschiedlich große Subnetze (VLSM), Trainer | 3 | ●●● |  |
 | 45 | IPv6 | Adress-Kürzer und -Verlängerer | Hexschreibweise, Kürzungsregeln, Präfix und Interface-ID, Adresstypen (Link-Local, Global Unicast), Trainer | 3 | ●●● |  |
 | 46 | Ein Paket auf Reisen | Paket vom Laptop zum Webserver | Standardgateway, Routing-Tabelle, ARP, DHCP (vier Schritte), DNS-Auflösung, NAT im Heimrouter | 3 | ●●● |  |
@@ -193,7 +193,7 @@ Umfang: 42 Module im Kern (Einstieg 2, A 6, B 7, C 6, D 8, E 5, F 5, P 3 – Blo
 3. 23 Von-Neumann-Architektur ✅
 4. 24 Die CPU bei der Arbeit ✅
 5. 26 CPU, GPU und NPU ✅
-6. 43 + 44 IPv4 und Subnetze
+6. 43 IPv4-Adressen ✅, 44 Subnetze berechnen
 7. 51 Compiler und Interpreter
 
 Nach dem Pilot: mit einer Lerngruppe testen, Modulaufbau und Bausteine nachschärfen, bevor die Masse kommt.

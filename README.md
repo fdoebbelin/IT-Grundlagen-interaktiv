@@ -10,7 +10,7 @@ Die Module sind Markdown-Dateien, die JupyterLab als Notebook öffnet.
 
 ## Module
 
-Fertig sind bisher die Module 00, 10, 12, 23, 24 und 26. Der vollständige Themenplan steht in [PLANUNG.md](PLANUNG.md).
+Fertig sind bisher die Module 00, 10, 12, 23, 24, 26 und 43. Der vollständige Themenplan steht in [PLANUNG.md](PLANUNG.md).
 
 | Nr. | Modul | Gesamtbild | Inhalt | AP1 |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ Fertig sind bisher die Module 00, 10, 12, 23, 24 und 26. Der vollständige Theme
 | 23 | Die Von-Neumann-Architektur | Von Neumann und Harvard im Takt-Vergleich | Steuerwerk, Rechenwerk, Speicherwerk, Ein-/Ausgabewerk, Adress-, Daten- und Steuerbus, Busbreite und Adressraum, gespeichertes Programm, Von-Neumann-Flaschenhals, Harvard-Architektur | ●●● |
 | 24 | Die CPU bei der Arbeit | Mini-Rechner „Kleiner Klaus“ mit acht Befehlen | Befehlszähler, Befehlsregister, Akkumulator, Flags, Befehlscode und Adresse, Befehlszyklus Holen–Dekodieren–Ausführen, Sprünge und Schleifen | ●● |
 | 26 | CPU, GPU und NPU | Wettrennen: CPU, GPU und NPU bei drei Aufgaben | Seriell und parallel, SIMD, GPU und Datentransport, Matrix-Multiplikation, Multiplizier-Addition, NPU, Rechenleistung pro Watt | ●● |
+| 43 | IPv4-Adressen | Adresse, Maske und UND-Verknüpfung live mit allen Ergebnissen | 32 Bit, Netz- und Hostanteil, Subnetzmaske, CIDR, UND-Verknüpfung, Broadcast, Zahl der Hosts, Standardgateway, private Adressen | ●●● |
 
 **AP1-Bezug:** ●●● kommt in der AP1 häufig vor · ●● hilft beim Verstehen · ● Vertiefung
 

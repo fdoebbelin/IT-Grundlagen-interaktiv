@@ -510,3 +510,70 @@ test.describe("Modul 26: CPU, GPU und NPU", () => {
     for (const t of ["", "abc", "1,2,3", ",", "-1"]) expect(R.liesDezimal(t), t).toBeNaN();
   });
 });
+
+test.describe("Modul 43: IPv4-Adressen", () => {
+  // Unabhängige Referenz: Pythons Modul ipaddress, einmal für alle Fälle aufgerufen
+  const PYTHON = `
+import ipaddress, json, random
+random.seed(43)
+adressen = [0, 1, 2**31 - 1, 2**31, 2**32 - 1] + [int(ipaddress.ip_address(a)) for a in
+    ("192.168.10.77", "192.168.10.0", "192.168.10.255", "172.16.45.200", "10.0.0.1")] + [random.randrange(2**32) for _ in range(150)]
+faelle = []
+for a in adressen:
+    for n in range(8, 31):
+        netz = ipaddress.ip_network((a, n), strict=False)
+        faelle.append([a, n, str(ipaddress.ip_address(a)), str(netz.netmask), str(netz[0]), str(netz[1]), str(netz[-2]), str(netz[-1]), netz.num_addresses - 2])
+print(json.dumps(faelle))`;
+  const python = (code) => JSON.parse(require("node:child_process").execFileSync("python3", ["-c", code], { encoding: "utf-8", maxBuffer: 2 ** 26 }));
+
+  test("netzVon stimmt mit ipaddress überein", () => {
+    const { liste, pruefe } = abweichungen();
+    const t = R.adresseText;
+    for (const [a, n, ...erwartet] of python(PYTHON)) {
+      const e = R.netzVon(a, n);
+      const ist = [t(a), t(e.maske), t(e.netz), t(e.erster), t(e.letzter), t(e.broadcast), e.hosts];
+      pruefe({ a, n }, JSON.stringify(ist), JSON.stringify(erwartet));
+      pruefe({ a, n, was: "gelesen" }, R.liesAdresse(erwartet[0]).adresse, a);
+      pruefe({ a, n, was: "rolle" }, e.rolle, erwartet[0] === erwartet[2] ? "Netzadresse" : erwartet[0] === erwartet[5] ? "Broadcastadresse" : "");
+      pruefe({ a, n, was: "muster" }, R.adresseMuster(e.maske).replace(/\./g, ""), "1".repeat(n) + "0".repeat(32 - n));
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("liesAdresse weist Fehleingaben ab", () => {
+    for (const t of ["", "abc", "192.168.10", "192.168.10.256", "1.2.3.4.5", "-1.2.3.4", "−1.2.3.4", "1.2.3.", "1..2.3", "1.2.3.4e0", "0x1.2.3.4", "1. 2.3.4", "9999999999999999999999.1.1.1"]) {
+      expect(R.liesAdresse(t).adresse, t).toBeUndefined();
+      expect(R.liesAdresse(t).fehler, t).toContain("ist keine IPv4-Adresse");
+    }
+    for (const t of ["192.168.010.077", "00.0.0.0", "1.2.3.04"]) expect(R.liesAdresse(t).fehler, t).toBe("Bitte ohne führende Nullen schreiben.");
+    expect(R.liesAdresse(" 0.0.0.0 ").adresse).toBe(0);
+    expect(R.liesAdresse("255.255.255.255").adresse).toBe(4294967295);
+  });
+
+  test("adressart: Ränder aller Bereiche gegen eine eigene Tabelle", () => {
+    // [erste Adresse, letzte Adresse, Art], von Hand aus den Bereichen im Fachvertrag
+    const tabelle = [
+      ["0.0.0.0", "0.255.255.255", "reserviert"], ["10.0.0.0", "10.255.255.255", "privat"], ["100.64.0.0", "100.127.255.255", "reserviert"],
+      ["127.0.0.0", "127.255.255.255", "Loopback"], ["169.254.0.0", "169.254.255.255", "Link-Local (APIPA)"], ["172.16.0.0", "172.31.255.255", "privat"],
+      ["192.0.0.0", "192.0.0.255", "reserviert"], ["192.0.2.0", "192.0.2.255", "reserviert"], ["192.168.0.0", "192.168.255.255", "privat"],
+      ["198.18.0.0", "198.19.255.255", "reserviert"], ["198.51.100.0", "198.51.100.255", "reserviert"], ["203.0.113.0", "203.0.113.255", "reserviert"],
+      ["224.0.0.0", "239.255.255.255", "Multicast"], ["240.0.0.0", "255.255.255.255", "reserviert"],
+    ];
+    const zahl = (t) => t.split(".").reduce((s, o) => s * 256 + Number(o), 0);
+    const erwartet = (a) => tabelle.find(([von, bis]) => a >= zahl(von) && a <= zahl(bis))?.[2] ?? "öffentlich";
+    for (const [von, bis] of tabelle) {
+      for (const a of [zahl(von) - 1, zahl(von), zahl(bis), zahl(bis) + 1]) {
+        if (a >= 0 && a < 2 ** 32) expect(R.adressart(a).art, R.adresseText(a)).toBe(erwartet(a));
+      }
+    }
+  });
+
+  test("nachbarn: Urteile und Vorrang", () => {
+    const u = (a, b, n) => R.nachbarn(R.liesAdresse(a).adresse, R.liesAdresse(b).adresse, n).urteil;
+    expect(u("192.168.10.77", "192.168.10.130", 24)).toBe("Gleiches Netz: direkt.");
+    expect(u("192.168.10.77", "192.168.10.130", 25)).toBe("Verschiedene Netze: über das Standardgateway.");
+    expect(u("192.168.10.0", "192.168.10.0", 24)).toBe("Adresskonflikt.");
+    expect(u("192.168.10.0", "192.168.10.255", 24)).toBe("A hat die Netzadresse. B hat die Broadcastadresse.");
+    expect(u("192.168.10.7", "192.168.11.255", 24)).toBe("B hat die Broadcastadresse.");
+  });
+});

@@ -574,6 +574,79 @@ const Rechnen = (() => {
     return /^\d+([.,]\d+)?$/.test(t) ? Number(t.replace(",", ".")) : NaN;
   }
 
+  // ---------- IPv4-Adressen (Modul 43) ----------
+  // Eine Adresse ist eine ganze Zahl von 0 bis 2³² − 1. Die Bitoperatoren von
+  // JavaScript rechnen mit Vorzeichen, ">>> 0" macht das Ergebnis wieder positiv.
+
+  /** Liest „192.168.10.77“. Liefert {adresse} oder {fehler} mit einer Meldung für Lernende. */
+  function liesAdresse(text) {
+    const t = String(text).trim();
+    const teile = t.split(".");
+    const gueltig = teile.length === 4 && teile.every((o) => /^\d+$/.test(o) && Number(o) <= 255);
+    if (!gueltig) return { fehler: `„${t}“ ist keine IPv4-Adresse: Erlaubt sind vier Zahlen von 0 bis 255, z. B. 192.168.10.77.` };
+    if (teile.some((o) => o.length > 1 && o.startsWith("0"))) return { fehler: "Bitte ohne führende Nullen schreiben." };
+    return { adresse: teile.reduce((summe, o) => summe * 256 + Number(o), 0) };
+  }
+
+  /** Die vier Oktette einer Adresse, von links nach rechts. */
+  function oktette(adresse) {
+    return [24, 16, 8, 0].map((stellen) => (adresse >>> stellen) & 255);
+  }
+
+  function adresseText(adresse) {
+    return oktette(adresse).join(".");
+  }
+
+  /** 32 Bit in Achtergruppen mit Punkten, etwa 11000000.10101000.00001010.01001101. */
+  function adresseMuster(adresse) {
+    return oktette(adresse).map((o) => zuBasis(o, 2, 8)).join(".");
+  }
+
+  /** Subnetzmaske zur Präfixlänge: praefix Einsen, danach Nullen. */
+  function subnetzmaske(praefix) {
+    return 2 ** 32 - 2 ** (32 - praefix);
+  }
+
+  /** Alles über das Netz, in dem adresse liegt. rolle: "", "Netzadresse" oder "Broadcastadresse". */
+  function netzVon(adresse, praefix) {
+    const maske = subnetzmaske(praefix), hostbits = 32 - praefix;
+    const netz = (adresse & maske) >>> 0;
+    const broadcast = netz + 2 ** hostbits - 1;
+    const rolle = adresse === netz ? "Netzadresse" : adresse === broadcast ? "Broadcastadresse" : "";
+    return { adresse, praefix, hostbits, maske, netz, broadcast, erster: netz + 1, letzter: broadcast - 1, hosts: 2 ** hostbits - 2, rolle };
+  }
+
+  /** Zustandstext zu netzVon(), für mehrere Schaubilder gleich. */
+  function netzText(e) {
+    const t = adresseText;
+    return `${t(e.adresse)}/${e.praefix}: Netz ${t(e.netz)}, Hosts ${t(e.erster)} bis ${t(e.letzter)}, Broadcast ${t(e.broadcast)}, ${deutsch(e.hosts)} Hosts.` +
+      (e.rolle ? ` ${t(e.adresse)} ist die ${e.rolle}.` : "");
+  }
+
+  /** Können A und B direkt miteinander sprechen? art: konflikt, rolle, direkt oder gateway. */
+  function nachbarn(a, b, praefix) {
+    const A = netzVon(a, praefix), B = netzVon(b, praefix);
+    if (a === b) return { A, B, art: "konflikt", urteil: "Adresskonflikt." };
+    const rollen = [["A", A], ["B", B]].filter(([, e]) => e.rolle).map(([name, e]) => `${name} hat die ${e.rolle}.`);
+    if (rollen.length) return { A, B, art: "rolle", urteil: rollen.join(" ") };
+    if (A.netz === B.netz) return { A, B, art: "direkt", urteil: "Gleiches Netz: direkt." };
+    return { A, B, art: "gateway", urteil: "Verschiedene Netze: über das Standardgateway." };
+  }
+
+  /** Besondere Bereiche: [Art, Netz, Präfixlänge]. Alles andere gilt als öffentlich. */
+  const ADRESSBEREICHE = [
+    ["privat", "10.0.0.0", 8], ["privat", "172.16.0.0", 12], ["privat", "192.168.0.0", 16],
+    ["Loopback", "127.0.0.0", 8], ["Link-Local (APIPA)", "169.254.0.0", 16], ["Multicast", "224.0.0.0", 4],
+    ["reserviert", "0.0.0.0", 8], ["reserviert", "100.64.0.0", 10], ["reserviert", "192.0.0.0", 24], ["reserviert", "192.0.2.0", 24],
+    ["reserviert", "198.18.0.0", 15], ["reserviert", "198.51.100.0", 24], ["reserviert", "203.0.113.0", 24], ["reserviert", "240.0.0.0", 4],
+  ].map(([art, netz, praefix]) => ({ art, praefix, netz: liesAdresse(netz).adresse, name: `${netz}/${praefix}` }));
+
+  /** Art einer Adresse: {art, bereich}. bereich fehlt bei öffentlichen Adressen. */
+  function adressart(adresse) {
+    const bereich = ADRESSBEREICHE.find((b) => netzVon(adresse, b.praefix).netz === b.netz);
+    return bereich ? { art: bereich.art, bereich } : { art: "öffentlich", bereich: null };
+  }
+
   function pruefeBasis(basis) {
     if (!Number.isInteger(basis) || basis < 2 || basis > 16) throw new RangeError(`Basis muss 2 bis 16 sein: ${basis}`);
   }
@@ -585,6 +658,7 @@ const Rechnen = (() => {
     BEFEHLE, kodiere, dekodiere, musterText, KLAUS, klausLauf, klausText, PHASEN,
     EINHEIT26, RENNAUFGABEN, takteFuer, gesamtzeit, rennstand, kleinste, rennen, zeitplan, aufhellen, schwarzweiss,
     simdAnweisungen, matrixSchritte, liesGanzzahl, liesDezimal,
+    liesAdresse, oktette, adresseText, adresseMuster, subnetzmaske, netzVon, netzText, nachbarn, ADRESSBEREICHE, adressart,
   };
 })();
 
