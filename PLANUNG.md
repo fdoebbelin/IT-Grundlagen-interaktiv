@@ -1,6 +1,6 @@
 # Planung: IT-Grundlagen zum Anfassen
 
-Stand: Dezember 2026. Fertig: Module 00, 10, 12 und 23 sowie das technische Gerüst (Phase 0).
+Stand: Dezember 2026. Fertig: Module 00, 10, 12, 23 und 24 sowie das technische Gerüst (Phase 0).
 
 Ein neues Kursprojekt nach dem Vorbild von *p5-Kreativ-Programmieren*, aber mit anderem Ziel: Die Lernenden programmieren nicht. Sie lesen eine Erklärung und probieren das Thema an einem **interaktiven Schaubild** aus. p5.js ist nur das Werkzeug für die Schaubilder, der Code bleibt verborgen.
 
@@ -117,7 +117,7 @@ Nummern wie im bisherigen Kurs: Jeder Block beginnt bei einer runden Zahl. ★ =
 | 21 | Rechnen mit Gattern | 4-Bit-Addierer mit sichtbarem Übertrag | Halbaddierer, Volladdierer, Kette von Addierern, Bezug zu Modul 12 | – | ● |  |
 | 22 | Speichern mit Gattern | Register mit Takt | Rückkopplung, Flipflop, Register, Takt als Herzschlag | – | ● |  |
 | 23 ★ | Die Von-Neumann-Architektur | Rechner als Blockbild mit Bussen | Steuerwerk, Rechenwerk, Speicher, Ein-/Ausgabe, Daten-, Adress- und Steuerbus, gemeinsamer Speicher für Befehle und Daten, Von-Neumann-Flaschenhals, Harvard-Architektur im Vergleich | 2 | ●●● | ✅ |
-| 24 ★ | Die CPU bei der Arbeit | Mini-Rechner „Kleiner Klaus“ (eigener Name, eigener Befehlssatz) mit acht Befehlen | Register, Befehlszähler, Akkumulator, Befehlszyklus Holen–Dekodieren–Ausführen, Sprünge, ein kleines Programm Schritt für Schritt | 2 | ●● |  |
+| 24 ★ | Die CPU bei der Arbeit | Mini-Rechner „Kleiner Klaus“ (eigener Befehlssatz) mit acht Befehlen | Register, Befehlszähler, Akkumulator, Befehlszyklus Holen–Dekodieren–Ausführen, Sprünge, ein kleines Programm Schritt für Schritt | 2 | ●● | ✅ |
 | 25 | Schneller rechnen | Fließband mit und ohne Pipeline | Taktfrequenz, Pipeline, Cache-Treffer und -Fehlgriffe, Mehrkern, Threads, warum mehr GHz nicht alles ist | 2 | ●● |  |
 | 26 ★ | CPU, GPU und NPU | Wettrennen: dieselbe Aufgabe auf wenigen starken vs. vielen einfachen Kernen | Seriell vs. parallel, SIMD, Bildverarbeitung auf der GPU, Matrix-Multiplikation, Multiplizieren-und-Addieren als Kern der KI, NPU, Rechenleistung pro Watt, wofür man welche Einheit kauft | 2 | ●● |  |
 
@@ -191,7 +191,7 @@ Umfang: 42 Module im Kern (Einstieg 2, A 6, B 7, C 6, D 8, E 5, F 5, P 3 – Blo
 1. 10 Stellenwertsysteme ✅
 2. 12 Binär rechnen ✅
 3. 23 Von-Neumann-Architektur ✅
-4. 24 Die CPU bei der Arbeit
+4. 24 Die CPU bei der Arbeit ✅
 5. 26 CPU, GPU und NPU
 6. 43 + 44 IPv4 und Subnetze
 7. 51 Compiler und Interpreter
@@ -214,4 +214,4 @@ Die verbindlichen Regeln für Texte, Schaubilder und Prüfung stehen in [AGENTS.
 
 1. **Fachrichtung:** Bleibt der Kurs fachrichtungsübergreifend (AP1 ist für alle gleich), oder kommen später Module für die AP2 hinzu?
 2. **Kaufmännische Themen** (Block G): ins Kernprogramm aufnehmen, weil sie in der AP1 viele Punkte bringen, oder bewusst draußen lassen?
-3. **Name des Mini-Rechners** in Modul 24 (Arbeitstitel „Kleiner Klaus“).
+3. ~~Name des Mini-Rechners in Modul 24~~: entschieden am 21.12.2026, er heißt „Kleiner Klaus“.
