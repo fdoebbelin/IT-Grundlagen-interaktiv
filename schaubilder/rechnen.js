@@ -647,6 +647,99 @@ const Rechnen = (() => {
     return bereich ? { art: bereich.art, bereich } : { art: "öffentlich", bereich: null };
   }
 
+  // ---------- Subnetze berechnen (Modul 44) ----------
+
+  const AUSGANGSNETZE = [["192.168.10.0", 24], ["172.16.0.0", 16], ["10.20.0.0", 22]]
+    .map(([netz, praefix]) => ({ netz: liesAdresse(netz).adresse, praefix, name: `${netz}/${praefix}` }));
+
+  /** Kleinste Zahl von Bits, mit der sich so viele Subnetze unterscheiden lassen. */
+  function subnetzbits(anzahl) {
+    let b = 0;
+    while (2 ** b < anzahl) b++;
+    return b;
+  }
+
+  /** Kleinste Zahl von Hostbits für so viele Hosts, mindestens 2 (also /30). */
+  function hostbitsFuer(hosts) {
+    let h = 2;
+    while (2 ** h - 2 < hosts) h++;
+    return h;
+  }
+
+  /** Das Subnetz mit der Nummer k (ab 1), wenn das Netz ab netz in Subnetze /neu geteilt wird. */
+  function subnetz(netz, neu, k) {
+    return netzVon(netz + (k - 1) * 2 ** (32 - neu), neu);
+  }
+
+  /**
+   * Passen so viele Subnetze mit so vielen Hosts in ein Netz /praefix?
+   * frei: übrige Bits, negativ, wenn welche fehlen. von/bis: mögliche Präfixlängen.
+   */
+  function bedarf(praefix, subnetze, hosts) {
+    const b = subnetzbits(subnetze), h = hostbitsFuer(hosts), vorhanden = 32 - praefix;
+    const frei = vorhanden - b - h, von = praefix + b, bis = 32 - h;
+    const urteil = frei < 0 ? `Passt nicht: ${-frei} Bits fehlen.` : frei === 0 ? `Passt: /${von}.` : `Passt: /${von} bis /${bis}.`;
+    return { b, h, vorhanden, frei, von, bis, urteil };
+  }
+
+  /**
+   * Schrittweite im entscheidenden Oktett, dem letzten der Maske, das nicht 0 ist.
+   * index zählt ab 0. von bis bis: Bereich des Subnetzes in diesem Oktett.
+   */
+  function schrittweite(adresse, praefix) {
+    const index = Math.ceil(praefix / 8) - 1;
+    const maskenoktett = oktette(subnetzmaske(praefix))[index], oktett = oktette(adresse)[index];
+    const schritt = 256 - maskenoktett, von = Math.floor(oktett / schritt) * schritt;
+    return { index, maskenoktett, oktett, schritt, von, bis: von + schritt - 1 };
+  }
+
+  /**
+   * Vergibt Subnetze nacheinander (VLSM). liste: [{name, hosts}].
+   * groessteZuerst sortiert vorher, sonst gilt die Reihenfolge der Liste.
+   * Jedes Subnetz beginnt bei einem Vielfachen seiner Größe. Lücken bleiben frei.
+   * ab: erste freie Adresse, start: Beginn, auch wenn er nicht mehr passt (jeweils ab Netzanfang).
+   */
+  function vlsm(netz, praefix, liste, groessteZuerst = true) {
+    const bereiche = liste.map((e) => ({ ...e, h: hostbitsFuer(e.hosts) }));
+    if (groessteZuerst) bereiche.sort((x, y) => y.h - x.h); // gleiche Größe: Reihenfolge der Liste
+    let ab = 0;
+    return bereiche.map((e) => {
+      const groesse = 2 ** e.h, start = Math.ceil(ab / groesse) * groesse;
+      const passt = start + groesse <= 2 ** (32 - praefix);
+      const ergebnis = { ...e, groesse, praefix: 32 - e.h, ab, start, netz: passt ? netz + start : null };
+      if (passt) ab = start + groesse;
+      return ergebnis;
+    });
+  }
+
+  /** Anfangszustand des Subnetz-Planers: ein ungeteiltes Netz. */
+  function planNeu({ netz, praefix }) {
+    return { basis: praefix, subnetze: [{ netz, praefix }], gewaehlt: 0, hinweis: "" };
+  }
+
+  /** Halbiert das gewählte Subnetz. Geht es nicht, kommt nur ein Hinweis dazu. */
+  function planTeilen(plan) {
+    const { netz, praefix } = plan.subnetze[plan.gewaehlt];
+    if (praefix >= Math.min(30, plan.basis + 6)) return { ...plan, hinweis: "Kleiner geht es hier nicht." };
+    if (plan.subnetze.length >= 16) return { ...plan, hinweis: "Mehr als 16 Subnetze zeigt der Planer nicht." };
+    const subnetze = [...plan.subnetze];
+    subnetze.splice(plan.gewaehlt, 1, { netz, praefix: praefix + 1 }, { netz: netz + 2 ** (31 - praefix), praefix: praefix + 1 });
+    return { ...plan, subnetze, hinweis: "" };
+  }
+
+  /** Vereinigt das gewählte Subnetz mit seiner anderen Hälfte. */
+  function planZusammen(plan) {
+    const { netz, praefix } = plan.subnetze[plan.gewaehlt];
+    if (praefix === plan.basis) return { ...plan, hinweis: "Das ist schon das ganze Netz." };
+    const eltern = netzVon(netz, praefix - 1).netz;
+    const links = plan.gewaehlt - (netz === eltern ? 0 : 1);
+    const haelften = plan.subnetze.slice(links, links + 2);
+    if (haelften.some((s) => s.praefix !== praefix)) return { ...plan, hinweis: "Fasse zuerst die andere Hälfte zusammen." };
+    const subnetze = [...plan.subnetze];
+    subnetze.splice(links, 2, { netz: eltern, praefix: praefix - 1 });
+    return { ...plan, subnetze, gewaehlt: links, hinweis: "" };
+  }
+
   function pruefeBasis(basis) {
     if (!Number.isInteger(basis) || basis < 2 || basis > 16) throw new RangeError(`Basis muss 2 bis 16 sein: ${basis}`);
   }
@@ -659,6 +752,7 @@ const Rechnen = (() => {
     EINHEIT26, RENNAUFGABEN, takteFuer, gesamtzeit, rennstand, kleinste, rennen, zeitplan, aufhellen, schwarzweiss,
     simdAnweisungen, matrixSchritte, liesGanzzahl, liesDezimal,
     liesAdresse, oktette, adresseText, adresseMuster, subnetzmaske, netzVon, netzText, nachbarn, ADRESSBEREICHE, adressart,
+    AUSGANGSNETZE, subnetzbits, hostbitsFuer, subnetz, bedarf, schrittweite, vlsm, planNeu, planTeilen, planZusammen,
   };
 })();
 

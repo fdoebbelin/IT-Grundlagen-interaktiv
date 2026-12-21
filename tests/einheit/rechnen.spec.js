@@ -577,3 +577,110 @@ print(json.dumps(faelle))`;
     expect(u("192.168.10.7", "192.168.11.255", 24)).toBe("B hat die Broadcastadresse.");
   });
 });
+
+test.describe("Modul 44: Subnetze berechnen", () => {
+  // Unabhängige Referenz: ipaddress teilt die Netze, wir vergleichen jede Zeile
+  const PYTHON = `
+import ipaddress, json
+faelle = []
+for basis in ("192.168.10.0/24", "172.16.0.0/16", "10.20.0.0/22", "10.0.0.0/8", "200.1.2.0/23"):
+    netz = ipaddress.ip_network(basis)
+    for b in range(0, min(8, 30 - netz.prefixlen) + 1):
+        for k, s in enumerate(netz.subnets(prefixlen_diff=b), 1):
+            faelle.append([basis, b, k, str(s[0]), str(s[1]), str(s[-2]), str(s[-1]), s.num_addresses - 2])
+print(json.dumps(faelle))`;
+  const adr = (t) => R.liesAdresse(t).adresse;
+  const t = R.adresseText;
+
+  test("subnetz stimmt mit ipaddress überein", () => {
+    const { liste, pruefe } = abweichungen();
+    const faelle = JSON.parse(require("node:child_process").execFileSync("python3", ["-c", PYTHON], { encoding: "utf-8", maxBuffer: 2 ** 26 }));
+    expect(faelle.length).toBeGreaterThan(1000);
+    for (const [basis, b, k, ...erwartet] of faelle) {
+      const [netz, n] = basis.split("/");
+      const e = R.subnetz(adr(netz), Number(n) + b, k);
+      pruefe({ basis, b, k }, JSON.stringify([t(e.netz), t(e.erster), t(e.letzter), t(e.broadcast), e.hosts]), JSON.stringify(erwartet));
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("subnetzbits und hostbitsFuer: kleinste Zahl, die reicht", () => {
+    const { liste, pruefe } = abweichungen();
+    for (let x = 1; x <= 65536; x++) {
+      // Referenz: Länge der Binärzahl
+      pruefe({ x, was: "subnetze" }, R.subnetzbits(x), x === 1 ? 0 : (x - 1).toString(2).length);
+      pruefe({ x, was: "hosts" }, R.hostbitsFuer(x), Math.max(2, (x + 1).toString(2).length));
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("bedarf: Tabelle aus dem Fachvertrag", () => {
+    for (const [n, s, h, b, hb, urteil] of [
+      [24, 5, 25, 3, 5, "Passt: /27."], [24, 5, 31, 3, 6, "Passt nicht: 1 Bits fehlen."], [24, 3, 20, 2, 5, "Passt: /26 bis /27."],
+      [24, 4, 62, 2, 6, "Passt: /26."], [24, 4, 63, 2, 7, "Passt nicht: 1 Bits fehlen."], [16, 200, 200, 8, 8, "Passt: /24."], [24, 1, 1, 0, 2, "Passt: /24 bis /30."],
+    ]) expect(R.bedarf(n, s, h), `/${n}, ${s}, ${h}`).toMatchObject({ b, h: hb, urteil });
+  });
+
+  test("schrittweite: Bereich im Oktett passt zu Netz- und Broadcastadresse", () => {
+    const { liste, pruefe } = abweichungen();
+    for (let n = 9; n <= 30; n++) {
+      for (let o = 0; o < 256; o++) {
+        const a = [o, 255 - o, (o * 7) % 256, (o * 13) % 256].reduce((s, x) => s * 256 + x, 0);
+        const e = R.schrittweite(a, n), netz = R.netzVon(a, n);
+        pruefe({ a, n }, [e.von, e.bis].join(), [R.oktette(netz.netz)[e.index], R.oktette(netz.broadcast)[e.index]].join());
+      }
+    }
+    expect(liste).toEqual([]);
+    expect(R.schrittweite(adr("172.16.45.200"), 20)).toMatchObject({ index: 2, maskenoktett: 240, schritt: 16, von: 32, bis: 47 });
+    expect(R.schrittweite(adr("192.168.10.77"), 24)).toMatchObject({ index: 2, schritt: 1, von: 10, bis: 10 });
+  });
+
+  test("vlsm: Beispiel, keine Überschneidung, größtes zuerst ohne Lücken", () => {
+    const beispiel = [["Verwaltung", 20], ["Büro", 100], ["Routerverbindung", 2], ["Werkstatt", 50]].map(([name, hosts]) => ({ name, hosts }));
+    const kurz = (l) => l.map((e) => `${e.name} ${e.netz === null ? "–" : `${t(e.netz)}/${e.praefix}`}`);
+    expect(kurz(R.vlsm(adr("192.168.10.0"), 24, beispiel))).toEqual(["Büro 192.168.10.0/25", "Werkstatt 192.168.10.128/26", "Verwaltung 192.168.10.192/27", "Routerverbindung 192.168.10.224/30"]);
+    expect(kurz(R.vlsm(adr("192.168.10.0"), 24, beispiel, false))).toEqual(["Verwaltung 192.168.10.0/27", "Büro 192.168.10.128/25", "Routerverbindung –", "Werkstatt –"]);
+    const { liste, pruefe } = abweichungen();
+    const werte = [2, 6, 7, 14, 30, 31, 62, 63, 126];
+    for (const a of werte) for (const b of werte) for (const c of werte) for (const d of werte) for (const zuerst of [true, false]) {
+      const e = R.vlsm(0, 24, [a, b, c, d].map((hosts) => ({ hosts })), zuerst);
+      const belegt = new Set();
+      let summe = 0;
+      for (const s of e.filter((x) => x.netz !== null)) {
+        for (let i = 0; i < s.groesse; i++) belegt.add(s.netz + i);
+        summe += s.groesse;
+        pruefe({ a, b, c, d, was: "Vielfaches" }, s.netz % s.groesse, 0);
+        pruefe({ a, b, c, d, was: "Größe" }, s.groesse - 2 >= s.hosts && (s.groesse === 4 || s.groesse / 2 - 2 < s.hosts), true);
+      }
+      pruefe({ a, b, c, d, was: "Überschneidung" }, belegt.size, summe);
+      pruefe({ a, b, c, d, was: "Rand" }, [...belegt].every((x) => x < 256), true);
+      if (zuerst) pruefe({ a, b, c, d, was: "Lücke" }, belegt.size ? Math.max(...belegt) + 1 : 0, summe);
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("Planer: immer lückenlos, Teilen und Zusammenfassen heben sich auf", () => {
+    const { liste, pruefe } = abweichungen();
+    let zufall = 44;
+    const naechste = (n) => (zufall = (zufall * 1103515245 + 12345) % 2 ** 31) % n;
+    for (const basis of R.AUSGANGSNETZE) {
+      let plan = R.planNeu(basis);
+      expect(R.planZusammen(plan).hinweis).toBe("Das ist schon das ganze Netz.");
+      for (let i = 0; i < 500; i++) {
+        plan = { ...plan, gewaehlt: naechste(plan.subnetze.length) };
+        const geteilt = R.planTeilen(plan);
+        if (!geteilt.hinweis) pruefe({ i, was: "hin und zurück" }, JSON.stringify(R.planZusammen(geteilt)), JSON.stringify({ ...plan, hinweis: "" }));
+        plan = naechste(3) ? geteilt : R.planZusammen(plan);
+        let ende = basis.netz;
+        for (const s of plan.subnetze) {
+          pruefe({ i, was: "Anschluss" }, s.netz, ende);
+          ende += 2 ** (32 - s.praefix);
+          pruefe({ i, was: "Tiefe" }, s.praefix <= basis.praefix + 6, true);
+        }
+        pruefe({ i, was: "Ende" }, ende, basis.netz + 2 ** (32 - basis.praefix));
+        pruefe({ i, was: "Anzahl" }, plan.subnetze.length <= 16, true);
+      }
+    }
+    expect(liste).toEqual([]);
+  });
+});

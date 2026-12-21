@@ -10,7 +10,7 @@ const FARBE = {
   aus: "#d0d0d0", //      0, inaktiv
   daten: "#2f6fd6", //    Daten, Datenbus, Hostanteil
   adresse: "#2a9d5c", //  Adressen, Adressbus, Netzanteil
-  steuerung: "#e0662b", // Steuersignale, Steuerbus
+  steuerung: "#e0662b", // Steuersignale, Steuerbus, geborgte Bits
   ergebnis: "#8a4fbf", // Ergebnis
   text: "#222222",
   hell: "#6b6b6b", //     Nebentext, Beschriftungen
@@ -59,6 +59,11 @@ function beschreibe(textInhalt) {
 /** Meldet eine anklickbare Stelle der Leinwand unter einem Namen, etwa „Bit 128“. */
 function klickziel(name, x, y) {
   KLICKZIELE[name] = { x, y };
+}
+
+/** Vergisst alle Klickziele. Am Anfang von draw(), wenn sich ihre Zahl ändern kann. */
+function klickzieleNeu() {
+  for (const name of Object.keys(KLICKZIELE)) delete KLICKZIELE[name];
 }
 
 // ---------- Bedienelemente (HTML) ----------
@@ -421,8 +426,10 @@ const adressgrenzeX = (praefix) => adressbitX(praefix) - (praefix % 8 === 0 ? AD
  * 32 Bitzellen in einer Reihe, darüber die Oktette dezimal. praefix färbt den
  * Strich darunter: Netzanteil grün, Hostanteil blau. markiert: Stellen mit
  * rotem Rahmen. klickbar: meldet die Klickziele „Oktett 1 Bit 128“ usw.
+ * geborgt: so viele Bits nach dem Netzanteil sind geborgt (orange, Modul 44),
+ * dann sind nur sie anklickbar.
  */
-function zeichneAdressreihe(y, titel, adresse, { praefix = null, dezimal = true, klickbar = false, markiert = [] } = {}) {
+function zeichneAdressreihe(y, titel, adresse, { praefix = null, dezimal = true, klickbar = false, markiert = [], geborgt = 0 } = {}) {
   const { schritt, hoehe } = ADRESSREIHE;
   push();
   noStroke();
@@ -452,10 +459,11 @@ function zeichneAdressreihe(y, titel, adresse, { praefix = null, dezimal = true,
       textSize(13);
       text(bit, x + schritt / 2, y + hoehe / 2 + 1);
       if (praefix !== null) {
-        fill(stelle < praefix ? FARBE.adresse : FARBE.daten);
+        fill(stelle < praefix ? FARBE.adresse : stelle < praefix + geborgt ? FARBE.steuerung : FARBE.daten);
         rect(x, y + hoehe + 3, schritt, 4);
       }
-      if (klickbar) klickziel(`Oktett ${i + 1} Bit ${2 ** (7 - k)}`, x + schritt / 2, y + hoehe / 2);
+      const erreichbar = !geborgt || (stelle >= praefix && stelle < praefix + geborgt);
+      if (klickbar && erreichbar) klickziel(`Oktett ${i + 1} Bit ${2 ** (7 - k)}`, x + schritt / 2, y + hoehe / 2);
     }
   });
   pop();
@@ -493,6 +501,20 @@ function adressbitBei(mx, my, y) {
     if (mx >= adressbitX(stelle) && mx < adressbitX(stelle) + ADRESSREIHE.schritt) return stelle;
   }
   return -1;
+}
+
+/** Auswahl „Ausgangsnetz:“ (Modul 44). wert() liefert {netz, praefix, name}. */
+function ausgangsnetz(aktion = () => {}) {
+  const a = auswahl("Ausgangsnetz:", Rechnen.AUSGANGSNETZE.map((n) => n.name), aktion);
+  return { wert: () => Rechnen.AUSGANGSNETZE.find((n) => n.name === a.wert()) };
+}
+
+/**
+ * Farbe eines Subnetzes nach seiner Größe: tiefe 0 (ganzes Netz) kräftig blau,
+ * tiefe 6 sehr hell. Liefert [Füllfarbe, Textfarbe].
+ */
+function subnetzfarbe(tiefe) {
+  return [lerpColor(color(FARBE.daten), color("#eef4fd"), constrain(tiefe / 6, 0, 1)), tiefe < 2 ? "#ffffff" : FARBE.text];
 }
 
 /** Rote Meldung zu einer Fehleingabe, sonst der normale Text. */
