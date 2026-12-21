@@ -4,37 +4,39 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 
 | | |
 |---|---|
-| Stand | 21.12.2026, 13:51 |
+| Stand | 21.12.2026, 19:57 |
 | Von Rechner | fedora |
-| Zweig | `main` @ 926a7db (Pull Request #6 zusammengeführt) |
+| Zweig | `main` @ a1c1534 (Pull Request #7 zusammengeführt) |
 | Nicht committet | nein |
 | Chat-Protokoll | keins |
 
 ## Stand (21. Dezember 2026)
 
 - Das Gerüst steht (Phase 0 in [PLANUNG.md](PLANUNG.md)): `%schaubild`-Magie, gemeinsame Bausteine, getestete Rechenfunktionen, Prüfskript, CI, Bau der Kursseite.
-- Fertig sind Modul 00, 10, 12, 23, 24, 26 und **neu 43 (IPv4-Adressen)** mit zusammen 43 Schaubildern.
-- Kursseite: https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/ (wird bei jedem Push auf `main` neu gebaut, Modul 43 ist online).
-- Testsuite `tests/`: 363 Tests, alle grün (mit lokal gebauter Kursseite). Kein TDG-Durchgang läuft, keine zusätzlichen Worktrees.
-- Die zusammengeführten Zweige `modul-23`, `modul-24`, `modul-26`, `modul-43` und `quellen` gibt es lokal und auf GitHub noch. Löschen nur nach Rückfrage.
+- Fertig sind Modul 00, 10, 12, 23, 24, 26, 43 und **neu 44 (Subnetze berechnen)** mit zusammen 50 Schaubildern.
+- Kursseite: https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/ (wird bei jedem Push auf `main` neu gebaut, Modul 44 ist online).
+- Testsuite `tests/`: 413 Tests, alle grün (mit lokal gebauter Kursseite). Kein TDG-Durchgang läuft, keine zusätzlichen Worktrees.
+- Die zusammengeführten Zweige `modul-23`, `modul-24`, `modul-26`, `modul-43`, `modul-44` und `quellen` gibt es lokal und auf GitHub noch. Löschen nur nach Rückfrage.
 - Arbeitsweise: **ein Modul pro Auftrag**, Sitzungen beginnen mit `/pickup` und enden mit `/handoff`.
 
 ## Letzte Sitzung (21. Dezember 2026)
 
-- **Modul 43** gebaut und über Pull Request #6 nach `main` gebracht. Reihenfolge: Fachvertrag, Freigabe, dann Modul und Tests in einer Sitzung.
-  - `43 IPv4-Adressen.md` mit sieben Teilen: `43-adresse`, `43-maske`, `43-und`, `43-bereich`, `43-nachbarn`, `43-adressarten`, Gesamtbild `43-gesamtbild`. Dazu `43-trainer`.
-  - Neu in `rechnen.js`: `liesAdresse`, `oktette`, `adresseText`, `adresseMuster`, `subnetzmaske`, `netzVon`, `netzText`, `nachbarn`, `ADRESSBEREICHE`, `adressart`. Eine Adresse ist dort eine ganze Zahl von 0 bis 2³² − 1.
-  - Neu in `gemeinsam.js`, auch für Modul 44: `adressfeld`, `zeichneAdressreihe`, `zeichneAnteile`, `zeichneGrenze`, `adressbitBei`, `zeichneHinweis`. Trainer-Aufgaben dürfen `hinweis(eingabe)` mitbringen: Die Eingabe wird dann mit Meldung zurückgewiesen und nicht gewertet.
-  - Geprüft: ganze Testsuite und `pruefen.py` für alle Module ohne Fehler, Schaubilder als Bildschirmfotos angesehen, CI am Pull Request grün.
-- **Entschieden** (Kursleitung, steht im Fachvertrag 43, freigegeben von frd): sieben Teile, Zahl der Hosts schon in 43 für ein einzelnes Netz, führende Nullen in Adressen werden abgelehnt.
-- **Farbsprache geändert:** Der Hostanteil ist jetzt blau statt violett, wie im Fachvertrag 43. PLANUNG.md und `gemeinsam.js` sind angepasst. Gilt auch für 44 und 45.
+- **Modul 44** gebaut und über Pull Request #7 nach `main` gebracht. Reihenfolge wie bei 43: Fachvertrag, Freigabe, dann Modul und Tests in einer Sitzung.
+  - `44 Subnetze berechnen.md` mit sechs Teilen: `44-borgen`, `44-bedarf`, `44-schrittweite`, `44-tabelle`, `44-vlsm`, Gesamtbild `44-gesamtbild` (Subnetz-Planer). Dazu `44-trainer`.
+  - Neu in `rechnen.js`: `AUSGANGSNETZE`, `subnetzbits`, `hostbitsFuer`, `subnetz`, `bedarf`, `schrittweite`, `vlsm`, `planNeu`, `planTeilen`, `planZusammen`.
+  - Neu in `gemeinsam.js`: `ausgangsnetz`, `subnetzfarbe`, `klickzieleNeu` (am Anfang von `draw()`, wenn sich die Zahl der Klickziele ändert), `geborgt` bei `zeichneAdressreihe`.
+  - Geprüft: ganze Testsuite und `pruefen.py` für alle Module ohne Fehler, Schaubilder als Bildschirmfotos angesehen, CI am Pull Request und auf `main` grün. Lehrbuchverweis (5.6.2) nachgeschlagen.
+- **Entschieden** (Kursleitung, steht im Fachvertrag 44, freigegeben von frd): sechs Teile, der Bedarf an Hosts enthält den Router schon, VLSM als eigene Trainerstufe.
+- **Farbsprache ergänzt:** Geborgte Bits sind orange (PLANUNG.md, `gemeinsam.js`).
 
 Gelernt:
 
+- Tausende einzelne `expect`-Aufrufe in einer Schleife machen einen Einheitentest sehr langsam (Planer: 1,5 Minuten). Mit `abweichungen()` sammeln und einmal prüfen, dann sind es Millisekunden.
+- `getByLabel(…, { exact: true })` findet die Auswahllisten nicht. In eigenen Fotoskripten `getByRole("combobox", …)` nehmen, wie `stelle()` in den Testhilfen.
 - Bitoperatoren in JavaScript rechnen mit Vorzeichen. Bei Adressen ab 128.0.0.0 macht erst `>>> 0` das Ergebnis wieder positiv.
-- Die Einheitentests zu Modul 43 rufen `python3` auf und nehmen `ipaddress` als Referenz. Für 44 geht das genauso.
+- Die Einheitentests zu Modul 43 rufen `python3` auf und nehmen `ipaddress` als Referenz. Die zu 44 machen es genauso.
 - Fehleingaben von Adressen im Test mit `fill()` eingeben, nicht mit `tippe()`: Beim Tippen von „1.2.3.4.5“ ist „1.2.3.4“ unterwegs gültig und wird übernommen.
-- Für einen schnellen Gesamtlauf den Testserver selbst starten (`uv run python tests/hilfen/server.py 8770`). Dann teilen sich mehrere Testläufe denselben Server, und `pruefen.py`, `schaubilder` und Kursseite (erst bauen, dann testen) laufen nebeneinander, zusammen etwa 5 Minuten. Jeder Lauf braucht ein eigenes `--output`.
+- Für einen schnellen Gesamtlauf den Testserver selbst starten (`uv run python tests/hilfen/server.py 8770`). Dann teilen sich mehrere Testläufe denselben Server, und `pruefen.py`, `schaubilder` und Kursseite (erst bauen, dann testen) laufen nebeneinander, zusammen etwa 5 bis 6 Minuten. Jeder Lauf braucht ein eigenes `--output`.
 - `Rechnen.subtrahiere()` (Modul 12) meldet bei b = 0 keinen Übertrag, weil es das Zweierkomplement von 0 addiert. Für Flags deshalb wie in `klausLauf` rechnen: a + invertiertes b + 1.
 - Playwright arbeitet eine Testdatei nur mit einem Worker ab. `npx playwright test --project=schaubilder --fully-parallel --workers=4` geht schneller, die Tests sind unabhängig. `pruefen.py` nicht mehrfach gleichzeitig starten (gemeinsamer Ordner `.pruefseiten/`).
 - Tausenderpunkt erst ab fünf Stellen: `groesseText(2 ** 40)` ist „1024 GiB“. Ein Test, der „1.024“ erwartete, war falsch, nicht die Funktion.
@@ -55,8 +57,8 @@ Gelernt:
 
 Nach Priorität:
 
-1. **Pilot fortsetzen mit Modul 44 Subnetze berechnen** auf neuem Zweig `modul-44` (Inhalt und Gesamtbild in PLANUNG.md, Block D). Beginnt mit dem Fachvertrag `tests/fachvertraege/44-subnetze-berechnen.md` nach `VORLAGE.md`, die Kursleitung gibt ihn frei. Baut auf 43 auf: Bits borgen, Schrittweite, Netzbereiche, VLSM. Diese Themen lässt 43 ausdrücklich aus.
-2. Danach im Pilot: 51 Compiler und Interpreter (Brücke zu den Befehlen des Kleinen Klaus).
+1. **Pilot fortsetzen mit Modul 51 Compiler und Interpreter** auf neuem Zweig `modul-51`, dem letzten Modul des Pilots (Inhalt und Gesamtbild in PLANUNG.md, Block E). Beginnt mit dem Fachvertrag `tests/fachvertraege/51-compiler-und-interpreter.md` nach `VORLAGE.md`, die Kursleitung gibt ihn frei. Brücke zu den Maschinenbefehlen des Kleinen Klaus (Modul 24).
+2. **Entscheidung der Kursleitung zu `44-borgen`:** Das Subnetz lässt sich dort nur per Mausklick wählen, nicht per Tastatur. Vorschlag: Knopf „nächstes Subnetz“ wie im Planer. Dafür Fachvertrag 44, Schaubild und Test ergänzen.
 3. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
 4. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung.
 5. **Fachverträge 00, 10, 12 und Kursseite prüfen und freigeben.**
