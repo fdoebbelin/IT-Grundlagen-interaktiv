@@ -4,34 +4,33 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 
 | | |
 |---|---|
-| Stand | 20.12.2026, 23:01 |
+| Stand | 21.12.2026, 07:35 |
 | Von Rechner | fedora.fritz.box |
-| Zweig | `main` (Pull Requests #1 und #2 zusammengeführt, Zweig `modul-23` erledigt) |
+| Zweig | `main` (Pull Request #3 zusammengeführt, Zweige `modul-23` und `modul-24` erledigt) |
 | Nicht committet | nein |
 | Chat-Protokoll | keins |
 
-## Stand (20. Dezember 2026)
+## Stand (21. Dezember 2026)
 
 - Das Gerüst steht (Phase 0 in [PLANUNG.md](PLANUNG.md)): `%schaubild`-Magie, gemeinsame Bausteine, getestete Rechenfunktionen, Prüfskript, CI, Bau der Kursseite.
-- Fertig sind Modul 00, 10, 12 und **neu 23 (Die Von-Neumann-Architektur)** mit zusammen 23 Schaubildern.
+- Fertig sind Modul 00, 10, 12, 23 und **neu 24 (Die CPU bei der Arbeit)** mit zusammen 29 Schaubildern.
 - Kursseite: https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/ (wird bei jedem Push auf `main` neu gebaut).
-- Testsuite `tests/`: 212 Tests, alle grün (mit lokal gebauter Kursseite). Kein TDG-Durchgang läuft, keine Worktrees.
+- Testsuite `tests/`: 272 Tests, alle grün (mit lokal gebauter Kursseite). Kein TDG-Durchgang läuft, keine Worktrees.
 - Arbeitsweise: **ein Modul pro Auftrag**, Sitzungen beginnen mit `/pickup` und enden mit `/handoff`.
 
-## Letzte Sitzung (20. Dezember 2026)
+## Letzte Sitzung (21. Dezember 2026)
 
-- Umgebung auf fedora.fritz.box eingerichtet (`uv sync`, `npm ci`, Chromium für Playwright, Gruppe `pruefen`), Kursseite gebaut.
-- **Modul 23** gebaut und über Pull Request #1 nach `main` gebracht. Nachtrag über #2: Lehrbuchverweis (Kersken, 10. Auflage, Abschnitte 4.1 und 4.2.1, in Modul 12 der Buchtitel angeglichen) und diese Übergabe.
-  - `23 Die Von-Neumann-Architektur.md` mit fünf Teilen: Bausteine (Karten zuordnen), Busse (Lesen/Schreiben), Busbreite und Adressraum, ein Speicher für Befehle und Daten, Gesamtbild Von Neumann gegen Harvard im Takt-Vergleich. Dazu der Trainer `23-trainer` (Adressen, Speichergröße, Adressleitungen, Zugriffe).
-  - Schaubilder `schaubilder/23-*.js`. Neue Funktionen in `rechnen.js`: `adressen`, `groesseText`, `liesGroesse`, `zugriffe`, `PROGRAMME`, `befehlText`, `fuehreAus`.
-  - Fachvertrag `tests/fachvertraege/23-von-neumann-architektur.md` (Entwurf), Browsertests `tests/schaubilder/23.spec.js`, Einheitentests ergänzt. README und PLANUNG nachgetragen.
-  - Geprüft: `pruefen.py` für alle Module ohne Fehler, `npm test` 212 grün, CI grün. Bildschirmfotos der Schaubilder mit den „Probier aus“-Aufträgen verglichen.
-- In der Pilotphase haben eine Sitzung Fachvertrag, Tests und Modul gebaut, wie in AGENTS.md vorgesehen.
-- **Entschieden:** Das Taktmodell im Gesamtbild bleibt vereinfacht (ein Takt je Speicherzugriff, Rechnen kostenlos). Steht im Fachvertrag 23 unter „Entscheidungen der Kursleitung“.
-- **Unbeantwortet:** ob Modul 24 die Befehle aus Modul 23 übernimmt. Vorschlag: LADE, ADDIERE, SUBTRAHIERE, SPEICHERE, HALT übernehmen und um drei Sprünge ergänzen (SPRINGE, SPRINGE WENN NULL, SPRINGE WENN ÜBERTRAG), damit die Programme aus 23 unverändert laufen und die Flags aus 12 vorkommen.
+- **Modul 24** gebaut und über Pull Request #3 nach `main` gebracht: Mini-Rechner „Kleiner Klaus“ mit 16 Zellen, 8-Bit-Registern und acht Befehlen.
+  - `24 Die CPU bei der Arbeit.md` mit fünf Teilen: Register, Befehle als Bitmuster, Befehlszyklus, Sprünge und Flags, Gesamtbild mit fünf Programmen. Dazu der Trainer `24-trainer` (Muster, Akkumulator, Befehlszähler, Schleife).
+  - Neu in `rechnen.js`: `BEFEHLE`, `kodiere`, `dekodiere`, `musterText`, `KLAUS` (Programme), `klausLauf`, `klausText`, `PHASEN`. Neu in `gemeinsam.js`: `registerfeld`, `zellenliste`, `zeichneKlaus`.
+  - Geprüft: ganze Testsuite und `pruefen.py` für alle Module ohne Fehler, danach nur noch Text zu x86 ergänzt und dafür Einheit, Aufbau und `pruefen.py` für Modul 24 wiederholt. CI grün.
+- **Entschieden** (Kursleitung): Befehle aus Modul 23 übernommen und um drei Sprünge ergänzt, Name „Kleiner Klaus“. Übertrag nach a − b heißt 1 = a ≥ b wie bei ARM, das umgekehrte Verhalten von x86 steht im Modultext.
+- **Fachverträge 23 und 24 freigegeben** (frd).
 
 Gelernt:
 
+- `Rechnen.subtrahiere()` (Modul 12) meldet bei b = 0 keinen Übertrag, weil es das Zweierkomplement von 0 addiert. Für Flags deshalb wie in `klausLauf` rechnen: a + invertiertes b + 1.
+- Playwright arbeitet eine Testdatei nur mit einem Worker ab. `npx playwright test --project=schaubilder --fully-parallel --workers=4` geht schneller, die Tests sind unabhängig. `pruefen.py` nicht mehrfach gleichzeitig starten (gemeinsamer Ordner `.pruefseiten/`).
 - Tausenderpunkt erst ab fünf Stellen: `groesseText(2 ** 40)` ist „1024 GiB“. Ein Test, der „1.024“ erwartete, war falsch, nicht die Funktion.
 - p5 zeichnet erst beim nächsten Bild. Tests, die direkt nach einer Bedienung Zustand oder Klickziele lesen, sind wackelig. Die Bedienhilfen in `tests/hilfen/schaubild.js` warten deshalb mit `naechstesBild()`.
 - Lösung und Prüfung eines Trainers dürfen nicht dieselbe Funktion als einzige Referenz haben. Jede Rechnung braucht eine unabhängige Referenz (in 23 etwa BigInt-Verschiebung und eine eigene Einheitentabelle im Test).
@@ -47,14 +46,13 @@ Gelernt:
 
 Nach Priorität:
 
-1. **Befehle für Modul 24 entscheiden** (Kursleitung): Vorschlag siehe „Unbeantwortet“ oben. Danach Fachvertrag 23 freigeben („geprüft von“ eintragen).
-2. **Pilot fortsetzen mit Modul 24 Die CPU bei der Arbeit** auf neuem Zweig `modul-24`, mit den entschiedenen Befehlen und `Rechnen.PROGRAMME` als Grundlage. Name des Mini-Rechners klären (PLANUNG.md, offene Frage 3). Flags für Übertrag und Überlauf aus Modul 12 aufgreifen.
-3. Danach im Pilot: 26 CPU/GPU/NPU, 43 + 44 IPv4 und Subnetze (gegen Pythons `ipaddress` testen), 51 Compiler und Interpreter.
-4. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
-5. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung.
-6. **Fachverträge 00, 10, 12 und Kursseite prüfen und freigeben.**
-7. TDG mit zwei Sitzungen einmal probeweise durchspielen (`tests/HERDR.md`), bevor die Pilotphase endet.
-8. Optional: Browsertests in der CI (etwa wöchentlich oder von Hand gestartet).
+1. **Pilot fortsetzen mit Modul 26 CPU, GPU und NPU** auf neuem Zweig `modul-26` (Inhalt und Gesamtbild in PLANUNG.md, Block B). Beginnt mit dem Fachvertrag. Vorher den Vergleichsmaßstab für das Wettrennen festlegen (vereinfachtes Taktmodell wie in 23).
+2. Danach im Pilot: 43 + 44 IPv4 und Subnetze (gegen Pythons `ipaddress` testen), 51 Compiler und Interpreter (Brücke zu den Befehlen des Kleinen Klaus).
+3. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
+4. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung.
+5. **Fachverträge 00, 10, 12 und Kursseite prüfen und freigeben.**
+6. TDG mit zwei Sitzungen einmal probeweise durchspielen (`tests/HERDR.md`), bevor die Pilotphase endet.
+7. Optional: Browsertests in der CI (etwa wöchentlich oder von Hand gestartet).
 
 ## Nicht in Git
 
