@@ -197,6 +197,122 @@ function pfeil(x1, y1, x2, y2, farbe = FARBE.text, dicke = 2) {
   pop();
 }
 
+/** Register oder anderer kleiner Speicherplatz: Name darüber, Wert im Feld. */
+function registerfeld(x, y, b, h, name, wert, { farbe = FARBE.rahmen, aktiv = false, schrift = 16 } = {}) {
+  push();
+  textAlign(LEFT, BOTTOM);
+  textSize(13);
+  textStyle(NORMAL);
+  noStroke();
+  fill(FARBE.hell);
+  text(name, x, y - 3);
+  stroke(aktiv ? farbe : FARBE.rahmen);
+  strokeWeight(aktiv ? 3 : 1.5);
+  fill(255);
+  rect(x, y, b, h, 4);
+  noStroke();
+  fill(FARBE.text);
+  textAlign(CENTER, CENTER);
+  textStyle(BOLD);
+  textSize(schrift);
+  text(wert, x + b / 2, y + h / 2 + 1);
+  pop();
+}
+
+/**
+ * Speicher als Liste von Zellen mit Adresse. zellen: Liste von
+ * { text, farbe, aktiv }, ab Adresse 0. zeiger: Adresse, auf die ein
+ * beschrifteter Pfeil von links zeigt (Befehlszähler), oder null.
+ */
+function zellenliste(x, y, b, zeile, zellen, { titel = "Speicher", zeiger = null, zeigerText = "" } = {}) {
+  kasten(x, y, b, 34 + zellen.length * zeile, titel);
+  push();
+  zellen.forEach((z, i) => {
+    const oben = y + 29 + i * zeile;
+    stroke(z.aktiv ? z.farbe : FARBE.rahmen);
+    strokeWeight(z.aktiv ? 2.5 : 1);
+    fill(255);
+    rect(x + 8, oben, b - 16, zeile - 3, 3);
+    noStroke();
+    textSize(12);
+    textAlign(LEFT, CENTER);
+    fill(FARBE.hell);
+    textStyle(NORMAL);
+    text(String(i), x + 13, oben + zeile / 2 - 1);
+    fill(z.farbe);
+    textStyle(z.aktiv ? BOLD : NORMAL);
+    text(z.text, x + 34, oben + zeile / 2 - 1);
+  });
+  if (zeiger !== null) {
+    const mitte = y + 29 + zeiger * zeile + zeile / 2 - 1;
+    pfeil(x - 26, mitte, x + 4, mitte, FARBE.adresse, 2);
+    noStroke();
+    fill(FARBE.adresse);
+    textAlign(RIGHT, CENTER);
+    textStyle(BOLD);
+    textSize(12);
+    text(zeigerText, x - 29, mitte);
+  }
+  pop();
+}
+
+/**
+ * Der Kleine Klaus (Modul 24): Phasen, Register, Speicher und der Zugriff dazwischen.
+ * z: Zustand aus Rechnen.klausLauf, programm: Eintrag aus Rechnen.KLAUS,
+ * alsBits: Speicher und Befehlsregister als Bitmuster statt als Text zeigen.
+ */
+function zeichneKlaus(z, programm, alsBits = false) {
+  // Phasen
+  Object.entries(Rechnen.PHASEN).forEach(([phase, name], i) => {
+    const aktiv = z.phase === phase;
+    const x = 16 + i * 114;
+    push();
+    stroke(aktiv ? FARBE.steuerung : FARBE.rahmen);
+    strokeWeight(aktiv ? 3 : 1);
+    fill(255);
+    rect(x, 12, 104, 28, 14);
+    noStroke();
+    fill(aktiv ? FARBE.text : FARBE.hell);
+    textStyle(aktiv ? BOLD : NORMAL);
+    textSize(14);
+    text(`${i + 1} ${name}`, x + 52, 27);
+    pop();
+  });
+
+  // Prozessor mit Registern
+  kasten(16, 52, 332, 250, "Prozessor: Der Kleine Klaus");
+  kasten(28, 80, 308, 100, "Steuerwerk", z.phase === "holen" || z.phase === "dekodieren" ? FARBE.steuerung : FARBE.rahmen);
+  kasten(28, 190, 308, 100, "Rechenwerk", z.rechnung ? FARBE.daten : FARBE.rahmen);
+  const sprung = z.phase === "ausfuehren" && z.befehl.op && z.befehl.op.startsWith("SPRINGE") && z.bz === z.befehl.adresse;
+  registerfeld(40, 130, 92, 36, "Befehlszähler", String(z.bz), { farbe: FARBE.adresse, aktiv: z.phase === "holen" || sprung });
+  const befehl = z.br === null ? "leer" : z.befehl && !alsBits ? (z.befehl.op ? Rechnen.befehlText(z.befehl) : "unbekannt") : Rechnen.musterText(z.br);
+  registerfeld(144, 130, 182, 36, "Befehlsregister", befehl, { farbe: FARBE.steuerung, aktiv: z.phase === "holen" || z.phase === "dekodieren", schrift: befehl.length > 14 ? 11 : 16 });
+  registerfeld(40, 240, 92, 36, "Akkumulator", String(z.akku), { farbe: FARBE.daten, aktiv: z.zugriff !== null && z.phase === "ausfuehren" });
+  registerfeld(156, 240, 74, 36, "Null", String(z.null), { farbe: FARBE.ergebnis, aktiv: z.rechnung !== null });
+  registerfeld(250, 240, 74, 36, "Übertrag", String(z.uebertrag), { farbe: FARBE.ergebnis, aktiv: z.rechnung !== null });
+
+  // Speicher
+  const zellen = z.speicher.map((byte, i) => {
+    const istBefehl = i < programm.befehle.length;
+    const name = programm.namen[i];
+    let inhalt = "";
+    if (alsBits) inhalt = Rechnen.musterText(byte) + (name ? `  (${name})` : "");
+    else if (istBefehl) inhalt = Rechnen.befehlText(programm.befehle[i]);
+    else if (name) inhalt = `${name} = ${byte}`;
+    return { text: inhalt, farbe: istBefehl ? FARBE.steuerung : FARBE.daten, aktiv: z.zugriff !== null && z.zugriff.adresse === i };
+  });
+  zellenliste(400, 12, 226, 16, zellen, { zeiger: z.bz, zeigerText: "" });
+
+  // Zugriff auf den Speicher
+  if (z.zugriff) {
+    const farbe = z.zugriff.art === "befehl" ? FARBE.steuerung : FARBE.daten;
+    const y = 29 + 12 + z.zugriff.adresse * 16 + 7;
+    const ziel = z.zugriff.art === "befehl" ? 148 : 258;
+    if (z.zugriff.art === "schreiben") pfeil(336, ziel, 402, y, farbe, 3);
+    else pfeil(400, y, 340, ziel, farbe, 3);
+  }
+}
+
 // ---------- Bitreihe ----------
 
 /**

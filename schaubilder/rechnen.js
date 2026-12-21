@@ -310,6 +310,155 @@ const Rechnen = (() => {
     return { takte, speicher, rechenwerk };
   }
 
+  // ---------- Der Kleine Klaus: Mini-Rechner (Modul 24) ----------
+  // 16 Zellen zu 8 Bit. Ein Befehl ist ein Byte: 4 Bit Befehlscode, 4 Bit Adresse.
+
+  /** Befehle in der Reihenfolge ihrer Codes: HALT = 0000, LADE = 0001, … */
+  const BEFEHLE = ["HALT", "LADE", "SPEICHERE", "ADDIERE", "SUBTRAHIERE", "SPRINGE", "SPRINGE WENN NULL", "SPRINGE WENN ÜBERTRAG"];
+
+  /** Befehl als Byte, etwa { op: "LADE", adresse: 8 } → 0b00011000. */
+  function kodiere(befehl) {
+    const code = BEFEHLE.indexOf(befehl.op);
+    const adresse = befehl.adresse ?? 0;
+    if (code < 0) throw new RangeError(`unbekannter Befehl: ${befehl.op}`);
+    if (!Number.isInteger(adresse) || adresse < 0 || adresse > 15) throw new RangeError(`keine Adresse von 0 bis 15: ${adresse}`);
+    return code * 16 + adresse;
+  }
+
+  /** Byte als Befehl. op ist null, wenn der Befehlscode nicht belegt ist. */
+  function dekodiere(byte) {
+    const code = Math.floor(byte / 16);
+    const op = BEFEHLE[code] ?? null;
+    return op === "HALT" ? { op } : { op, adresse: byte % 16 };
+  }
+
+  /** Byte als zwei Nibbles, etwa 24 → "0001 1000". */
+  const musterText = (byte) => gruppiere(zuBasis(byte, 2).padStart(8, "0"), 4);
+
+  const befehl_ = (op, adresse) => (adresse === undefined ? { op } : { op, adresse });
+
+  /** Programme für den Kleinen Klaus. ergebnis ist die Zelle, in der das Ergebnis steht. */
+  const KLAUS = {
+    addieren: { ...PROGRAMME.addieren, a: 8, b: 9, ergebnis: 10 },
+    subtrahieren: { ...PROGRAMME.subtrahieren, a: 8, b: 9, ergebnis: 10 },
+    groesser: {
+      titel: "c = die größere Zahl",
+      befehle: [befehl_("LADE", 8), befehl_("SUBTRAHIERE", 9), befehl_("SPRINGE WENN ÜBERTRAG", 5), befehl_("LADE", 9), befehl_("SPRINGE", 6), befehl_("LADE", 8), befehl_("SPEICHERE", 10), befehl_("HALT")],
+      daten: { 8: 7, 9: 5, 10: 0 },
+      namen: { 8: "a", 9: "b", 10: "c" },
+      a: 8, b: 9, ergebnis: 10,
+    },
+    deckel: {
+      titel: "c = a + b, höchstens 255",
+      befehle: [befehl_("LADE", 8), befehl_("ADDIERE", 9), befehl_("SPRINGE WENN ÜBERTRAG", 5), befehl_("SPEICHERE", 10), befehl_("HALT"), befehl_("LADE", 11), befehl_("SPRINGE", 3)],
+      daten: { 8: 7, 9: 5, 10: 0, 11: 255 },
+      namen: { 8: "a", 9: "b", 10: "c", 11: "max" },
+      a: 8, b: 9, ergebnis: 10,
+    },
+    malnehmen: {
+      titel: "p = a · b",
+      befehle: [
+        befehl_("LADE", 13), befehl_("SUBTRAHIERE", 15), befehl_("SPRINGE WENN ÜBERTRAG", 4), befehl_("HALT"),
+        befehl_("SPEICHERE", 13), befehl_("LADE", 14), befehl_("ADDIERE", 12), befehl_("SPEICHERE", 14), befehl_("SPRINGE", 0),
+      ],
+      daten: { 12: 7, 13: 5, 14: 0, 15: 1 },
+      namen: { 12: "a", 13: "b", 14: "p", 15: "eins" },
+      a: 12, b: 13, ergebnis: 14,
+    },
+    herunterzaehlen: {
+      titel: "von n bis 0 zählen",
+      befehle: [befehl_("LADE", 8), befehl_("SUBTRAHIERE", 9), befehl_("SPRINGE WENN NULL", 4), befehl_("SPRINGE", 1), befehl_("HALT")],
+      daten: { 8: 3, 9: 1 },
+      namen: { 8: "n", 9: "eins" },
+      a: 8,
+    },
+  };
+
+  /**
+   * Führt ein Programm auf dem Kleinen Klaus aus. daten überschreibt einzelne Zellen.
+   * Liefert die Zustände: zuerst der Anfangszustand, dann je Befehl drei (Phase
+   * "holen", "dekodieren", "ausfuehren"). Ein Zustand enthält Register und Speicher
+   * nach der Phase: { phase, nr (Befehl Nummer 1, 2, …), von (Zelle des Befehls), bz,
+   * br (Byte oder null), akku, null, uebertrag, speicher, befehl, zugriff, rechnung, ende }.
+   * Nach hoechstens Befehlen wird abgebrochen, falls ein Programm nie hält.
+   */
+  function klausLauf(programm, daten = {}, hoechstens = 5000) {
+    let speicher = Array(16).fill(0);
+    programm.befehle.forEach((b, i) => { speicher[i] = kodiere(b); });
+    for (const [zelle, wert] of Object.entries({ ...programm.daten, ...daten })) speicher[zelle] = begrenze(wert, 8);
+    const z = { phase: "start", nr: 0, von: null, bz: 0, br: null, akku: 0, null: 0, uebertrag: 0, speicher, befehl: null, zugriff: null, rechnung: null, ende: false };
+    const zustaende = [{ ...z }];
+    while (!z.ende && z.nr < hoechstens) {
+      // Holen: Befehl ins Befehlsregister, Befehlszähler eins weiter
+      const von = z.bz;
+      Object.assign(z, { phase: "holen", nr: z.nr + 1, von, br: speicher[von], bz: (von + 1) % 16, befehl: null, rechnung: null });
+      z.zugriff = { art: "befehl", adresse: von, wert: z.br };
+      zustaende.push({ ...z });
+      // Dekodieren: Bitmuster in Befehl und Adresse zerlegen
+      const befehl = dekodiere(z.br);
+      Object.assign(z, { phase: "dekodieren", befehl, zugriff: null });
+      zustaende.push({ ...z });
+      // Ausführen
+      z.phase = "ausfuehren";
+      const { op, adresse } = befehl;
+      if (op === "LADE") {
+        z.akku = speicher[adresse];
+        z.zugriff = { art: "lesen", adresse, wert: z.akku };
+      } else if (op === "SPEICHERE") {
+        speicher = speicher.slice();
+        speicher[adresse] = z.akku;
+        z.speicher = speicher;
+        z.zugriff = { art: "schreiben", adresse, wert: z.akku };
+      } else if (op === "ADDIERE" || op === "SUBTRAHIERE") {
+        const x = z.akku, y = speicher[adresse];
+        // a − b = a + invertiertes b + 1. So stimmt der Übertrag auch für b = 0.
+        const r = op === "ADDIERE" ? addiere(x, y, 8) : addiere(x, invertiere(y, 8), 8, 1);
+        z.akku = r.ergebnis;
+        z.null = r.ergebnis === 0 ? 1 : 0;
+        z.uebertrag = r.uebertrag;
+        z.rechnung = { x, y, zeichen: op === "ADDIERE" ? "+" : "−", summe: op === "ADDIERE" ? x + y : x - y };
+        z.zugriff = { art: "lesen", adresse, wert: y };
+      } else if (op === "SPRINGE" || (op === "SPRINGE WENN NULL" && z.null) || (op === "SPRINGE WENN ÜBERTRAG" && z.uebertrag)) {
+        z.bz = adresse;
+      } else if (op === "HALT" || op === null) {
+        z.ende = true;
+      }
+      zustaende.push({ ...z });
+    }
+    return { zustaende, ende: z.ende };
+  }
+
+  /** Erklärt einen Zustand aus klausLauf in Worten, ohne den Namen der Phase davor. */
+  function klausText(z, namen = {}) {
+    const minus = (n) => String(n).replace("-", "−");
+    const zelle = (n) => `Zelle ${n}${namen[n] ? ` (${namen[n]})` : ""}`;
+    if (z.phase === "holen") return `Der Befehlszähler steht auf ${z.von}. Das Muster ${musterText(z.br)} aus Zelle ${z.von} kommt ins Befehlsregister. Der Befehlszähler rückt auf ${z.bz} vor.`;
+    if (z.phase === "start") return "";
+    const { op, adresse } = z.befehl;
+    if (z.phase === "dekodieren") {
+      const [code, teil] = musterText(z.br).split(" ");
+      if (op === null) return `${code} ist kein Befehl des Kleinen Klaus.`;
+      if (op === "HALT") return `${code} heißt HALT. Der Adressteil zählt hier nicht.`;
+      return `${code} heißt ${op}, ${teil} ist Adresse ${adresse}. Also: ${befehlText(z.befehl)}.`;
+    }
+    if (op === null) return "Unbekannter Befehl. Der Rechner hält an.";
+    if (op === "HALT") return "Das Programm ist zu Ende.";
+    if (op === "LADE") return `Der Wert ${z.akku} aus ${zelle(adresse)} kommt in den Akkumulator.`;
+    if (op === "SPEICHERE") return `Der Akkumulator (${z.akku}) wird in ${zelle(adresse)} geschrieben.`;
+    if (z.rechnung) {
+      const { x, y, zeichen, summe } = z.rechnung;
+      const passt = summe === z.akku ? "" : summe > 255 ? `, in 8 Bit bleiben ${z.akku}` : `, in 8 Bit wird daraus ${z.akku}`;
+      return `${x} ${zeichen} ${y} = ${minus(summe)}${passt}. Null: ${z.null}, Übertrag: ${z.uebertrag}.`;
+    }
+    const sprung = `Der Befehlszähler wird auf ${adresse} gesetzt.`;
+    if (op === "SPRINGE") return sprung;
+    const [name, flag] = op === "SPRINGE WENN NULL" ? ["Null", z.null] : ["Übertrag", z.uebertrag];
+    return flag ? `${name} ist 1, also Sprung: ${sprung}` : `${name} ist 0, also kein Sprung: Weiter mit Zelle ${z.bz}.`;
+  }
+
+  /** Name einer Phase, wie er in den Schaubildern steht. */
+  const PHASEN = { holen: "Holen", dekodieren: "Dekodieren", ausfuehren: "Ausführen" };
+
   function pruefeBasis(basis) {
     if (!Number.isInteger(basis) || basis < 2 || basis > 16) throw new RangeError(`Basis muss 2 bis 16 sein: ${basis}`);
   }
@@ -318,6 +467,7 @@ const Rechnen = (() => {
     ZIFFERN, zuBasis, vonBasis, ziffern, zerlegung, restwertSchritte, subtraktionsSchritte, bitsNoetig, gruppiere, deutsch,
     begrenze, addiere, mitVorzeichen, invertiere, zweierkomplement, bereichMitVorzeichen, subtrahiere, schiebe,
     adressen, groesseText, liesGroesse, zugriffe, PROGRAMME, befehlText, fuehreAus,
+    BEFEHLE, kodiere, dekodiere, musterText, KLAUS, klausLauf, klausText, PHASEN,
   };
 })();
 

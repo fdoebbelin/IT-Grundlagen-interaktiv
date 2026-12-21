@@ -1,6 +1,6 @@
 # Fachvertrag: Modul 23 Die Von-Neumann-Architektur
 
-> **Stand:** Entwurf zur Prüfung durch die Kursleitung (Pilotphase: Vertrag, Tests und Modul aus einer Sitzung) · **geprüft von:** – · **Datum:** 20.12.2026
+> **Stand:** freigegeben (Pilotphase: Vertrag, Tests und Modul aus einer Sitzung) · **geprüft von:** frd · **Datum:** 21.12.2026
 >
 > Grundlage von `tests/schaubilder/23.spec.js` und, für die Rechnung, `tests/einheit/rechnen.spec.js` (Abschnitt „Modul 23“).
 
@@ -82,6 +82,7 @@ Befehle stehen ab Zelle 0, Daten ab Zelle 8. Jeder Befehl außer HALT greift gen
 ## Entscheidungen der Kursleitung
 
 - **Taktmodell bleibt vereinfacht** (20.12.2026): ein Takt je Speicherzugriff, Rechnen kostet keine Zeit. Es zeigt den Kern des Flaschenhalses. Befehlszyklus und Pipeline folgen in Modul 24 und 25.
+- **Modul 24 übernimmt die Befehle** LADE, ADDIERE, SUBTRAHIERE, SPEICHERE und HALT (21.12.2026) und ergänzt drei Sprünge.
 
 ## Nicht-Ziele
 
@@ -100,4 +101,4 @@ Keine echte Befehlskodierung, kein Befehlszähler und kein Befehlszyklus (Modul 
 
 ## Offene Fragen
 
-- Soll Modul 24 die Befehle LADE, ADDIERE, SUBTRAHIERE, SPEICHERE und HALT übernehmen? Dann passen beide Module zusammen.
+Keine.

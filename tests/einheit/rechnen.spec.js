@@ -296,3 +296,102 @@ test.describe("Modul 23: Busse und Speicher", () => {
     }
   });
 });
+
+test.describe("Modul 24: Der Kleine Klaus", () => {
+  // Codes von Hand aus dem Fachvertrag, nicht aus rechnen.js
+  const CODES = {
+    HALT: "0000", LADE: "0001", SPEICHERE: "0010", ADDIERE: "0011", SUBTRAHIERE: "0100",
+    SPRINGE: "0101", "SPRINGE WENN NULL": "0110", "SPRINGE WENN ÜBERTRAG": "0111",
+  };
+  const ZAHLEN = [0, 1, 2, 5, 7, 13, 20, 100, 127, 128, 200, 254, 255];
+  const befehle = (lauf) => lauf.zustaende.filter((z) => z.phase === "ausfuehren").length;
+
+  test("kodiere und dekodiere: Befehlscode links, Adresse rechts", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const [op, code] of Object.entries(CODES)) {
+      for (let adresse = 0; adresse < 16; adresse++) {
+        const muster = code + adresse.toString(2).padStart(4, "0");
+        const byte = parseInt(muster, 2);
+        pruefe({ op, adresse }, R.kodiere({ op, adresse }), byte);
+        pruefe({ muster }, R.musterText(byte), `${muster.slice(0, 4)} ${muster.slice(4)}`);
+        pruefe({ byte, was: "op" }, R.dekodiere(byte).op, op);
+        pruefe({ byte, was: "adresse" }, R.dekodiere(byte).adresse, op === "HALT" ? undefined : adresse);
+      }
+    }
+    for (let byte = 128; byte < 256; byte++) pruefe({ byte }, R.dekodiere(byte).op, null);
+    expect(liste).toEqual([]);
+    expect(R.kodiere({ op: "HALT" })).toBe(0);
+    expect(() => R.kodiere({ op: "LADE", adresse: 16 })).toThrow();
+    expect(() => R.kodiere({ op: "TANZE", adresse: 1 })).toThrow();
+  });
+
+  test("die Programme rechnen für kleine, große und Randwerte richtig", () => {
+    const soll = {
+      addieren: (a, b) => (a + b) & 255,
+      subtrahieren: (a, b) => (a - b) & 255,
+      groesser: Math.max,
+      deckel: (a, b) => Math.min(a + b, 255),
+      malnehmen: (a, b) => (a * b) & 255,
+    };
+    const { liste, pruefe } = abweichungen();
+    for (const [name, rechne] of Object.entries(soll)) {
+      const p = R.KLAUS[name];
+      for (const a of ZAHLEN) {
+        for (const b of ZAHLEN) {
+          const lauf = R.klausLauf(p, { [p.a]: a, [p.b]: b });
+          pruefe({ name, a, b, was: "Ende" }, lauf.ende, true);
+          pruefe({ name, a, b }, lauf.zustaende.at(-1).speicher[p.ergebnis], rechne(a, b));
+        }
+      }
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("Flags: Null und Übertrag nach Addieren und Subtrahieren", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const [name, rechne, ueb] of [
+      ["addieren", (a, b) => a + b, (a, b) => a + b > 255],
+      ["subtrahieren", (a, b) => a - b, (a, b) => a >= b],
+    ]) {
+      for (const a of ZAHLEN) {
+        for (const b of ZAHLEN) {
+          const ende = R.klausLauf(R.KLAUS[name], { 8: a, 9: b }).zustaende.at(-1);
+          pruefe({ name, a, b, flag: "Null" }, ende.null, Number((rechne(a, b) & 255) === 0));
+          pruefe({ name, a, b, flag: "Übertrag" }, ende.uebertrag, Number(ueb(a, b)));
+        }
+      }
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("die Programme aus Modul 23 laufen unverändert", () => {
+    for (const [name, programm] of Object.entries(R.PROGRAMME)) {
+      const klaus = R.klausLauf(programm).zustaende.at(-1).speicher;
+      const alt = R.fuehreAus(programm).speicher;
+      for (const zelle of Object.keys(programm.daten)) expect(klaus[zelle], `${name}, Zelle ${zelle}`).toBe(alt[zelle]);
+    }
+  });
+
+  test("Befehlszyklus: drei Phasen je Befehl, Befehlszähler rückt beim Holen vor", () => {
+    const { zustaende } = R.klausLauf(R.KLAUS.addieren);
+    expect(zustaende.slice(1).map((z) => z.phase)).toEqual(Array(4).fill(["holen", "dekodieren", "ausfuehren"]).flat());
+    expect(zustaende.filter((z) => z.phase === "holen").map((z) => z.bz)).toEqual([1, 2, 3, 4]);
+    // frühere Zustände bleiben unverändert, wenn später gespeichert wird
+    expect(zustaende[0].speicher[10]).toBe(0);
+    expect(zustaende.at(-1).speicher[10]).toBe(12);
+  });
+
+  test("Herunterzählen: 3n + 1 Befehle, ab 0 sind es 256 Runden", () => {
+    for (let n = 1; n <= 255; n++) expect(befehle(R.klausLauf(R.KLAUS.herunterzaehlen, { 8: n }))).toBe(3 * n + 1);
+    expect(befehle(R.klausLauf(R.KLAUS.herunterzaehlen, { 8: 0 }))).toBe(769);
+  });
+
+  test("Endlosschleife und unbekannter Befehl", () => {
+    const endlos = R.klausLauf({ befehle: [{ op: "SPRINGE", adresse: 0 }], daten: {} }, {}, 50);
+    expect(endlos.ende).toBe(false);
+    expect(befehle(endlos)).toBe(50);
+    const unbekannt = R.klausLauf({ befehle: [], daten: { 0: 200 } });
+    expect(unbekannt.ende).toBe(true);
+    expect(R.klausText(unbekannt.zustaende.at(-1))).toBe("Unbekannter Befehl. Der Rechner hält an.");
+  });
+});
