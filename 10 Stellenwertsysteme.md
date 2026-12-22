@@ -104,6 +104,8 @@ Computer rechnen im Zweiersystem, auch **Binärsystem** oder **Dualsystem** gena
 | Speicherzelle im Arbeitsspeicher | Kondensator leer | Kondensator geladen |
 | Lochkarte (früher) | kein Loch | Loch |
 
+Der Kondensator gilt für den Arbeitsspeicher (DRAM). Register und Cache im Prozessor speichern ein Bit anders, nämlich mit einer Schaltung aus mehreren Transistoren (Modul 22).
+
 Eine einzelne Binärziffer heißt **Bit** (aus *binary digit*). Acht Bit zusammen sind ein **Byte**. Die Stellenwerte im Zweiersystem sind die **Zweierpotenzen**: 1, 2, 4, 8, 16, 32, 64, 128 und so weiter.
 
 Das Bit ganz links hat den größten Stellenwert und heißt **höchstwertiges Bit** (englisch *most significant bit*, MSB). Das ganz rechts heißt **niedrigstwertiges Bit** (*least significant bit*, LSB). Damit lange Bitfolgen lesbar bleiben, schreibt man sie in Vierergruppen: 0010 1101₂. In Programmiersprachen siehst du auch die Schreibweise `0b00101101`.

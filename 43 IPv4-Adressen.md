@@ -283,12 +283,19 @@ Drei Dinge lohnen einen genaueren Blick:
 
    </details>
 
-3. Eine Kollegin sagt: „10.0.5.255 kannst du keinem PC geben, das ist eine Broadcastadresse.“ Das Netz ist 10.0.0.0/16. Hat sie recht? Begründe.
+3. a) Eine Kollegin sagt: „10.0.5.255 kannst du keinem PC geben, das ist eine Broadcastadresse.“ Das Netz ist 10.0.0.0/16. Hat sie recht? Begründe. b) In einem anderen Büro gilt das Netz 192.168.5.0/24, der Router hat die Adresse 192.168.5.1. PC A ist auf 192.168.5.20/24 eingestellt, PC B versehentlich auf 192.168.5.200/25. Hält A den PC B für einen Nachbarn? Hält B den PC A für einen Nachbarn? Welche Folge hat das?
 
    <details>
    <summary>Lösung anzeigen</summary>
 
-   **Nein.** Bei /16 sind die letzten beiden Oktette der Hostanteil. Bei der Broadcastadresse müssen alle 16 Hostbits 1 sein, das ist 10.0.255.255. Bei 10.0.5.255 steht im 3. Oktett aber 5 = 0000 0101₂. Es ist eine gewöhnliche Hostadresse. Bei /24 hätte sie recht: Dann wäre 10.0.5.255 die Broadcastadresse des Netzes 10.0.5.0.
+   a) **Nein.** Bei /16 sind die letzten beiden Oktette der Hostanteil. Bei der Broadcastadresse müssen alle 16 Hostbits 1 sein, das ist 10.0.255.255. Bei 10.0.5.255 steht im 3. Oktett aber 5 = 0000 0101₂. Es ist eine gewöhnliche Hostadresse. Bei /24 hätte sie recht: Dann wäre 10.0.5.255 die Broadcastadresse des Netzes 10.0.5.0.
+
+   b) Jeder PC rechnet mit seiner eigenen Maske.
+
+   - **A hält B für einen Nachbarn:** Mit /24 ergibt sich für beide Adressen das Netz 192.168.5.0.
+   - **B hält A nicht für einen Nachbarn:** Bei /25 ist das 4. Maskenoktett 128. 200 UND 128 = 128, 20 UND 128 = 0. B sieht sich im Netz 192.168.5.128 und A im Netz 192.168.5.0.
+
+   A schickt seine Pakete direkt an B. B will die Antwort über das Standardgateway schicken. Auch der Router 192.168.5.1 liegt aus Sicht von B aber in einem fremden Netz und ist nicht direkt erreichbar. Die Antwort kommt nicht an. Abhilfe: PC B auf **/24** umstellen. Alle Geräte in einem Netz brauchen dieselbe Maske.
 
    </details>
 

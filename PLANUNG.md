@@ -1,6 +1,6 @@
 # Planung: IT-Grundlagen zum Anfassen
 
-Stand: Dezember 2026. Fertig: Module 00, 10, 12, 23, 24, 26 und 43 sowie das technische Gerüst (Phase 0).
+Stand: Dezember 2026. Fertig: Module 00, 10, 12, 23, 24, 26, 43, 44 und 51 sowie das technische Gerüst (Phase 0).
 
 Ein neues Kursprojekt nach dem Vorbild von *p5-Kreativ-Programmieren*, aber mit anderem Ziel: Die Lernenden programmieren nicht. Sie lesen eine Erklärung und probieren das Thema an einem **interaktiven Schaubild** aus. p5.js ist nur das Werkzeug für die Schaubilder, der Code bleibt verborgen.
 
@@ -221,3 +221,9 @@ Die verbindlichen Regeln für Texte, Schaubilder und Prüfung stehen in [AGENTS.
    - **Neu oder bisher nicht geplant (AP1):** UML (Anwendungsfall-, Klassen-, Aktivitätsdiagramm), KI-Software, Dateisysteme (FAT32, NTFS, APFS, ext4), Kommandozeile (`ipconfig`, `ip`, `ping`, `traceroute`, `nslookup`, `chmod` u. a.), Virtualisierung und Cloud-Modelle, Lizenzmodelle, Hashwerte, Zertifikate, hybride Verschlüsselung, BSI-Grundschutz und DSGVO, Qualitätsmanagement (PDCA), Barrierefreiheit, Strom, Spannung, Leistung und Wirkungsgrad.
    - **Kaufmännisch und organisatorisch (zu Frage 2):** Projektmanagement (Netzplan, Gantt, kritischer Weg, Scrum), Marktformen, Nutzwertanalyse, Kostenvergleich (Kauf, Leasing, Pay-per-Use), Vertragsarten und -störungen, Ticketsystem und Support-Level, Aufbauorganisation, Kommunikationsmodelle. Das ist ein großer Teil der AP1.
    - **Modul 51:** Der Katalog nennt „Compiler, Linker, Interpreter“, virtuelle Maschinen, Debugger, Bibliotheken und „formale und inhaltliche Fehler“. Der Linker fehlt bisher im Plan.
+5. **Wünsche aus der Pilotauswertung** (Issue #15). Die Kursleitung entscheidet über Umfang und Reihenfolge:
+   - **Lernstand:** Kontrolle des eigenen Wissensstands ohne Konto, z. B. bearbeitete Module und Trainer-Ergebnisse, im Browser gespeichert.
+   - **Mehr praktische Übungen.**
+   - **Themen:** Kommandozeile und Dateipfade, Dateisysteme, Prozesse und virtueller Speicher (Modul 50), Datenformate und Gleitkommazahlen, Dienste im Alltag, systematische Fehlersuche und Dokumentation, Virtualisierung und Cloud.
+   - **Bedienung:** Klickziele auf der Leinwand auch per Tastatur, Trainer auf dem Handy ohne seitliches Wischen, Druckansicht für „Auf einen Blick“.
+   - **Rahmen:** Lizenz für Texte und Code festlegen, GitHub Discussions für Verständnisfragen einschalten oder nicht.
