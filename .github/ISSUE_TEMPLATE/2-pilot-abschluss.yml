@@ -2,6 +2,7 @@ name: Abschlussrückmeldung Pilot
 description: Zum Schluss der Pilotphase dein Gesamteindruck über alle Module.
 title: "[Pilot] Abschluss: "
 labels: ["pilot", "abschluss"]
+assignees: ["fdoebbelin"]
 body:
   - type: markdown
     attributes:

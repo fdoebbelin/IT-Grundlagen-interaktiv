@@ -2,6 +2,7 @@ name: Rückmeldung zu einem Modul (Pilot)
 description: Du hast ein Modul durchgearbeitet und sagst, wie es war. Etwa fünf Minuten.
 title: "[Pilot] Modul NN: "
 labels: ["pilot", "rückmeldung"]
+assignees: ["fdoebbelin"]
 body:
   - type: markdown
     attributes:

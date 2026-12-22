@@ -2,6 +2,7 @@ name: Vorschlag machen
 description: Eine Idee für ein Schaubild, eine Erklärung, eine Aufgabe oder ein neues Thema.
 title: "[Vorschlag] "
 labels: ["vorschlag"]
+assignees: ["fdoebbelin"]
 body:
   - type: markdown
     attributes:
