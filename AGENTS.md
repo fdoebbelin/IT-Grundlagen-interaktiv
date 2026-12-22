@@ -27,19 +27,22 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `schaubilder/gemeinsam.js` | Farbsprache `FARBE`, Bedienelemente (`leiste`, `knopf`, `regler`, `auswahl`, `eingabefeld`), `zeichneBit`, `kasten`, `pfeil`, `Bitreihe`, `Ablauf`, `Trainer`, Testschnittstelle `beschreibe`, `klickziel` |
 | `schaubilder/gemeinsam.css` | Stil der Bedienelemente und des Trainers |
 | `schaubilder/rechnen.js` | alle Rechenfunktionen, ohne p5.js, in Node getestet |
+| `MITMACHEN.md` | Rückmeldungen über GitHub Issues: Einführung, Leitfaden für die Pilotphase, Links zu den Vorlagen |
+| `.github/ISSUE_TEMPLATE/` | Formulare für Issues: Rückmeldung zu einem Modul, Abschluss Pilot, Fehler, Vorschlag |
 | `QUELLEN.md` | Dokumente außerhalb des Repos: was gebraucht wird, wohin es gehört, Regeln |
 | `.claude/skills/` | Skills `pickup` und `handoff` für Beginn und Ende einer Sitzung |
 | `tests/` | Testsuite mit Playwright Test: Einheit (`rechnen.js`), Aufbau der Module, Browsertests je Schaubild und der Kursseite, Fachverträge, TDG-Kontexte. Siehe `tests/README.md` und `tests/TDG.md` |
 | `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
 | `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
 | `werkzeuge/quellen.py` | Zeigt, welche Dokumente aus `QUELLEN.md` auf diesem Rechner vorhanden sind |
+| `werkzeuge/rueckmeldungen.py` | Holt die Issues mit `gh` und fasst die Formulare zu einem Bericht zusammen (Mittelwerte je Modul, Verteilungen, Freitexte, offene Fehler). Bericht nach `auswertung/`, nicht einchecken |
 | `werkzeuge/lesebeispiele.py` | Fasst ```` ```javascript ````-Blöcke in `<!-- #region -->` ein |
 | `werkzeuge/lite_bauen.py` | Baut die Kursseite nach `_site/`: Startseite mit Lernkarte und Vorschaubildern, Module in Voici (läuft selbst, ohne Code), dieselben Module in JupyterLab mit eingeklappten Codezellen |
 | `werkzeuge/startseite.html` | Vorlage der Startseite (`$`-Platzhalter), mit dem Byte zum Anklicken im Kopf |
 | `.github/workflows/pruefen.yml` | CI „Module prüfen“ bei jedem PR und Push auf `main` |
 | `.github/workflows/jupyterlite.yml` | Baut die Kursseite und veröffentlicht sie auf GitHub Pages bei jedem Push auf `main` |
 
-`*.ipynb`, `_site/`, `_lite_inhalt/`, `pruefung/` und `.pruefseiten/` sind erzeugt und stehen in `.gitignore`. Notebooks nie einchecken.
+`*.ipynb`, `_site/`, `_lite_inhalt/`, `pruefung/`, `.pruefseiten/` und `auswertung/` sind erzeugt und stehen in `.gitignore`. Notebooks nie einchecken.
 
 ## Befehle
 
@@ -53,6 +56,7 @@ uv run --group pruefen python werkzeuge/pruefen.py --seit origin/main
 uv run python schaubild.py 10-bitlampen > vorschau.html    # Schaubild ohne Jupyter ansehen
 uv run --group lite --group pruefen python werkzeuge/lite_bauen.py   # Kursseite bauen (Voici + JupyterLite)
 python3 werkzeuge/quellen.py                               # Dokumente außerhalb des Repos prüfen
+uv run python werkzeuge/rueckmeldungen.py --ausgabe auswertung/bericht.md   # Rückmeldungen aus Issues auswerten
 cd tests && npm ci && npx playwright install chromium     # Testsuite einrichten, einmalig
 cd tests && npm test                                       # ganze Testsuite (ca. 3 min)
 cd tests && npm run test:einheit                           # nur Rechenfunktionen (1 s)
@@ -158,6 +162,7 @@ Bei neuen oder geänderten Modulen immer mitpflegen:
 
 - **README.md:** Modultabelle. Die Startseite der Kursseite liest daraus Name, Inhalt und AP1-Punkte, die Tabelle muss also fünf Spalten behalten.
 - **PLANUNG.md:** Status ✅, offene Punkte. Die Startseite liest daraus die Blöcke (Überschriften `### Block X – Titel (NN–NN)`) und die geplanten Module. Das Vorschaubild eines Moduls zeigt das Schaubild im Teil „Gesamtbild“, sonst das erste. Ein Kommentar `<!-- vorschau: NAME -->` im Modul wählt ein anderes (Modul 00 nutzt das).
+- **Issue-Vorlagen** (`.github/ISSUE_TEMPLATE/`): Die Auswahllisten „Modul“ nennen jedes fertige Modul als „NN Titel“. Ein neues Modul dort und in der Liste der Module in [MITMACHEN.md](MITMACHEN.md) ergänzen. Der Aufbautest prüft die Vorlagen.
 - **HANDOFF.md** am Ende der Sitzung
 
 ## Git-Arbeitsweise

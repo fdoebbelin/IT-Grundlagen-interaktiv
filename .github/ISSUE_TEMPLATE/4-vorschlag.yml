@@ -1,0 +1,36 @@
+name: Vorschlag machen
+description: Eine Idee für ein Schaubild, eine Erklärung, eine Aufgabe oder ein neues Thema.
+title: "[Vorschlag] "
+labels: ["vorschlag"]
+body:
+  - type: markdown
+    attributes:
+      value: Danke für deine Idee! Ein Vorschlag pro Issue. Ähnliche Vorschläge anderer kannst du in den [offenen Issues](https://github.com/fdoebbelin/IT-Grundlagen-interaktiv/issues) mit 👍 unterstützen.
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Worum geht es?
+      options:
+        - ein bestehendes Modul
+        - ein neues Thema
+        - die Kursseite oder die Bedienung
+        - etwas anderes
+    validations:
+      required: true
+  - type: input
+    id: ort
+    attributes:
+      label: Welches Modul oder Thema?
+      placeholder: z. B. 44 Subnetze berechnen, oder „Dateisysteme“
+  - type: textarea
+    id: idee
+    attributes:
+      label: Deine Idee
+      description: Was soll anders oder neu sein?
+    validations:
+      required: true
+  - type: textarea
+    id: warum
+    attributes:
+      label: Warum würde das helfen?
+      description: Zum Beispiel, weil es in der Berufsschule oder in Prüfungen oft vorkommt.

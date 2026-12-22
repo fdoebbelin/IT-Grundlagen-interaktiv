@@ -1,0 +1,76 @@
+name: Fehler melden
+description: Eine falsche Zahl, eine falsche Lösung, ein Schaubild, das nicht reagiert, oder ein Tippfehler.
+title: "[Fehler] Modul NN: "
+labels: ["fehler"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! Ein Fehler pro Issue. Schau vorher kurz in die [offenen Issues](https://github.com/fdoebbelin/IT-Grundlagen-interaktiv/issues), ob ihn schon jemand gemeldet hat. Dann reicht ein 👍 oder ein Kommentar dort.
+  - type: dropdown
+    id: modul
+    attributes:
+      label: Modul
+      options:
+        - 00 So funktioniert dieser Kurs
+        - 10 Stellenwertsysteme
+        - 12 Binär rechnen
+        - 23 Die Von-Neumann-Architektur
+        - 24 Die CPU bei der Arbeit
+        - 26 CPU, GPU und NPU
+        - 43 IPv4-Adressen
+        - 44 Subnetze berechnen
+        - 51 Compiler und Interpreter
+        - Kursseite (Startseite, Übersicht)
+        - weiß nicht
+    validations:
+      required: true
+  - type: dropdown
+    id: art
+    attributes:
+      label: Art des Fehlers
+      options:
+        - fachlich falsch (Zahl, Rechnung, Aussage, Lösung)
+        - Schaubild reagiert nicht, zeigt Unsinn oder eine rote Fehlerzeile
+        - Trainer bewertet eine richtige Antwort als falsch (oder umgekehrt)
+        - Seite lädt nicht oder sieht kaputt aus
+        - Tippfehler oder Formulierung
+        - etwas anderes
+    validations:
+      required: true
+  - type: input
+    id: ort
+    attributes:
+      label: Wo genau?
+      placeholder: z. B. Teil 3, Schaubild unter „Probier aus“, Übung 2
+    validations:
+      required: true
+  - type: textarea
+    id: getan
+    attributes:
+      label: Was hast du getan?
+      placeholder: z. B. Im Trainer Stufe 2 die Aufgabe 172.16.5.9/20 bekommen und „172.16.0.0“ eingegeben.
+    validations:
+      required: true
+  - type: textarea
+    id: passiert
+    attributes:
+      label: Was ist passiert, und was hättest du erwartet?
+      description: Ein Bildschirmfoto hilft sehr. Zieh es einfach hier hinein.
+    validations:
+      required: true
+  - type: dropdown
+    id: geraet
+    attributes:
+      label: Gerät
+      multiple: true
+      options:
+        - Schulrechner
+        - eigener Laptop oder PC
+        - Tablet
+        - Handy
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: z. B. Chrome, Firefox, Edge, Safari

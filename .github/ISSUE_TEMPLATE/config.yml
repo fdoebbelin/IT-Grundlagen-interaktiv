@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Anleitung zu Issues und Leitfaden für die Pilotphase
+    url: https://github.com/fdoebbelin/IT-Grundlagen-interaktiv/blob/main/MITMACHEN.md
+    about: Wie Issues funktionieren und wie du ein Modul für die Rückmeldung durcharbeitest.
+  - name: Kurs im Browser öffnen
+    url: https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/
+    about: Die Kursseite mit allen fertigen Modulen.

@@ -208,3 +208,18 @@ test("README nennt die fertigen Module", () => {
   const erwartet = nummern.length === 1 ? nummern[0] : `${nummern.slice(0, -1).join(", ")} und ${nummern.at(-1)}`;
   expect(readme).toContain(`Fertig sind bisher die Module ${erwartet}.`);
 });
+
+test("Issue-Vorlagen und MITMACHEN.md nennen jedes fertige Modul", () => {
+  const ordner = path.join(KURS, ".github", "ISSUE_TEMPLATE");
+  const vorlagen = ["1-pilot-modul.yml", "2-pilot-abschluss.yml", "3-fehler.yml"];
+  const mitmachen = fs.readFileSync(path.join(KURS, "MITMACHEN.md"), "utf-8");
+  const nummern = MODULE.map((d) => d.slice(0, 2)).join(", ");
+  expect(mitmachen, "Reihenfolge in MITMACHEN.md").toContain(`**${nummern}**`);
+  for (const datei of vorlagen) {
+    const inhalt = fs.readFileSync(path.join(ordner, datei), "utf-8");
+    const fehlend = MODULE.map((d) => d.replace(/\.md$/, "")).filter(
+      (name) => !new RegExp(`^\\s+- (label: )?${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m").test(inhalt),
+    );
+    expect(fehlend, datei).toEqual([]);
+  }
+});

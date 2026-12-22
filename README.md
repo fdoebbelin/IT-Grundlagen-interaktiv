@@ -1,5 +1,7 @@
 # IT-Grundlagen zum Anfassen
 
+> **Mitmachen:** Fehler gefunden, eine Idee oder in der Pilotphase dabei? **[So gibst du Rückmeldung über GitHub Issues](MITMACHEN.md)**, mit Einführung, Leitfaden für die Pilotphase und Formularen zum Ausfüllen.
+
 Ein Kurs zu den Grundlagen der IT: Zahlensysteme, Rechnerarchitektur, Hardware, Netzwerke, Software und Sicherheit. Jedes Thema wird erklärt und lässt sich an **interaktiven Schaubildern** ausprobieren: Lampen anklicken, Regler verschieben, Abläufe Schritt für Schritt verfolgen. Programmieren muss man dafür nicht. Die Schaubilder sind kleine [p5.js](https://p5js.org/)-Programme, deren Code verborgen bleibt.
 
 Der Kurs richtet sich an angehende Fachinformatikerinnen und Fachinformatiker und deckt den Stoff von Teil 1 der Abschlussprüfung (AP1, „Einrichten eines IT-gestützten Arbeitsplatzes“) ab. Jedes Modul endet mit Übungen im Stil der Prüfung und, wo es passt, mit einem Trainer, der zufällige Aufgaben stellt und die Antwort prüft.
