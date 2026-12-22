@@ -10,7 +10,7 @@ Die Module sind Markdown-Dateien, die JupyterLab als Notebook öffnet.
 
 ## Module
 
-Fertig sind bisher die Module 00, 10, 12, 23, 24, 26, 43 und 44. Der vollständige Themenplan steht in [PLANUNG.md](PLANUNG.md).
+Fertig sind bisher die Module 00, 10, 12, 23, 24, 26, 43, 44 und 51. Der vollständige Themenplan steht in [PLANUNG.md](PLANUNG.md).
 
 | Nr. | Modul | Gesamtbild | Inhalt | AP1 |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@ Fertig sind bisher die Module 00, 10, 12, 23, 24, 26, 43 und 44. Der vollständi
 | 26 | CPU, GPU und NPU | Wettrennen: CPU, GPU und NPU bei drei Aufgaben | Seriell und parallel, SIMD, GPU und Datentransport, Matrix-Multiplikation, Multiplizier-Addition, NPU, Rechenleistung pro Watt | ●● |
 | 43 | IPv4-Adressen | Adresse, Maske und UND-Verknüpfung live mit allen Ergebnissen | 32 Bit, Netz- und Hostanteil, Subnetzmaske, CIDR, UND-Verknüpfung, Broadcast, Zahl der Hosts, Standardgateway, private Adressen | ●●● |
 | 44 | Subnetze berechnen | Subnetz-Planer: ein Netz teilen und zusammenfassen, mit vollständigem Adressplan | Bits borgen, Zahl der Subnetze und Hosts, neue Präfixlänge, Schrittweite, Tabelle der Netzbereiche, Übertrag, VLSM | ●●● |
+| 51 | Compiler und Interpreter | Wettrennen: Compiler und Interpreter bei Schleifen und mehreren Starts | Quelltext, Assemblersprache, Maschinencode, Compiler, Interpreter, formale und inhaltliche Fehler, Debugger, Linker, statisch und dynamisch binden, Bytecode, virtuelle Maschine, JIT, Plattform | ●●● |
 
 **AP1-Bezug:** ●●● kommt in der AP1 häufig vor · ●● hilft beim Verstehen · ● Vertiefung
 

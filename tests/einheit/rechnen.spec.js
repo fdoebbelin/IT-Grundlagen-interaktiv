@@ -684,3 +684,206 @@ print(json.dumps(faelle))`;
     expect(liste).toEqual([]);
   });
 });
+
+test.describe("Modul 51: Compiler und Interpreter", () => {
+  // Referenzen: JavaScript rechnet den Quelltext selbst aus (Function), Befehle werden
+  // per regulärem Ausdruck gezählt, Takte Takt für Takt abgezählt. Werte aus dem Fachvertrag von Hand.
+
+  /** Zeile direkt in JavaScript ausrechnen, mod 256. */
+  function jsWert(zeile, werte) {
+    const [, rechts] = zeile.replace(/−/g, "-").split("=");
+    const ausdruck = rechts.replace(/[a-z]\w*/gi, (n) => `(${werte[n] ?? 0})`);
+    return ((new Function(`return ${ausdruck};`)() % 256) + 256) % 256;
+  }
+
+  /** Zufällige gültige Programme, deren Variablen in 16 Zellen passen. */
+  function programme(anzahl) {
+    let saat = 51;
+    const zufall = (n) => { saat = (saat * 1103515245 + 12345) % 2147483648; return saat % n; };
+    const liste = [];
+    while (liste.length < anzahl) {
+      const namen = ["a", "b", "c", "d"].slice(0, 2 + zufall(3));
+      const zeilen = [];
+      for (let z = 0; z < 1 + zufall(2); z++) {
+        let zeile = `${namen[zufall(namen.length)]} = ${namen[zufall(namen.length)]}`;
+        for (let k = 0; k < 1 + zufall(2); k++) zeile += ` ${zufall(2) ? "+" : "−"} ${namen[zufall(namen.length)]}`;
+        zeilen.push(zeile);
+      }
+      const befehle = zeilen.reduce((s, z) => s + (z.match(/[+−]/g).length + 2), 1);
+      if (befehle + namen.length <= 16) liste.push(zeilen);
+    }
+    return liste;
+  }
+
+  test("Beispielprogramm: Befehle und Adressen wie im Fachvertrag", () => {
+    const k = R.kompiliere(R.QUELLTEXT51);
+    expect(k.befehle.map(R.befehlText)).toEqual([
+      "LADE 10", "ADDIERE 11", "SPEICHERE 12", "LADE 12", "ADDIERE 12", "SPEICHERE 13", "LADE 13", "SUBTRAHIERE 10", "SPEICHERE 14", "HALT",
+    ]);
+    expect(k.adressen).toEqual({ a: 10, b: 11, c: 12, d: 13, e: 14 });
+    expect(k.herkunft.map((h) => h.zeile)).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 0]);
+  });
+
+  test("Teil 1: die drei Quelltexte mit Variablen ab Zelle 8", () => {
+    const text = (zeile) => R.kompiliere([zeile], 8).befehle.map(R.befehlText).join(", ");
+    expect(text("c = a + b")).toBe("LADE 8, ADDIERE 9, SPEICHERE 10, HALT");
+    expect(text("c = a − b")).toBe("LADE 8, SUBTRAHIERE 9, SPEICHERE 10, HALT");
+    expect(text("d = a + b + c")).toBe("LADE 8, ADDIERE 9, ADDIERE 10, SPEICHERE 11, HALT");
+    expect(R.kompiliere(["d = a + b + c"], 8).herkunft.map((h) => h.text)).toEqual(["a", "+ b", "+ c", "d =", "Programmende"]);
+    // Gleiche Befehle wie die Programme aus Modul 23 und 24
+    for (const name of ["addieren", "subtrahieren", "dreisumme"]) {
+      const zeile = R.PROGRAMME[name].titel;
+      expect(text(zeile), name).toBe(R.PROGRAMME[name].befehle.map(R.befehlText).join(", "));
+    }
+  });
+
+  test("übersetzte Programme rechnen im Kleinen Klaus wie JavaScript", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const zeilen of programme(300)) {
+      const k = R.kompiliere(zeilen);
+      const anzahl = zeilen.reduce((s, z) => s + z.match(/[+−]/g).length + 2, 1);
+      pruefe({ zeilen, was: "Anzahl" }, k.befehle.length, anzahl);
+      pruefe({ zeilen, was: "befehlsanzahl" }, R.befehlsanzahl(zeilen), anzahl);
+      for (const [a, b, c, d] of [[7, 5, 3, 1], [200, 100, 0, 255], [0, 1, 2, 3]]) {
+        const start = { a, b, c, d };
+        const daten = Object.fromEntries(Object.entries(k.adressen).map(([n, zelle]) => [zelle, start[n]]));
+        const speicher = R.klausLauf({ befehle: k.befehle, daten }).zustaende.at(-1).speicher;
+        const werte = { ...start };
+        for (const zeile of zeilen) werte[zeile.split("=")[0].trim()] = jsWert(zeile, werte);
+        for (const [name, zelle] of Object.entries(k.adressen)) pruefe({ zeilen, start, name }, speicher[zelle], werte[name]);
+        const direkt = R.werteNach(zeilen, zeilen.length, start);
+        for (const name of Object.keys(k.adressen)) pruefe({ zeilen, start, name, was: "werteNach" }, direkt[name], werte[name]);
+      }
+    }
+    expect(liste).toEqual([]);
+  });
+
+  test("Befehle zählen auch ohne Grenze von 16 Zellen", () => {
+    expect(R.befehlsanzahl(["x = a + b + c + d + e", "y = x − a − b − c − d", "z = y + y"])).toBe(6 + 6 + 3 + 1);
+    expect(R.befehlsanzahl(["x = a +"])).toBeNaN();
+    expect(R.kompiliere(["x = a + b + c + d + e", "y = x − a − b − c − d"]).fehler).toBe("Das Programm passt nicht in 16 Zellen.");
+  });
+
+  test("formale Fehler werden erkannt, gültige Zeilen nicht", () => {
+    for (const gut of ["c = a + b", "c=a+b", "e = d - a", "summe = summe + a", "x = y"]) expect(R.zerlegeZeile(gut).fehler, gut).toBeUndefined();
+    for (const schlecht of ["", "abc", "= a", "a =", "a = b c", "a == b", "a = 5 + b", "a = b +", "a = + b", "a = b + − c", "1 = a"]) {
+      expect(R.zerlegeZeile(schlecht).fehler, schlecht).toEqual(expect.any(String));
+    }
+    expect(R.zerlegeZeile("e = d −").fehler).toBe("Nach „−“ fehlt ein Wert.");
+    expect(R.kompiliere(["c = a + b", "d = c + c", "e = d −"])).toEqual({ fehler: "Nach „−“ fehlt ein Wert.", zeile: 3 });
+  });
+
+  test("Compiler: erst alles übersetzen, dann ausführen", () => {
+    const erster = R.compilerSchritte();
+    expect(erster.map((s) => s.art)).toEqual(["start", "uebersetzen", "uebersetzen", "uebersetzen", "speichern", "ausfuehren", "ausfuehren", "ausfuehren"]);
+    expect(erster.map((s) => s.befehle)).toEqual([0, 3, 6, 9, 10, 10, 10, 10]);
+    expect(erster.map((s) => s.werte.c ?? "–")).toEqual(["–", "–", "–", "–", "–", 12, 12, 12]);
+    expect(erster.at(-1).werte).toEqual({ a: 7, b: 5, c: 12, d: 24, e: 17 });
+    expect(erster.at(-1)).toMatchObject({ uebersetzt: 3, ausgefuehrt: 3, gespeichert: true });
+    const ersteAusfuehrung = erster.findIndex((s) => s.art === "ausfuehren");
+    expect(Math.max(...erster.slice(0, ersteAusfuehrung).map((s) => s.uebersetzt))).toBe(3);
+    const zweiter = R.compilerSchritte(R.QUELLTEXT51, true);
+    expect(zweiter.length).toBe(4);
+    expect(zweiter.every((s) => s.uebersetzt === 0 && s.gespeichert)).toBe(true);
+    expect(zweiter.at(-1).werte.e).toBe(17);
+  });
+
+  test("Interpreter: übersetzen und ausführen im Wechsel", () => {
+    const s = R.interpreterSchritte();
+    expect(s.map((x) => x.art)).toEqual(["start", "uebersetzen", "ausfuehren", "uebersetzen", "ausfuehren", "uebersetzen", "ausfuehren"]);
+    expect(s.map((x) => x.zeile)).toEqual([0, 1, 1, 2, 2, 3, 3]);
+    expect([s[2].werte.c, s[4].werte.d, s[6].werte.e]).toEqual([12, 24, 17]);
+    expect(s.at(-1)).toMatchObject({ uebersetzt: 3, ausgefuehrt: 3 });
+    // Zeile k läuft, bevor Zeile k + 1 übersetzt wird
+    for (let i = 1; i < s.length; i++) expect(s[i].uebersetzt - s[i].ausgefuehrt).toBeLessThanOrEqual(1);
+  });
+
+  test("Fehlerfälle wie im Fachvertrag", () => {
+    const keiner = R.fehlerVergleich("keiner");
+    expect(keiner.compiler.werte).toEqual({ a: 7, b: 5, c: 12, d: 24, e: 17 });
+    expect(keiner.interpreter.werte).toEqual(keiner.compiler.werte);
+    const formal = R.fehlerVergleich("formal");
+    expect(formal.zeilen[2]).toBe("e = d −");
+    expect(formal.compiler.ausgefuehrt).toBe(0);
+    expect(formal.compiler.werte.c).toBeUndefined();
+    expect(formal.compiler.meldung).toBe("Fehler beim Übersetzen in Zeile 3: Nach „−“ fehlt ein Wert. Nichts wurde ausgeführt.");
+    expect(formal.interpreter).toMatchObject({ ausgefuehrt: 2, werte: { c: 12, d: 24 } });
+    expect(formal.interpreter.werte.e).toBeUndefined();
+    const inhaltlich = R.fehlerVergleich("inhaltlich");
+    expect(inhaltlich.zeilen[2]).toBe("e = d + a");
+    expect([inhaltlich.compiler.werte.e, inhaltlich.interpreter.werte.e]).toEqual([31, 31]);
+    expect(inhaltlich.erwartet.e).toBe(17);
+    expect(R.zeilenText(1)).toBe("Zeile 1");
+    expect(R.zeilenText(4)).toBe("Zeilen 1 bis 4");
+  });
+
+  test("Linker: Größen und Start", () => {
+    expect(R.linkerErgebnis("statisch", true)).toEqual({ groesse: 16, laeuft: true });
+    expect(R.linkerErgebnis("statisch", false)).toEqual({ groesse: 16, laeuft: true });
+    expect(R.linkerErgebnis("dynamisch", true)).toEqual({ groesse: 4, laeuft: true });
+    expect(R.linkerErgebnis("dynamisch", false)).toEqual({ groesse: 4, laeuft: false });
+  });
+
+  test("Plattformen: Maschinencode nur auf genau seiner Plattform", () => {
+    const alle = ["windows-x86", "macos-arm", "linux-arm"];
+    for (const fuer of alle) {
+      for (const ziel of alle) {
+        for (const laufzeit of [true, false]) {
+          expect(R.laeuftAuf("nativ", fuer, ziel, laufzeit).laeuft, `${fuer} auf ${ziel}`).toBe(fuer === ziel);
+          expect(R.laeuftAuf("bytecode", fuer, ziel, laufzeit).laeuft).toBe(laufzeit);
+          expect(R.laeuftAuf("interpreter", fuer, ziel, laufzeit).laeuft).toBe(laufzeit);
+        }
+      }
+    }
+    expect(R.laeuftAuf("nativ", "macos-arm", "linux-arm", true).text).toBe("läuft nicht: Maschinencode für macOS · ARM, neu übersetzen");
+    expect(R.laeuftAuf("bytecode", "windows-x86", "linux-arm", false).text).toBe("läuft nicht: virtuelle Maschine fehlt");
+    expect(R.laeuftAuf("interpreter", "windows-x86", "linux-arm", false).text).toBe("läuft nicht: Interpreter fehlt");
+  });
+
+  test("Wettrennen: Takte wie im Fachvertrag", () => {
+    for (const [n, s, a, c, i, schneller] of [
+      [0, 1, 2, 18, 10, "Interpreter"],
+      [1, 1, 4, 20, 20, "Gleichstand"],
+      [10, 1, 22, 38, 110, "Compiler"],
+      [0, 5, 2, 26, 50, "Compiler"],
+      [20, 5, 42, 226, 1050, "Compiler"],
+    ]) {
+      expect(R.uebersetzerRennen(n, s), `n = ${n}, s = ${s}`).toMatchObject({ a, compiler: c, interpreter: i, laenge: Math.max(c, i), schneller });
+    }
+    expect(R.uebersetzerRennen(10, 1).ersteZeile).toEqual({ compiler: 17, interpreter: 5 });
+  });
+
+  test("Wettrennen: Zeiten und Stand stimmen mit einer Takt-für-Takt-Simulation überein", () => {
+    // Simulation: Compiler übersetzt z Zeilen zu je 4 Takten, dann je ausgeführte Zeile 1 Takt.
+    // Interpreter: je ausgeführte Zeile 4 Takte übersetzen, 1 Takt ausführen.
+    const simuliere = (art, z, a, s) => {
+      const ereignisse = []; // nach jedem Takt: [übersetzt, ausgeführt]
+      let u = 0, x = 0;
+      const takt = () => ereignisse.push([u, x]);
+      if (art === "compiler") {
+        for (let i = 0; i < z; i++) { for (let t = 0; t < 4; t++) takt(); u++; ereignisse[ereignisse.length - 1] = [u, x]; }
+        for (let i = 0; i < s * a; i++) { x++; takt(); }
+      } else {
+        for (let i = 0; i < s * a; i++) { for (let t = 0; t < 4; t++) takt(); x++; takt(); }
+      }
+      return ereignisse;
+    };
+    const { liste, pruefe } = abweichungen();
+    for (const art of ["compiler", "interpreter"]) {
+      for (const z of [3, 4, 12]) {
+        for (const a of [2, 7, 42]) {
+          for (const s of [1, 2, 5]) {
+            const sim = simuliere(art, z, a, s);
+            pruefe({ art, z, a, s, was: "Zeit" }, R.uebersetzerZeit(art, z, a, s), sim.length);
+            for (let t = 1; t <= sim.length; t++) {
+              const stand = R.uebersetzerStand(art, z, a, s, t);
+              pruefe({ art, z, a, s, t, was: "ausgeführt" }, stand.ausgefuehrt, sim[t - 1][1]);
+              if (art === "compiler") pruefe({ art, z, a, s, t, was: "übersetzt" }, stand.uebersetzt, sim[t - 1][0]);
+            }
+          }
+        }
+      }
+    }
+    expect(liste).toEqual([]);
+  });
+});

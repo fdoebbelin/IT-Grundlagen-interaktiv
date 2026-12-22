@@ -150,7 +150,7 @@ Nummern wie im bisherigen Kurs: Jeder Block beginnt bei einer runden Zahl. ★ =
 | Nr. | Modul | Gesamtbild | Inhalt | LF | AP1 | Stand |
 |---|---|---|---|---|---|---|
 | 50 | Das Betriebssystem | Prozess-Planer mit Zeitscheiben | Aufgaben des Betriebssystems, Prozesse und Threads, Zeitscheiben (Round Robin), virtueller Speicher, Treiber | 2 | ●● |  |
-| 51 ★ | Compiler und Interpreter | Zwei Übersetzer im Vergleich: alles vorher vs. Zeile für Zeile | Quelltext, Maschinencode, Compiler, Interpreter, Bytecode und virtuelle Maschine, JIT, Fehlerzeitpunkt, Plattformabhängigkeit; Brücke zu Modul 24 (Maschinenbefehle) | 5 | ●● |  |
+| 51 ★ | Compiler und Interpreter | Zwei Übersetzer im Vergleich: alles vorher vs. Zeile für Zeile | Quelltext, Maschinencode, Compiler, Interpreter, Bytecode und virtuelle Maschine, JIT, Fehlerzeitpunkt, Plattformabhängigkeit; Brücke zu Modul 24 (Maschinenbefehle) | 5 | ●●● | ✅ |
 | 52 | Algorithmen darstellen | Struktogramm, das sich selbst ausführt | Pseudocode, Programmablaufplan, Struktogramm, Variablen-Tabelle beim Durchlaufen (Schreibtischtest) | 5 | ●●● |  |
 | 53 | Suchen und Sortieren | Sortier-Wettrennen | lineare und binäre Suche, Bubble Sort, Vergleiche zählen, Aufwand grob abschätzen | 5 | ●● |  |
 | 54 | Daten in Tabellen | Abfrage-Lupe: Zeilen fallen durch WHERE heraus | Tabelle, Datensatz, Primär- und Fremdschlüssel, einfache SELECT-Abfragen, Redundanz | 5 | ●● |  |
@@ -194,7 +194,7 @@ Umfang: 42 Module im Kern (Einstieg 2, A 6, B 7, C 6, D 8, E 5, F 5, P 3 – Blo
 4. 24 Die CPU bei der Arbeit ✅
 5. 26 CPU, GPU und NPU ✅
 6. 43 IPv4-Adressen ✅, 44 Subnetze berechnen ✅
-7. 51 Compiler und Interpreter
+7. 51 Compiler und Interpreter ✅
 
 Nach dem Pilot: mit einer Lerngruppe testen, Modulaufbau und Bausteine nachschärfen, bevor die Masse kommt.
 

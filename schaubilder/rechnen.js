@@ -740,6 +740,265 @@ const Rechnen = (() => {
     return { ...plan, subnetze, gewaehlt: links, hinweis: "" };
   }
 
+  // ---------- Compiler und Interpreter (Modul 51) ----------
+  // Eine kleine Hochsprache: je Zeile eine Zuweisung „ziel = wert + wert − …“.
+  // Werte sind Namen von Variablen. Gerechnet wird wie beim Kleinen Klaus mit 8 Bit.
+
+  /** Das Beispielprogramm der Teile 2 bis 4 mit seinen Startwerten. */
+  const QUELLTEXT51 = ["c = a + b", "d = c + c", "e = d − a"];
+  const STARTWERTE51 = { a: 7, b: 5 };
+
+  /** Die drei Fehlerfälle aus Teil 4: wie Zeile 3 lautet. */
+  const FEHLERFAELLE51 = { keiner: "e = d − a", formal: "e = d −", inhaltlich: "e = d + a" };
+
+  /**
+   * Zerlegt eine Zeile. Liefert { ziel, werte: [{ zeichen, name, text }] } oder
+   * { fehler }. Das erste Element von werte hat das Zeichen "". "-" gilt wie "−".
+   */
+  function zerlegeZeile(zeile) {
+    const text = String(zeile).replace(/-/g, "−").trim();
+    const teile = text.split("=");
+    if (teile.length !== 2) return { fehler: teile.length < 2 ? "Es fehlt das „=“." : "Mehr als ein „=“." };
+    const ziel = teile[0].trim();
+    if (!/^[a-zäöüß]\w*$/i.test(ziel)) return { fehler: "Links vom „=“ fehlt ein Name." };
+    const zeichen = teile[1].match(/[+−]|[^\s+−]+/g) ?? [];
+    const werte = [];
+    let erwartet = "wert", vorzeichen = "";
+    for (const z of zeichen) {
+      if (erwartet === "wert") {
+        if (!/^[a-zäöüß]\w*$/i.test(z)) return { fehler: vorzeichen ? `Nach „${vorzeichen}“ fehlt ein Wert.` : `„${z}“ ist kein Wert.` };
+        werte.push({ zeichen: vorzeichen, name: z, text: vorzeichen ? `${vorzeichen} ${z}` : z });
+        erwartet = "zeichen";
+      } else {
+        if (z !== "+" && z !== "−") return { fehler: `Zwischen zwei Werten fehlt „+“ oder „−“.` };
+        vorzeichen = z;
+        erwartet = "wert";
+      }
+    }
+    if (erwartet === "wert") return { fehler: vorzeichen ? `Nach „${vorzeichen}“ fehlt ein Wert.` : "Rechts vom „=“ fehlt ein Wert." };
+    return { ziel, werte };
+  }
+
+  /**
+   * Übersetzt ein Programm für den Kleinen Klaus. Variablen liegen ab Zelle ab
+   * (Standard: direkt hinter den Befehlen), in der Reihenfolge, in der der
+   * Compiler sie braucht: je Zeile erst die Werte rechts, dann das Ziel.
+   * Liefert { befehle, herkunft, adressen, namen } oder { fehler, zeile }.
+   * herkunft[i] = { zeile (ab 1, 0 für HALT), text (Teil des Quelltexts) }.
+   */
+  function kompiliere(zeilen, ab = null) {
+    const zerlegt = [];
+    for (let i = 0; i < zeilen.length; i++) {
+      const z = zerlegeZeile(zeilen[i]);
+      if (z.fehler) return { fehler: z.fehler, zeile: i + 1 };
+      zerlegt.push(z);
+    }
+    const reihenfolge = [];
+    const merke = (name) => { if (!reihenfolge.includes(name)) reihenfolge.push(name); };
+    zerlegt.forEach((z) => { z.werte.forEach((w) => merke(w.name)); merke(z.ziel); });
+    const anzahl = zerlegt.reduce((summe, z) => summe + z.werte.length + 1, 0) + 1;
+    const start = ab ?? anzahl;
+    if (start < anzahl || start + reihenfolge.length > 16) return { fehler: "Das Programm passt nicht in 16 Zellen.", zeile: 0 };
+    const adressen = Object.fromEntries(reihenfolge.map((name, i) => [name, start + i]));
+    const befehle = [], herkunft = [];
+    zerlegt.forEach((z, i) => {
+      z.werte.forEach((w) => {
+        const op = w.zeichen === "" ? "LADE" : w.zeichen === "+" ? "ADDIERE" : "SUBTRAHIERE";
+        befehle.push({ op, adresse: adressen[w.name] });
+        herkunft.push({ zeile: i + 1, text: w.text });
+      });
+      befehle.push({ op: "SPEICHERE", adresse: adressen[z.ziel] });
+      herkunft.push({ zeile: i + 1, text: `${z.ziel} =` });
+    });
+    befehle.push({ op: "HALT" });
+    herkunft.push({ zeile: 0, text: "Programmende" });
+    const namen = Object.fromEntries(reihenfolge.map((name) => [adressen[name], name]));
+    return { befehle, herkunft, adressen, namen };
+  }
+
+  /** Zahl der Befehle nach der Übersetzungsregel, HALT mitgezählt, ohne Grenze von 16 Zellen. NaN bei Fehlern. */
+  function befehlsanzahl(zeilen) {
+    let summe = 1;
+    for (const zeile of zeilen) {
+      const z = zerlegeZeile(zeile);
+      if (z.fehler) return NaN;
+      summe += z.werte.length + 1;
+    }
+    return summe;
+  }
+
+  /** Führt eine zerlegbare Zeile direkt aus. werte: { name: zahl }, Ergebnis mod 256. */
+  function rechneZeile(zeile, werte) {
+    const z = zerlegeZeile(zeile);
+    if (z.fehler) return { fehler: z.fehler };
+    let summe = 0;
+    for (const w of z.werte) {
+      const v = werte[w.name] ?? 0;
+      summe = w.zeichen === "−" ? summe - v : summe + v;
+    }
+    return { ziel: z.ziel, wert: begrenze(summe, 8) };
+  }
+
+  /** Befehle einer Zeile als Text, etwa „LADE 10, ADDIERE 11, SPEICHERE 12“. */
+  function befehleText(befehle) {
+    return befehle.map(befehlText).join(", ");
+  }
+
+  /** Übersetzung des Beispielprogramms, Zeile für Zeile: [{ quelltext, befehle }]. */
+  function zeilenUebersetzt(zeilen) {
+    const k = kompiliere(zeilen);
+    return zeilen.map((quelltext, i) => ({ quelltext, befehle: k.befehle.filter((_, j) => k.herkunft[j].zeile === i + 1) }));
+  }
+
+  /** Werte nach den ersten n Zeilen, ausgehend von den Startwerten. */
+  function werteNach(zeilen, n, start = STARTWERTE51) {
+    const werte = { ...start };
+    for (let i = 0; i < n; i++) {
+      const r = rechneZeile(zeilen[i], werte);
+      if (r.fehler) break;
+      werte[r.ziel] = r.wert;
+    }
+    return werte;
+  }
+
+  /**
+   * Schritte des Compilers (Teil 2). zweiter: Das Maschinenprogramm liegt schon vor.
+   * Jeder Schritt: { art: "start" | "uebersetzen" | "speichern" | "ausfuehren", zeile,
+   * uebersetzt, ausgefuehrt, befehle (Zahl im Maschinenprogramm), gespeichert, werte }.
+   */
+  function compilerSchritte(zeilen = QUELLTEXT51, zweiter = false) {
+    const k = kompiliere(zeilen), n = zeilen.length, alle = k.befehle.length;
+    const proZeile = zeilenUebersetzt(zeilen).map((z) => z.befehle.length);
+    const schritte = [];
+    const basis = { uebersetzt: 0, ausgefuehrt: 0, befehle: zweiter ? alle : 0, gespeichert: zweiter, werte: werteNach(zeilen, 0) };
+    schritte.push({ art: "start", zeile: 0, ...basis });
+    if (!zweiter) {
+      for (let i = 1; i <= n; i++) {
+        schritte.push({ ...basis, art: "uebersetzen", zeile: i, uebersetzt: i, befehle: proZeile.slice(0, i).reduce((a, b) => a + b, 0) });
+      }
+      schritte.push({ ...basis, art: "speichern", zeile: 0, uebersetzt: n, befehle: alle, gespeichert: true });
+    }
+    for (let i = 1; i <= n; i++) {
+      schritte.push({ ...basis, art: "ausfuehren", zeile: i, uebersetzt: zweiter ? 0 : n, ausgefuehrt: i, befehle: alle, gespeichert: true, werte: werteNach(zeilen, i) });
+    }
+    return schritte;
+  }
+
+  /** Schritte des Interpreters (Teil 3): übersetzen und ausführen im Wechsel, bei jedem Start gleich. */
+  function interpreterSchritte(zeilen = QUELLTEXT51) {
+    const schritte = [{ art: "start", zeile: 0, uebersetzt: 0, ausgefuehrt: 0, werte: werteNach(zeilen, 0) }];
+    for (let i = 1; i <= zeilen.length; i++) {
+      schritte.push({ art: "uebersetzen", zeile: i, uebersetzt: i, ausgefuehrt: i - 1, werte: werteNach(zeilen, i - 1) });
+      schritte.push({ art: "ausfuehren", zeile: i, uebersetzt: i, ausgefuehrt: i, werte: werteNach(zeilen, i) });
+    }
+    return schritte;
+  }
+
+  /**
+   * Teil 4: Was Compiler und Interpreter bei einem Fehlerfall tun.
+   * Liefert { zeilen, compiler: { meldung, werte, ausgefuehrt }, interpreter: { … }, erwartet }.
+   */
+  function fehlerVergleich(fall) {
+    const zeilen = [...QUELLTEXT51.slice(0, 2), FEHLERFAELLE51[fall] ?? FEHLERFAELLE51.keiner];
+    const k = kompiliere(zeilen);
+    const richtig = werteNach(QUELLTEXT51, QUELLTEXT51.length);
+    if (k.fehler) {
+      const vorher = werteNach(zeilen, k.zeile - 1);
+      return {
+        zeilen, fehlerzeile: k.zeile, erwartet: richtig,
+        compiler: { meldung: `Fehler beim Übersetzen in Zeile ${k.zeile}: ${k.fehler} Nichts wurde ausgeführt.`, werte: { ...STARTWERTE51 }, ausgefuehrt: 0 },
+        interpreter: { meldung: `${zeilenText(k.zeile - 1)} laufen, Abbruch in Zeile ${k.zeile}: ${k.fehler}`, werte: vorher, ausgefuehrt: k.zeile - 1 },
+      };
+    }
+    const werte = werteNach(zeilen, zeilen.length);
+    const still = werte.e !== richtig.e;
+    return {
+      zeilen, fehlerzeile: still ? 3 : 0, erwartet: richtig,
+      compiler: { meldung: still ? "Übersetzt, das Programm läuft ohne Meldung." : "Übersetzt, das Programm läuft.", werte, ausgefuehrt: zeilen.length },
+      interpreter: { meldung: still ? "Das Programm läuft ohne Meldung." : "Das Programm läuft.", werte, ausgefuehrt: zeilen.length },
+    };
+  }
+
+  /** „Zeile 1“, „Zeilen 1 und 2“, „Zeilen 1 bis 4“. */
+  function zeilenText(bis) {
+    if (bis <= 0) return "Keine Zeile";
+    if (bis === 1) return "Zeile 1";
+    return bis === 2 ? "Zeilen 1 und 2" : `Zeilen 1 bis ${bis}`;
+  }
+
+  /** Teil 5: Modellgrößen in KiB. */
+  const LINKER51 = { eigen: 4, funktion: 12, bibliothek: 60 };
+
+  /** Ergebnis des Bindens: { groesse (KiB), laeuft }. */
+  function linkerErgebnis(binden, vorhanden) {
+    if (binden === "statisch") return { groesse: LINKER51.eigen + LINKER51.funktion, laeuft: true };
+    return { groesse: LINKER51.eigen, laeuft: Boolean(vorhanden) };
+  }
+
+  /** Teil 6: Zielrechner. Plattform = Betriebssystem und Prozessor. */
+  const PLATTFORMEN51 = {
+    "windows-x86": { name: "Windows · x86-64", system: "Windows", prozessor: "x86-64" },
+    "macos-arm": { name: "macOS · ARM", system: "macOS", prozessor: "ARM" },
+    "linux-arm": { name: "Linux · ARM", system: "Linux", prozessor: "ARM" },
+  };
+
+  const WEGE51 = {
+    nativ: "Compiler → Maschinencode",
+    bytecode: "Compiler → Bytecode → virtuelle Maschine",
+    interpreter: "Quelltext → Interpreter",
+  };
+
+  /** Was ausgeliefert wird. */
+  function auslieferung(weg, fuer) {
+    if (weg === "nativ") return `Maschinencode für ${PLATTFORMEN51[fuer].name}`;
+    return weg === "bytecode" ? "eine Bytecode-Datei" : "der Quelltext";
+  }
+
+  /** Läuft die Auslieferung auf plattform? laufzeit: VM bzw. Interpreter installiert. */
+  function laeuftAuf(weg, fuer, plattform, laufzeit) {
+    if (weg === "nativ") {
+      // Gleicher Prozessor reicht nicht: Betriebssystem und Prozessor müssen passen.
+      const passt = PLATTFORMEN51[fuer].system === PLATTFORMEN51[plattform].system && PLATTFORMEN51[fuer].prozessor === PLATTFORMEN51[plattform].prozessor;
+      return passt ? { laeuft: true, text: "läuft" } : { laeuft: false, text: `läuft nicht: Maschinencode für ${PLATTFORMEN51[fuer].name}, neu übersetzen` };
+    }
+    if (laufzeit) return { laeuft: true, text: "läuft" };
+    return { laeuft: false, text: `läuft nicht: ${weg === "bytecode" ? "virtuelle Maschine" : "Interpreter"} fehlt` };
+  }
+
+  /** Teil 7: Taktmodell. Eine Zeile übersetzen 4 Takte, eine übersetzte Zeile ausführen 1 Takt. */
+  const TAKTE51 = { uebersetzen: 4, ausfuehren: 1 };
+  const ZEILEN51 = 4;
+
+  /** Ausgeführte Zeilen je Start im Wettrennen: Zeilen 1 und 4 einmal, Kopf und Rumpf je n-mal. */
+  const ausgefuehrteZeilen = (n) => 2 + 2 * n;
+
+  /** Gesamtzeit in Takten für Z Zeilen, A ausgeführte Zeilen je Start und s Starts. */
+  function uebersetzerZeit(art, z, a, s = 1) {
+    const { uebersetzen, ausfuehren } = TAKTE51;
+    return art === "compiler" ? uebersetzen * z + s * a * ausfuehren : s * a * (uebersetzen + ausfuehren);
+  }
+
+  /** Stand nach takt Takten: { uebersetzt (nur Compiler), ausgefuehrt }. */
+  function uebersetzerStand(art, z, a, s, takt) {
+    const { uebersetzen, ausfuehren } = TAKTE51;
+    if (art === "compiler") {
+      const uebersetzt = Math.min(Math.floor(takt / uebersetzen), z);
+      const rest = Math.max(takt - uebersetzen * z, 0);
+      return { uebersetzt, ausgefuehrt: Math.min(Math.floor(rest / ausfuehren), s * a) };
+    }
+    return { uebersetzt: 0, ausgefuehrt: Math.min(Math.floor(takt / (uebersetzen + ausfuehren)), s * a) };
+  }
+
+  /** Das ganze Wettrennen: { a, compiler, interpreter, laenge, schneller, ersteZeile }. */
+  function uebersetzerRennen(n, s) {
+    const a = ausgefuehrteZeilen(n);
+    const compiler = uebersetzerZeit("compiler", ZEILEN51, a, s);
+    const interpreter = uebersetzerZeit("interpreter", ZEILEN51, a, s);
+    const schneller = compiler === interpreter ? "Gleichstand" : compiler < interpreter ? "Compiler" : "Interpreter";
+    const ersteZeile = { compiler: TAKTE51.uebersetzen * ZEILEN51 + TAKTE51.ausfuehren, interpreter: TAKTE51.uebersetzen + TAKTE51.ausfuehren };
+    return { a, compiler, interpreter, laenge: Math.max(compiler, interpreter), schneller, ersteZeile };
+  }
+
   function pruefeBasis(basis) {
     if (!Number.isInteger(basis) || basis < 2 || basis > 16) throw new RangeError(`Basis muss 2 bis 16 sein: ${basis}`);
   }
@@ -753,6 +1012,9 @@ const Rechnen = (() => {
     simdAnweisungen, matrixSchritte, liesGanzzahl, liesDezimal,
     liesAdresse, oktette, adresseText, adresseMuster, subnetzmaske, netzVon, netzText, nachbarn, ADRESSBEREICHE, adressart,
     AUSGANGSNETZE, subnetzbits, hostbitsFuer, subnetz, bedarf, schrittweite, vlsm, planNeu, planTeilen, planZusammen,
+    QUELLTEXT51, STARTWERTE51, FEHLERFAELLE51, zerlegeZeile, kompiliere, befehlsanzahl, rechneZeile, befehleText, zeilenUebersetzt, werteNach,
+    compilerSchritte, interpreterSchritte, fehlerVergleich, zeilenText, LINKER51, linkerErgebnis, PLATTFORMEN51, WEGE51, auslieferung, laeuftAuf,
+    TAKTE51, ZEILEN51, ausgefuehrteZeilen, uebersetzerZeit, uebersetzerStand, uebersetzerRennen,
   };
 })();
 
