@@ -2,6 +2,7 @@ name: Fehler melden
 description: Eine falsche Zahl, eine falsche Lösung, ein Schaubild, das nicht reagiert, oder ein Tippfehler.
 title: "[Fehler] Modul NN: "
 labels: ["fehler"]
+assignees: ["fdoebbelin"]
 body:
   - type: markdown
     attributes:
