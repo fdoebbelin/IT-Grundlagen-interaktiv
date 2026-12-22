@@ -4,33 +4,39 @@ Diese Datei hält fest, wo die Arbeit zuletzt stehen geblieben ist. Wer eine neu
 
 | | |
 |---|---|
-| Stand | 21.12.2026, 19:57 |
+| Stand | 22.12.2026 |
 | Von Rechner | fedora |
-| Zweig | `main` @ a1c1534 (Pull Request #7 zusammengeführt) |
+| Zweig | `main` @ aecb33c (Pull Request #9 zusammengeführt) |
 | Nicht committet | nein |
 | Chat-Protokoll | keins |
 
-## Stand (21. Dezember 2026)
+## Stand (22. Dezember 2026)
 
 - Das Gerüst steht (Phase 0 in [PLANUNG.md](PLANUNG.md)): `%schaubild`-Magie, gemeinsame Bausteine, getestete Rechenfunktionen, Prüfskript, CI, Bau der Kursseite.
-- Fertig sind Modul 00, 10, 12, 23, 24, 26, 43 und **neu 44 (Subnetze berechnen)** mit zusammen 50 Schaubildern.
-- Kursseite: https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/ (wird bei jedem Push auf `main` neu gebaut, Modul 44 ist online).
-- Testsuite `tests/`: 413 Tests, alle grün (mit lokal gebauter Kursseite). Kein TDG-Durchgang läuft, keine zusätzlichen Worktrees.
-- Die zusammengeführten Zweige `modul-23`, `modul-24`, `modul-26`, `modul-43`, `modul-44` und `quellen` gibt es lokal und auf GitHub noch. Löschen nur nach Rückfrage.
+- **Der Pilot (Phase 1) ist abgeschlossen.** Fertig sind Modul 00, 10, 12, 23, 24, 26, 43, 44 und **neu 51 (Compiler und Interpreter)** mit zusammen 58 Schaubildern (davon 9 Trainer).
+- Kursseite: https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/ (wird bei jedem Push auf `main` neu gebaut).
+- Testsuite `tests/`: 475 Tests, alle grün (mit lokal gebauter Kursseite). `pruefen.py` für alle 9 Module ohne Fehler. Kein TDG-Durchgang läuft, keine zusätzlichen Worktrees.
+- **Quellen:** QUELLEN.md listet jetzt sechs Dokumente, darunter den Prüfungskatalog der ZPA (2. Auflage 2024). Er ist maßgeblich für die Frage „AP1 oder AP2?“ (AGENTS.md).
+- Die zusammengeführten Zweige `modul-23`, `modul-24`, `modul-26`, `modul-43`, `modul-44`, `modul-51`, `quellen` und `quellen-pruefungskatalog` gibt es lokal und auf GitHub noch. Löschen nur nach Rückfrage.
 - Arbeitsweise: **ein Modul pro Auftrag**, Sitzungen beginnen mit `/pickup` und enden mit `/handoff`.
 
-## Letzte Sitzung (21. Dezember 2026)
+## Letzte Sitzung (22. Dezember 2026)
 
-- **Modul 44** gebaut und über Pull Request #7 nach `main` gebracht. Reihenfolge wie bei 43: Fachvertrag, Freigabe, dann Modul und Tests in einer Sitzung.
-  - `44 Subnetze berechnen.md` mit sechs Teilen: `44-borgen`, `44-bedarf`, `44-schrittweite`, `44-tabelle`, `44-vlsm`, Gesamtbild `44-gesamtbild` (Subnetz-Planer). Dazu `44-trainer`.
-  - Neu in `rechnen.js`: `AUSGANGSNETZE`, `subnetzbits`, `hostbitsFuer`, `subnetz`, `bedarf`, `schrittweite`, `vlsm`, `planNeu`, `planTeilen`, `planZusammen`.
-  - Neu in `gemeinsam.js`: `ausgangsnetz`, `subnetzfarbe`, `klickzieleNeu` (am Anfang von `draw()`, wenn sich die Zahl der Klickziele ändert), `geborgt` bei `zeichneAdressreihe`.
-  - Geprüft: ganze Testsuite und `pruefen.py` für alle Module ohne Fehler, Schaubilder als Bildschirmfotos angesehen, CI am Pull Request und auf `main` grün. Lehrbuchverweis (5.6.2) nachgeschlagen.
-- **Entschieden** (Kursleitung, steht im Fachvertrag 44, freigegeben von frd): sechs Teile, der Bedarf an Hosts enthält den Router schon, VLSM als eigene Trainerstufe.
-- **Farbsprache ergänzt:** Geborgte Bits sind orange (PLANUNG.md, `gemeinsam.js`).
+- **Neue Quellen** gesichtet und eingetragen (Pull Request #8): Prüfungskatalog Anwendungsentwicklung 2024, Prüfungsvorbereitung AP1 (Scan von 2022 ohne Titelseite, Herausgeber nicht geprüft), Kersken „Daten- und Prozessanalyse“, Wolf „Computergeschichte(n)“. Dazu Regeln in QUELLEN.md, in AGENTS.md der Katalog als Maßstab und Binärpräfixe für Datenmengen. Der Abgleich Katalog ↔ Themenplan steht als offene Frage 4 in PLANUNG.md.
+- **Modul 51** gebaut und über Pull Request #9 nach `main` gebracht: Fachvertrag, Freigabe, dann Modul und Tests in einer Sitzung.
+  - Sieben Teile: `51-ebenen`, `51-compiler`, `51-interpreter`, `51-fehler`, `51-linker`, `51-plattform`, Gesamtbild `51-vergleich` (Wettrennen im Taktmodell). Dazu `51-trainer`.
+  - Neu in `rechnen.js`: eine kleine Beispielsprache (`zerlegeZeile`, `kompiliere` für den Kleinen Klaus, `befehlsanzahl`, `werteNach`), `compilerSchritte`, `interpreterSchritte`, `fehlerVergleich`, `linkerErgebnis`, `laeuftAuf`, `uebersetzerZeit`, `uebersetzerStand`, `uebersetzerRennen`.
+  - Neu in `gemeinsam.js`: `zeichneQuelltext`, `zeichneVariablen`.
+  - Geprüft: ganze Testsuite, `pruefen.py` für alle Module, Bildschirmfotos aller Schaubilder, CI am Pull Request grün. Lehrbuchverweis (IT-Handbuch 1.2.3 und 7.2) nachgeschlagen.
+- **Entschieden** (Kursleitung, steht im Fachvertrag 51): sieben Teile, AP1 ●●● (Katalog nennt Compiler, Linker, Interpreter), JIT nur im Text, für den Linker nur der Prüfungskatalog als Bezug.
 
 Gelernt:
 
+- p5.js 2 misst mit `textWidth` reine Leerzeichen als 0. Wer Textteile nebeneinander setzt, braucht einen festen Abstand (siehe `51-ebenen`).
+- `pruefen.py` bedient jede Auswahlliste. Eine gesperrte (`disabled`) Auswahl lässt es mit einer Zeitüberschreitung scheitern. Bedienelemente deshalb nie sperren, sondern im Bild sagen, dass sie gerade nicht wirken.
+- Ein Codeblock ohne Sprache (```` ``` ````) zählt im Modul als unerlaubte Codezelle. Kurze Programme als Tabelle oder Inline-Code zeigen.
+- Der Prüfungskatalog 2024 verschiebt RAID und SQL in die AP2 und streicht Struktogramm und Programmablaufplan. Die Prüfungsvorbereitung von 2022 ist da veraltet.
+- Gescannte PDFs ohne Textebene (Prüfungsvorbereitung) liest man seitenweise mit `pdftoppm -r 80 -png -f N -l N`. Buchseite 96 ist dort PDF-Seite 93.
 - Tausende einzelne `expect`-Aufrufe in einer Schleife machen einen Einheitentest sehr langsam (Planer: 1,5 Minuten). Mit `abweichungen()` sammeln und einmal prüfen, dann sind es Millisekunden.
 - `getByLabel(…, { exact: true })` findet die Auswahllisten nicht. In eigenen Fotoskripten `getByRole("combobox", …)` nehmen, wie `stelle()` in den Testhilfen.
 - Bitoperatoren in JavaScript rechnen mit Vorzeichen. Bei Adressen ab 128.0.0.0 macht erst `>>> 0` das Ergebnis wieder positiv.
@@ -57,13 +63,14 @@ Gelernt:
 
 Nach Priorität:
 
-1. **Pilot fortsetzen mit Modul 51 Compiler und Interpreter** auf neuem Zweig `modul-51`, dem letzten Modul des Pilots (Inhalt und Gesamtbild in PLANUNG.md, Block E). Beginnt mit dem Fachvertrag `tests/fachvertraege/51-compiler-und-interpreter.md` nach `VORLAGE.md`, die Kursleitung gibt ihn frei. Brücke zu den Maschinenbefehlen des Kleinen Klaus (Modul 24).
-2. **Entscheidung der Kursleitung zu `44-borgen`:** Das Subnetz lässt sich dort nur per Mausklick wählen, nicht per Tastatur. Vorschlag: Knopf „nächstes Subnetz“ wie im Planer. Dafür Fachvertrag 44, Schaubild und Test ergänzen.
-3. **Kursseite mit Lernenden ausprobieren**: Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge.
-4. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen): kaufmännische Themen, Fachrichtung.
-5. **Fachverträge 00, 10, 12 und Kursseite prüfen und freigeben.**
-6. TDG mit zwei Sitzungen einmal probeweise durchspielen (`tests/HERDR.md`), bevor die Pilotphase endet.
-7. Optional: Browsertests in der CI (etwa wöchentlich oder von Hand gestartet).
+1. **Entscheidungen der Kursleitung zum Prüfungskatalog** (PLANUNG.md, offene Fragen 2 und 4), bevor Phase 2 beginnt: Modul 32 ohne RAID-Schwerpunkt oder als Vertiefung? Modul 54 ohne SQL, stattdessen ER-Modelle? Modul 52 mit Pseudocode, UML-Aktivitätsdiagramm und Schreibtischtest statt Struktogramm? Block G (kaufmännisch) ins Kernprogramm? Fehlende AP1-Themen (UML, Dateisysteme, Kommandozeile, Hash und Zertifikat, Grundschutz, DSGVO, QM) aufnehmen? Ergebnis in PLANUNG.md eintragen.
+2. **Kursseite mit Lernenden ausprobieren** (der Pilot ist fertig, PLANUNG.md Abschnitt 6): Ladezeit auf Schulrechnern und Handys, Tempo, Textmenge. Danach Modulaufbau und Bausteine nachschärfen.
+3. **Entscheidung der Kursleitung zu `44-borgen`:** Das Subnetz lässt sich dort nur per Mausklick wählen, nicht per Tastatur. Vorschlag: Knopf „nächstes Subnetz“ wie im Planer. Dafür Fachvertrag 44, Schaubild und Test ergänzen.
+4. **Fachverträge 00, 10, 12 und Kursseite prüfen und freigeben.**
+5. **TDG mit zwei Sitzungen einmal probeweise durchspielen** (`tests/HERDR.md`), am besten mit dem ersten Modul aus Phase 2 (etwa 11 Hexadezimal), da die Pilotphase vorbei ist.
+6. **Phase 2 beginnen** (PLANUNG.md): AP1-Kern 11, 13, 30–34, 40, 41, 45, 46, 52, 60, 61, angepasst an die Entscheidungen aus Schritt 1.
+7. Zusammengeführte Zweige aufräumen (nach Rückfrage).
+8. Optional: Browsertests in der CI (etwa wöchentlich oder von Hand gestartet).
 
 ## Nicht in Git
 

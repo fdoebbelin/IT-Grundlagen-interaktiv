@@ -186,7 +186,7 @@ Umfang: 42 Module im Kern (Einstieg 2, A 6, B 7, C 6, D 8, E 5, F 5, P 3 – Blo
 
 **Phase 0 – Gerüst. ✅** Repo, Werkzeuge, `%schaubild`-Magie, `gemeinsam.js` mit `Bitreihe`, `Ablauf`, `kasten`, `pfeil`, `Trainer`, Farbsprache, Tests für `rechnen.js`, CI, JupyterLite. Modul 00.
 
-**Phase 1 – Pilot mit den gewünschten Themen.** Die sechs ausdrücklich genannten Themen, in einer Reihenfolge, die aufeinander aufbaut:
+**Phase 1 – Pilot mit den gewünschten Themen. ✅** Die sechs ausdrücklich genannten Themen, in einer Reihenfolge, die aufeinander aufbaut:
 
 1. 10 Stellenwertsysteme ✅
 2. 12 Binär rechnen ✅

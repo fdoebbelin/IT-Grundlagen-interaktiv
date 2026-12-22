@@ -86,7 +86,7 @@ Erlaubte Codezellen (das prüft `pruefen.py`):
 - genau eine ```` ```python ````-Zelle mit `%load_ext schaubild` direkt nach den Lernzielen
 - ```` ```python ````-Zellen mit genau einer Zeile `%schaubild name [breite] [hoehe]`
 
-Alles andere ist Text. Lösungen stehen in `<details><summary>Lösung anzeigen</summary>` … `</details>` mit Leerzeilen davor und danach, damit Markdown darin funktioniert.
+Alles andere ist Text. Auch ein Codeblock ohne Sprachangabe zählt als Codezelle und ist nicht erlaubt. Kurze Programme als Tabelle oder Inline-Code zeigen. Lösungen stehen in `<details><summary>Lösung anzeigen</summary>` … `</details>` mit Leerzeilen davor und danach, damit Markdown darin funktioniert.
 
 ## Neue Module testgetrieben bauen (TDG)
 
@@ -126,6 +126,7 @@ Vorbild ist Modul 10:
 - Abläufe bekommen die Steuerleiste `new Ablauf(anzahl)`. Das Schaubild zeichnet in `draw()` den Zustand zu `ablauf.schritt`. Übergänge mit `ablauf.vorher` und `ablauf.fortschritt()`.
 - Trainer: `new Trainer(titel, erzeuge, { stufen })`, `erzeuge(stufe)` liefert `{ frage, loesung, pruefe, rechenweg }`. Eingaben großzügig annehmen (Leerzeichen, führende Nullen, Tausenderpunkte).
 - **Testschnittstelle:** Am Ende von `draw()` beschreibt `beschreibe(text)` den Zustand in Worten (unsichtbar, auch für Bildschirmleser), `klickziel(name, x, y)` meldet jede anklickbare Stelle der Leinwand. Eine `Bitreihe` meldet ihre Lampen selbst. Texte und Namen legt der Fachvertrag fest (`tests/fachvertraege/`).
+- Bedienelemente nie sperren (`disabled`): `pruefen.py` bedient jedes Element und scheitert an gesperrten. Wirkt ein Element gerade nicht, sagt das Bild es.
 - Kein Schaubild darf einen Fehler werfen, auch nicht bei unsinnigen Eingaben. `pruefen.py` tippt „abc“, leere Eingaben und sehr große Zahlen in jedes Feld.
 - p5.js 2: kein `preload()`, Laden mit `await` in `async function setup()`.
 - Bezeichner deutsch ohne Umlaute (`zahl`, `stellenwert`, `ablauf`), Konstanten in GROSSBUCHSTABEN, Kommentare deutsch und sparsam.
