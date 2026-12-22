@@ -34,7 +34,6 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 2. **Issue #22 offen lassen,** bis Modul 11 fertig ist, und dann mit dem Pull Request des Moduls schließen.
 3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen 2, 4, 5): zuerst RAID (32), SQL (54) und Struktogramm (52), dann Block G, Lernstand, neue Themen, Lizenz, GitHub Discussions.
 4. Weiter offen:
-   - Zweige aufräumen (nur nach Rückfrage), alle zusammengeführt. Lokal und auf GitHub: `rueckmeldung`, `rueckmeldung-auswertung`, `byte-zufall`, `issue-zuweisung`, `rueckmeldung-15`, `farbschema`, `issue-21`. Nur auf GitHub: `modul-23`, `-24`, `-26`, `-43`, `-44`, `-51`, `quellen`, `quellen-pruefungskatalog`
    - Klickziele auf der Leinwand per Tastatur bedienbar machen (betrifft nicht nur `44-borgen`)
    - Fachverträge 00, 10, 12 und Kursseite freigeben
    - Phase 2 nach Modul 11
