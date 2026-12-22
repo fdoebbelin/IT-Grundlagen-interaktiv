@@ -35,7 +35,7 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
 | `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
 | `werkzeuge/quellen.py` | Zeigt, welche Dokumente aus `QUELLEN.md` auf diesem Rechner vorhanden sind |
-| `werkzeuge/rueckmeldungen.py` | Holt die Issues mit `gh` und fasst die Formulare zu einem Bericht zusammen (Mittelwerte je Modul, Verteilungen, Freitexte, offene Fehler). Bericht nach `auswertung/`, nicht einchecken |
+| `werkzeuge/rueckmeldungen.py` | Holt die Issues mit `gh` und fasst die Formulare zu einem Bericht zusammen (Mittelwerte je Modul, Verteilungen, Freitexte, offene Fehler). Issues mit dem Label `invalid` zählen nicht. Bericht nach `auswertung/`, nicht einchecken |
 | `werkzeuge/lesebeispiele.py` | Fasst ```` ```javascript ````-Blöcke in `<!-- #region -->` ein |
 | `werkzeuge/lite_bauen.py` | Baut die Kursseite nach `_site/`: Startseite mit Lernkarte und Vorschaubildern, Module in Voici (läuft selbst, ohne Code), dieselben Module in JupyterLab mit eingeklappten Codezellen |
 | `werkzeuge/startseite.html` | Vorlage der Startseite (`$`-Platzhalter), mit dem Byte zum Anklicken im Kopf |

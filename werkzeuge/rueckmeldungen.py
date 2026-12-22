@@ -14,7 +14,8 @@ aus ``.github/ISSUE_TEMPLATE/``. Daraus entsteht ein Markdown-Bericht:
 - Abschlussrückmeldungen: Verteilungen und Freitexte
 - Fehler und Vorschläge: offene Issues als Liste
 
-Der Bericht nennt keine Benutzernamen, nur Issue-Nummern. Er gehört nicht ins
+Issues mit dem Label ``invalid`` (Probe-Issues, unbrauchbare Meldungen) zählen
+nicht mit. Der Bericht nennt keine Benutzernamen, nur Issue-Nummern. Er gehört nicht ins
 Repository (``auswertung/`` steht in ``.gitignore``).
 
 ``--datei`` liest eine Liste, wie sie ``gh issue list --json
@@ -36,6 +37,7 @@ KURS = Path(__file__).resolve().parent.parent
 VORLAGEN = KURS / ".github" / "ISSUE_TEMPLATE"
 REPO = "fdoebbelin/IT-Grundlagen-interaktiv"
 KEINE_ANTWORT = "_No response_"
+NICHT_ZAEHLEN = "invalid"
 
 
 def vorlage(name):
@@ -164,6 +166,7 @@ def abschnitt_felder(form, eintraege, auslassen=()):
 
 
 def bericht(issues):
+    issues = [i for i in issues if not hat_labels(i, [NICHT_ZAEHLEN])]
     pilot = vorlage("1-pilot-modul.yml")
     abschluss = vorlage("2-pilot-abschluss.yml")
     fehler = vorlage("3-fehler.yml")

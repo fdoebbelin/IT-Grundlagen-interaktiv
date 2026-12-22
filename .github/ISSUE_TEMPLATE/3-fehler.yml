@@ -69,8 +69,14 @@ body:
         - eigener Laptop oder PC
         - Tablet
         - Handy
-  - type: input
+  - type: dropdown
     id: browser
     attributes:
       label: Browser
-      placeholder: z. B. Chrome, Firefox, Edge, Safari
+      multiple: true
+      options:
+        - Chrome
+        - Firefox
+        - Edge
+        - Safari
+        - anderer
