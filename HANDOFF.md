@@ -4,15 +4,16 @@ Wer eine Sitzung beginnt, liest diese Datei nach [AGENTS.md](AGENTS.md) (am einf
 
 | | |
 |---|---|
-| Stand | 22.12.2026, nach der Freigabe des Fachvertrags für Modul 11 |
+| Stand | 22.12.2026, 14:30 Uhr, Tests für Modul 11 geschrieben, Bauordner steht bereit |
+| **Nächste Rolle** | **`bau`, Modul 11**, Ordner `~/Projekte/worktrees/it-grundlagen-11` (Zweig `modul-11-bau`). Start dort: `claude --settings tests/tdg/umsetzung.settings.json`, dann `/pickup bau 11` |
 | Von Rechner | fedora |
-| Branch | `main` ab 965bb17 (Pull Request #24), dazu der Fachvertrag für Modul 11 |
+| Branch | `main` ab eb92750 (Pull Request #27). Dazu `modul-11` (Tests, auf GitHub) und `modul-11-bau` (nur auf fedora) |
 | Uncommittet | nein |
 | Chat-Protokoll | keins zu dieser Sitzung (frühere Sitzung vom selben Tag: `2026-12-22 Pruefungskatalog und Modul 51.md`) |
 
 ## Ziel
 
-Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden werten ihn über **GitHub Issues** aus. Die Rückmeldungen werden gesammelt, beantwortet und eingearbeitet, bevor Phase 2 beginnt.
+Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden werten ihn über **GitHub Issues** aus. Die Rückmeldungen werden gesammelt, beantwortet und eingearbeitet, bevor Phase 2 beginnt. Daneben läuft der TDG-Durchgang für das vorgezogene Modul 11 „Hexadezimal und Oktal“.
 
 ## Erledigt in dieser Session
 
@@ -26,20 +27,25 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 - **Issue #17** (Modul 00, positiv) beantwortet und geschlossen.
 - **Issue #21, Pull Request #24:** Modul 43, Teil 4 erklärt genauer, welche Bits die Hostbits sind (Schaubild `43-bereich`, Tabelle zu /30).
 - **Issues #22 und #23** (Oktal und Hexadezimal gewünscht) beantwortet. Modul 11 ist vorgezogen, AP1-Bezug auf ●● gesetzt.
+- **Modul 11, Fachvertrag und Tests:** Fachvertrag freigegeben (Pull Request #25), danach vier Klärungen ergänzt (862ac3b, bisher nur in `modul-11` und `modul-11-bau`, nicht auf `main`). Tests auf dem Zweig `modul-11` (6fc058f). Sie sind rot, solange das Modul fehlt.
+- **Pull Request #27:** Skills `rolle-fachvertrag`, `rolle-tests`, `rolle-bau`, `rolle-abnahme`, Start mit `/pickup <rolle> NN`. Regeln in AGENTS.md. Der Start über `/pickup` ist noch nicht erprobt, Ersatz ist `/rolle-bau 11`.
 - **Geprüft:** Einheiten- und Aufbautests (196), Kursseite (21, nach der letzten Änderung am Symbol 14 davon erneut), `pruefen.py` und Schaubildtests für 10, 12, 43, 51. Nicht gelaufen: Schaubildtests für 00, 23, 24, 26, 44 (Schaubilder unverändert).
 
 ## Nächster Schritt
 
-1. **Modul 11 „Hexadezimal und Oktal“ nach TDG bauen** (`tests/TDG.md`). Der Fachvertrag `tests/fachvertraege/11-hexadezimal-und-oktal.md` ist freigegeben. Als Nächstes schreibt eine **neue Sitzung** nur die Tests: `claude --settings tests/tdg/pruefung.settings.json`, Auftrag „Lies `tests/tdg/pruefkontext.md` und `tests/fachvertraege/11-hexadezimal-und-oktal.md`. Schreibe die Tests für Modul 11.“ Danach prüft die Kursleitung die Tests, und eine weitere Sitzung baut das Modul.
-2. **Issue #22 offen lassen,** bis Modul 11 fertig ist, und dann mit dem Pull Request des Moduls schließen.
-3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen 2, 4, 5): zuerst RAID (32), SQL (54) und Struktogramm (52), dann Block G, Lernstand, neue Themen, Lizenz, GitHub Discussions.
-4. Weiter offen:
+1. **Modul 11 bauen** (Rolle `bau`, siehe Tabelle oben), in einer neuen Sitzung im Bauordner. Vorher oder währenddessen liest die Kursleitung die Tests auf dem Zweig `modul-11`, diese Prüfung steht noch aus.
+2. **Danach Abnahme:** im Kursordner `git switch modul-11`, neue Sitzung mit `claude`, dann `/pickup abnahme 11`. Der Pull Request schließt Issue #22.
+3. **Issue #26** (Rückmeldung zu Modul 12) auswerten und beantworten, noch nicht gelesen.
+4. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen 2, 4, 5): zuerst RAID (32), SQL (54) und Struktogramm (52), dann Block G, Lernstand, neue Themen, Lizenz, GitHub Discussions.
+5. Weiter offen:
    - Klickziele auf der Leinwand per Tastatur bedienbar machen (betrifft nicht nur `44-borgen`)
    - Fachverträge 00, 10, 12 und Kursseite freigeben
    - Phase 2 nach Modul 11
 
 ## Entscheidungen
 
+- **Rollen als Projekt-Skills**, Regel dazu in AGENTS.md, weil ein persönlicher Skill `/pickup` Vorrang vor dem im Projekt hat.
+- **Fachvertrag und Tests in getrennten Commits:** Der Bauordner zweigt vom Fachvertrag ab und enthält die Tests nicht.
 - **Zuweisung in den Formularen**, weil die GitHub-App bei Zuweisungen Push-Mitteilungen schickt (Alternative: E-Mail über *Watch*).
 - **Farbfilter über der ganzen Seite** (`mix-blend-mode: multiply` in `werkzeuge/lite_bauen.py`, Farbwert `#ffedd1`). Er färbt auch die iframes der Schaubilder. Verworfen: eigene Farben in `gemeinsam.js` und `gemeinsam.css`, das hätte alle Schaubilder betroffen.
 - **Laufzeitfehler in Modul 51 nur im Text**, nicht in Schaubild oder Trainer.
@@ -57,7 +63,7 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 
 ## Relevante Dateien
 
-- `tests/fachvertraege/11-hexadezimal-und-oktal.md`, `tests/TDG.md`, `tests/HERDR.md`: für Modul 11
+- `tests/fachvertraege/11-hexadezimal-und-oktal.md`, `tests/TDG.md`, `tests/HERDR.md`, `.claude/skills/rolle-*/`: für Modul 11
 - `PLANUNG.md`, Abschnitt 8: offene Fragen
 - `werkzeuge/rueckmeldungen.py`: Auswertung der Issues
 - `werkzeuge/lite_bauen.py`, `werkzeuge/startseite.html`: Kursseite, Umschalter
@@ -65,7 +71,8 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 
 ## Nicht in Git
 
-- **Auf fedora vorhanden:** `.venv/`, `tests/node_modules/`, Chromium für Playwright, `_site/` (aktueller Stand), `auswertung/bericht.md` (ohne #21 bis #23).
+- **Zweig `modul-11-bau` samt Worktree** liegt nur auf fedora, mit eigener `.venv/`. Auf einem anderen Rechner: `git fetch`, dann `git worktree add ../worktrees/it-grundlagen-11 -b modul-11-bau 862ac3b`, dort `git merge origin/main` und `uv sync`.
+- **Auf fedora vorhanden:** `.venv/`, `tests/node_modules/`, Chromium für Playwright, `_site/` (aktueller Stand), `auswertung/bericht.md` (ohne #21 bis #23 und #26).
 - **Auf einem anderen Rechner:** Befehle in AGENTS.md, Abschnitt „Befehle“.
 - **Quellen:** `~/Nextcloud/IT-Grundlagen-Quellen/`, auf fedora vollständig (6 von 6).
 - **GitHub:** `gh` muss angemeldet sein.
