@@ -103,7 +103,7 @@ Nummern wie im bisherigen Kurs: Jeder Block beginnt bei einer runden Zahl. ★ =
 | Nr. | Modul | Gesamtbild | Inhalt | LF | AP1 | Stand |
 |---|---|---|---|---|---|---|
 | 10 ★ | Stellenwertsysteme | Umrechner dezimal ↔ binär (16 Bit) | Stellenwerttafel mit Bündeln, Zählwerk mit Basis 2–10, Bitlampen, Restwert- und Subtraktionsmethode, 2ⁿ Werte, Trainer | 3, 5 | ●●● | ✅ |
-| 11 | Hexadezimal und Oktal | Farbmischer #RRGGBB | Nibble ↔ Hexziffer, Hex in MAC- und IPv6-Adressen, Farbwerte, Umrechnen über das Zweiersystem | 3, 5 | ●●● |  |
+| 11 | Hexadezimal und Oktal | Farbmischer #RRGGBB | Nibble ↔ Hexziffer, Hex in MAC- und IPv6-Adressen, Farbwerte, Umrechnen über das Zweiersystem, Restwertmethode mit Basis 16 und 8, Oktal am Beispiel der Dateirechte | 3, 5 | ●● |  |
 | 12 ★ | Binär rechnen | Rechenwerk für 8 Bit: +, −, · 2, : 2, Ergebnis ohne und mit Vorzeichen gedeutet | Addition mit wandernden Überträgen, Überlauf bei fester Bitbreite, Zahlenring, Zweierkomplement, Subtraktion als Addition, Schieben = · 2 / : 2, arithmetisches Schieben | 5 | ●●● | ✅ |
 | 13 | Bits, Bytes und Einheiten | Download-Rechner | Kilo vs. Kibi, Bit vs. Byte, Datenrate (Mbit/s) und Übertragungszeit, Speicherbedarf schätzen | 2, 3 | ●●● |  |
 | 14 | Text kodieren | Zeichen-Röntgengerät: Zeichen → Codepunkt → UTF-8-Bytes | ASCII, Codepage, Unicode, UTF-8-Aufbau, warum „Ã¤“ statt „ä“ erscheint | 5 | ●● |  |
@@ -198,7 +198,7 @@ Umfang: 42 Module im Kern (Einstieg 2, A 6, B 7, C 6, D 8, E 5, F 5, P 3 – Blo
 
 Nach dem Pilot: mit einer Lerngruppe testen, Modulaufbau und Bausteine nachschärfen, bevor die Masse kommt. Die Lernenden geben Rückmeldung über GitHub Issues mit Formularen ([MITMACHEN.md](MITMACHEN.md)), `werkzeuge/rueckmeldungen.py` fasst sie zu einem Bericht zusammen.
 
-**Phase 2 – AP1-Kern (●●●).** 11, 13, 30–34, 40, 41, 45, 46, 52, 60, 61, dann Block P.
+**Phase 2 – AP1-Kern (●●●).** Zuerst 11 (●●, vorgezogen wegen der Wünsche in #22 und #23, Fachvertrag freigegeben), dann 13, 30–34, 40, 41, 45, 46, 52, 60, 61, dann Block P.
 
 **Phase 3 – Abrunden (●● und ●).** Übrige Module von A, B, D, E, F, Einstieg 01.
 
