@@ -11,6 +11,8 @@ Die Kursleitung arbeitet abwechselnd in Cloud-Sitzungen und auf einem eigenen Li
 
 ## 1. Rolle feststellen
 
+**Nennt der Aufruf eine Rolle** (`/pickup fachvertrag`, `tests`, `bau` oder `abnahme`, dahinter eventuell die Modulnummer), lade sofort den Skill `rolle-<rolle>` und folge nur ihm. Alles Weitere hier entfällt. Endet der Zweig auf `-bau`, gilt `rolle-bau` auch ohne Angabe.
+
 Nach `tests/TDG.md` gibt es drei Arten von Sitzungen. Die Rolle bestimmt, was du lesen und ausführen darfst.
 
 ```bash
@@ -95,5 +97,7 @@ Kurz, auf Deutsch, in dieser Reihenfolge:
 3. **Stand** laut HANDOFF.md in zwei bis drei Sätzen, Widersprüche zu Git
 4. **Umgebung und Tests:** was fehlt, Ergebnis der schnellen Tests
 5. **Vorschlag für den nächsten Schritt:** meist der erste aus HANDOFF.md. Gibt es unfertige Arbeit (geänderte Dateien, ein laufender TDG-Durchgang), zuerst die.
+
+Steht in HANDOFF.md eine Zeile „Nächste Rolle“, nenne den Startbefehl daraus. Rollen brauchen eine eigene Sitzung, sie beginnen nicht in dieser.
 
 Schließe mit einer Frage, ob du so weitermachen sollst. Denk an die Arbeitsweise der Kursleitung: **ein Modul pro Auftrag**.

@@ -44,6 +44,8 @@ Den Aufbau der Datei beibehalten. **Ersetzen, nicht anhängen**, denn die Geschi
 - **`Gelernt:`**: neue Erkenntnisse, die beim Weiterarbeiten helfen, jeweils mit Ursache. Ältere Punkte, die noch gelten, bleiben stehen. Was dauerhaft gilt, gehört als Regel in `AGENTS.md`. Was geplant ist, gehört in `PLANUNG.md`. Verschiebst du etwas, sag es im Bericht.
 - **`## Nächste Schritte`**: nach Priorität. Erledigte streichen, neue ergänzen, Reihenfolge prüfen. Jeder Schritt so konkret, dass man ohne Rückfrage anfangen kann: welches Modul, welche Datei, welcher Befehl, welche Entscheidung die Kursleitung noch treffen muss.
 
+Läuft ein TDG-Durchgang, kommt in die Tabelle oben die Zeile **„Nächste Rolle“**: Rolle, Modul, Ordner, Startbefehl und der Aufruf `/pickup <rolle> NN`. Was die Tests eines noch nicht gebauten Moduls prüfen, steht nie in HANDOFF.md.
+
 Nicht in HANDOFF.md: Namen von Lernenden oder andere persönliche Angaben, Zugangsdaten, Modellnamen, ganze Befehlsausgaben.
 
 ## 4. Abgleichen
