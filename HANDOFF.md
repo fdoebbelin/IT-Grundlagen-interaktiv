@@ -16,13 +16,13 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 
 ## Erledigt in dieser Session
 
-- **Pull Request #18:** Die vier Formulare in `.github/ISSUE_TEMPLATE/` weisen neue Issues `fdoebbelin` zu. Bei #21 und #22 hat die Zuweisung funktioniert.
+- **Pull Request #18:** Die vier Formulare in `.github/ISSUE_TEMPLATE/` weisen neue Issues `fdoebbelin` zu. Bei #21 und #22 hat die Zuweisung funktioniert, die Push-Mitteilungen kamen auf dem iPhone der Kursleitung an.
 - **Issue #15 (Abschlussrückmeldung mit Anhang) ausgewertet, beantwortet, geschlossen. Pull Request #19:**
   - Modul 10: Kondensator gilt für DRAM. Modul 12: Überlauf beim Linksschieben getrennt ohne und mit Vorzeichen. Modul 43: Übung 3 b) mit verschiedenen Masken. Modul 51: Laufzeitfehler im Text und im Spickzettel.
   - Fachverträge 12 und 51 angepasst. Der von 51 schloss Laufzeitfehler vorher aus.
   - README verspricht nicht mehr den ganzen AP1-Stoff. PLANUNG.md: Liste der fertigen Module berichtigt, neue offene Frage 5 mit den Wünschen aus #15.
   - `werkzeuge/rueckmeldungen.py`: Leere Auswahlfelder („None“) zählen nicht mehr als Antwort.
-- **Issue #16, Pull Request #20:** Umschalter „Warme Farben“ auf Startseite und Modulseiten, mit Fachvertrag und drei Tests. Online geprüft: Der Knopf ist auf der veröffentlichten Startseite.
+- **Issue #16, Pull Request #20:** Umschalter „Warme Farben“ auf Startseite und Modulseiten, mit Fachvertrag und drei Tests. Online geprüft: Der Knopf ist auf der veröffentlichten Startseite. Die Kursleitung hat den Umschalter ausprobiert, er arbeitet überall korrekt.
 - **Issue #17** (Modul 00, positiv) beantwortet und geschlossen.
 - **Geprüft:** Einheiten- und Aufbautests (196), Kursseite (21, nach der letzten Änderung am Symbol 14 davon erneut), `pruefen.py` und Schaubildtests für 10, 12, 43, 51. Nicht gelaufen: Schaubildtests für 00, 23, 24, 26, 44 (Schaubilder unverändert).
 
@@ -31,8 +31,7 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 1. **Issue #21 (Modul 43, Teil 4) beantworten und beheben.** Die Beschriftung „Hostbits alle 0“ / „Hostbits alle 1“ im Schaubild `43-bereich` ist unklar. Die meldende Person hält die Broadcastadresse für die letzte Hostadresse und versteht nicht, wie eine Netzadresse auf 76 enden kann. Idee: Hostbits im Bild binär zeigen und im Text ein Beispiel ergänzen, etwa 192.168.10.76/30 (76 = 0100 1100₂, die letzten zwei Bits sind 0). Fachvertrag und Tests zu Modul 43 beachten.
 2. **Issue #22 (Oktal und Hexadezimal in Modul 10) beantworten.** Dafür ist Modul 11 geplant (Phase 2, ●●●). Zu entscheiden: nur darauf verweisen oder Modul 11 vorziehen.
 3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen 2, 4, 5): zuerst RAID (32), SQL (54) und Struktogramm (52), dann Block G, Lernstand, neue Themen, Lizenz, GitHub Discussions.
-4. **Von der Kursleitung zu testen:** „Warme Farben“ in Safari auf dem iPhone, Push-Mitteilung der GitHub-App bei neuen Issues. Beides ungeklärt.
-5. Weiter offen:
+4. Weiter offen:
    - Zweige aufräumen (nur nach Rückfrage), alle zusammengeführt. Lokal und auf GitHub: `rueckmeldung`, `rueckmeldung-auswertung`, `byte-zufall`, `issue-zuweisung`, `rueckmeldung-15`, `farbschema`. Nur auf GitHub: `modul-23`, `-24`, `-26`, `-43`, `-44`, `-51`, `quellen`, `quellen-pruefungskatalog`
    - Klickziele auf der Leinwand per Tastatur bedienbar machen (betrifft nicht nur `44-borgen`)
    - Fachverträge 00, 10, 12 und Kursseite freigeben
@@ -40,7 +39,7 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 
 ## Entscheidungen
 
-- **Zuweisung in den Formularen**, weil die GitHub-App nach bisherigem Wissen bei Zuweisungen Push-Mitteilungen schickt, nicht bei jedem neuen Issue (Alternative: E-Mail über *Watch*).
+- **Zuweisung in den Formularen**, weil die GitHub-App bei Zuweisungen Push-Mitteilungen schickt (Alternative: E-Mail über *Watch*).
 - **Farbfilter über der ganzen Seite** (`mix-blend-mode: multiply` in `werkzeuge/lite_bauen.py`, Farbwert `#ffedd1`). Er färbt auch die iframes der Schaubilder. Verworfen: eigene Farben in `gemeinsam.js` und `gemeinsam.css`, das hätte alle Schaubilder betroffen.
 - **Laufzeitfehler in Modul 51 nur im Text**, nicht in Schaubild oder Trainer.
 - **Rückmeldungen:** ein Issue pro Modul. Probe-Issues und Unbrauchbares bekommen das Label `invalid`, geschlossene Issues zählen in der Auswertung mit. Der Bericht bleibt lokal in `auswertung/`.
