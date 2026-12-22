@@ -115,16 +115,25 @@ Rechnen musst du meist nur an einem einzigen Oktett. Steht in der Maske 255, ble
 
 Zwei Adressen in jedem Netz sind vergeben, bevor das erste Gerät da ist:
 
-- Bei der **Netzadresse** sind alle Hostbits 0. Sie steht für das Netz selbst, etwa in Netzplänen und Routing-Tabellen.
-- Bei der **Broadcastadresse** sind alle Hostbits 1. Ein Paket dorthin geht an alle Geräte im Netz (*broadcast*, Rundruf).
+- Bei der **Netzadresse** sind alle Hostbits 0. Sie ist die erste Adresse und steht für das Netz selbst, etwa in Netzplänen und Routing-Tabellen.
+- Bei der **Broadcastadresse** sind alle Hostbits 1. Sie ist die letzte Adresse. Ein Paket dorthin geht an alle Geräte im Netz (*broadcast*, Rundruf).
 
-Alles dazwischen dürfen Hosts bekommen. Bei h Hostbits gibt es 2ʰ Muster, zwei davon fallen weg:
+Gemeint sind nur die Bits rechts der Grenze, nicht die ganze Adresse und nicht die Dezimalzahl. Die Netzbits links davon bleiben, wie sie sind. Alles zwischen den beiden Adressen dürfen Hosts bekommen. Die Broadcastadresse gehört nicht dazu, der letzte Host liegt eins davor. Bei h Hostbits gibt es 2ʰ Muster, zwei davon fallen weg:
 
 Zahl der Hosts = 2ʰ − 2, mit h = 32 − Präfixlänge
 
 Bei /24 bleiben 8 Hostbits, also 2⁸ − 2 = 254 Hosts. Auch der Router im Netz braucht eine dieser Adressen.
 
-Verlass dich nicht auf den Anblick: Eine Netzadresse endet nicht immer auf 0 und eine Broadcastadresse nicht immer auf 255. Es kommt auf die Maske an.
+Verlass dich nicht auf den Anblick: Eine Netzadresse endet nicht immer auf 0 und eine Broadcastadresse nicht immer auf 255. Es kommt auf die Maske an. Ein Beispiel ist das Netz von 192.168.10.77/30. Hier sind nur die letzten zwei Bits Hostbits, im 4. Oktett also die beiden hinter dem Strich:
+
+| Adresse | 4. Oktett binär | Hostbits | Bedeutung |
+|---|---|---|---|
+| 192.168.10.76 | 010011 \| 00 | alle 0 | Netzadresse |
+| 192.168.10.77 | 010011 \| 01 | gemischt | erster Host |
+| 192.168.10.78 | 010011 \| 10 | gemischt | letzter Host |
+| 192.168.10.79 | 010011 \| 11 | alle 1 | Broadcastadresse |
+
+Die Netzadresse endet hier auf 76, weil auch die Netzbits im 4. Oktett Einsen enthalten: 64 + 8 + 4 = 76. Im Schaubild sind die Hostbits blau unterstrichen.
 
 ```python
 %schaubild 43-bereich 640 410
@@ -133,11 +142,11 @@ Verlass dich nicht auf den Anblick: Eine Netzadresse endet nicht immer auf 0 und
 **Probier aus:**
 
 - Stelle /26 ein. Wie lauten Netzadresse und Broadcastadresse, und wie viele Hosts passen hinein?
-- Vergleiche /24, /25 und /26. Was passiert mit der Zahl der Adressen, wenn die Präfixlänge um 1 wächst?
+- Stelle /30 ein und vergleiche mit der Tabelle. Welche Bits unterscheiden sich in den Zeilen „Netz“ und „Broadcast“, welche sind gleich?
 - Tippe 192.168.10.255 bei /24 ein. Darf ein PC diese Adresse haben?
 - Tippe 172.16.40.255 ein und stelle /20 ein. Und jetzt?
 
-> **Merke:** Hostbits alle 0: Netzadresse. Hostbits alle 1: Broadcastadresse. Dazwischen liegen 2ʰ − 2 Hostadressen.
+> **Merke:** Alle Hostbits 0: Netzadresse. Alle Hostbits 1: Broadcastadresse. Die Netzbits sind bei beiden gleich. Dazwischen liegen 2ʰ − 2 Hostadressen.
 
 ## Teil 5: Nachbar oder nicht?
 

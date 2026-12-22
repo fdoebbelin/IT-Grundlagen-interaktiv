@@ -40,9 +40,9 @@ function draw() {
   textAlign(anteil > 0.5 ? RIGHT : LEFT, CENTER);
   text(t(e.adresse), x + (anteil > 0.5 ? -10 : 10), Y_BALKEN - 14);
 
-  beschrifte(30, LEFT, "Netzadresse", e.netz, "Hostbits alle 0");
+  beschrifte(30, LEFT, "Netzadresse", e.netz, `alle ${e.hostbits} Hostbits (blau) sind 0`);
   beschrifte(320, CENTER, "Hosts", null, `${t(e.erster)}\nbis ${t(e.letzter)}`);
-  beschrifte(610, RIGHT, "Broadcastadresse", e.broadcast, "Hostbits alle 1");
+  beschrifte(610, RIGHT, "Broadcastadresse", e.broadcast, `alle ${e.hostbits} Hostbits (blau) sind 1`);
 
   const normal = e.rolle
     ? `${t(e.adresse)} ist die ${e.rolle}. Kein Gerät darf sie bekommen.`
