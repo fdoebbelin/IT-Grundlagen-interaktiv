@@ -119,6 +119,35 @@ test.describe("Modul 10: Stellenwertsysteme", () => {
 
 // Referenz für Modul 12 sind die Ganzzahl-Arrays und Bitoperatoren von JavaScript,
 // die genau so mit fester Bitbreite und Zweierkomplement rechnen.
+test.describe("Modul 11: Hexadezimal und Oktal", () => {
+  test("restwertSchritte zur Basis 16 und 8: Reste von unten nach oben wie toString, bis 65.535", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const basis of [16, 8]) {
+      for (let zahl = 0; zahl <= 65535; zahl += zahl < 5000 ? 1 : 13) {
+        const reste = R.restwertSchritte(zahl, basis).map((s) => s.rest).reverse();
+        pruefe({ zahl, basis }, reste.map((r) => r.toString(16)).join(""), zahl.toString(basis));
+      }
+    }
+    expect(liste).toEqual([]);
+    expect(R.restwertSchritte(2026, 16)).toEqual([
+      { dividend: 2026, quotient: 126, rest: 10 }, { dividend: 126, quotient: 7, rest: 14 }, { dividend: 7, quotient: 0, rest: 7 },
+    ]);
+  });
+
+  test("zerlegung zur Basis 16 und 8: Ziffer mal Stellenwert ergibt zusammen die Zahl", () => {
+    const { liste, pruefe } = abweichungen();
+    for (const basis of [16, 8]) {
+      for (let zahl = 0; zahl <= 65535; zahl += 7) {
+        const teile = R.zerlegung(zahl, basis);
+        pruefe({ zahl, basis }, teile.reduce((s, t) => s + t.beitrag, 0), zahl);
+        pruefe({ zahl, basis, was: "Ziffern" }, teile.map((t) => t.ziffer.toString(16)).join(""), zahl.toString(basis));
+      }
+    }
+    expect(liste).toEqual([]);
+    expect(R.zerlegung(2026, 16).map((t) => [t.ziffer, t.stellenwert])).toEqual([[7, 256], [14, 16], [10, 1]]);
+  });
+});
+
 test.describe("Modul 12: Binär rechnen", () => {
   test("mitVorzeichen stimmt mit Int8Array, Int16Array und Bitoperatoren überein", () => {
     const { liste, pruefe } = abweichungen();
