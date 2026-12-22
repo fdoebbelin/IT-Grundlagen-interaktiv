@@ -27,6 +27,13 @@ Lernende öffnen den Kurs im Browser, ohne etwas zu installieren. Die Startseite
 - Oben steht ein Link „← Alle Module“ zurück zur Startseite.
 - Rechts daneben stehen „Fehler melden“ (Vorlage `3-fehler.yml`, Titel vorbelegt mit „[Fehler] Modul NN: “) und „Rückmeldung geben“ (MITMACHEN.md). Beide öffnen sich in einem neuen Tab.
 
+## Warme Farben
+
+- Startseite (im Kopf) und jede Modulseite (rechts in der Kopfleiste) haben einen Umschalter „Warme Farben“ (Vorschlag aus Issue #16). Er legt einen warmen Farbton über die ganze Seite, auch über die Schaubilder. Weiß wird zu einem Cremeton.
+- Der Browser merkt sich die Wahl. Sie gilt auf allen Seiten des Kurses, bis man sie zurücknimmt. Ohne Wahl ist die Seite hell.
+- Die Kopfleiste passt auch mit dem Umschalter auf ein 360 px breites Handy. Dort steht nur das Symbol, ein halb gefüllter Kreis.
+- Gedruckt wird immer ohne Farbton. JupyterLab hat eigene Themen und keinen Umschalter.
+
 ## JupyterLab
 
 - Der Link im Fuß öffnet JupyterLab mit einem Modul als Notebook. Die Codezellen sind dort sichtbar.
@@ -49,5 +56,6 @@ Kein Speichern von Fortschritt zwischen Besuchen (geplant als Idee 5 in HANDOFF.
 | Link | „← Alle Module“ | auf jeder Modulseite |
 | Abschnitt | „Mitmachen“ mit „Rückmeldung geben“, „Fehler melden“, „Vorschlag machen“ | Startseite |
 | Links | „Fehler melden“, „Rückmeldung geben“ | Kopfleiste jeder Modulseite |
+| Knopf | „Warme Farben“, `aria-pressed` | Umschalter auf Startseite und Modulseiten |
 | Element | `iframe.schaubild` | ein Schaubild auf der Modulseite |
 | Link | „in JupyterLab mit Code“ | Fuß |

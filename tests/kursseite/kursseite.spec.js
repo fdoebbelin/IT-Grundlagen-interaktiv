@@ -164,6 +164,68 @@ test.describe("Module in Voici", () => {
   });
 });
 
+/** Farbe [r, g, b] eines Bildpunkts, wie er auf dem Bildschirm erscheint. */
+async function bildpunkt(page, x, y) {
+  const bild = (await page.screenshot({ clip: { x, y, width: 1, height: 1 } })).toString("base64");
+  return page.evaluate(async (daten) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${daten}`;
+    await img.decode();
+    const c = document.createElement("canvas").getContext("2d");
+    c.drawImage(img, 0, 0);
+    return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  }, bild);
+}
+
+test.describe("Warme Farben", () => {
+  const schalter = (page) => page.getByRole("button", { name: "Warme Farben" });
+
+  test("der Umschalter färbt die Startseite, die Wahl bleibt und lässt sich zurücknehmen", async ({ page }) => {
+    await page.goto("/seite/index.html");
+    await expect(schalter(page)).toHaveAttribute("aria-pressed", "false");
+    const hell = await bildpunkt(page, 5, 700);
+    expect(hell[0] - hell[2], "ohne Wahl neutral").toBeLessThan(10);
+    await schalter(page).click();
+    await expect(schalter(page)).toHaveAttribute("aria-pressed", "true");
+    const warm = await bildpunkt(page, 5, 700);
+    expect(warm[0] - warm[2], "warm: deutlich weniger Blau").toBeGreaterThan(25);
+    await page.reload();
+    await expect(schalter(page)).toHaveAttribute("aria-pressed", "true");
+    await schalter(page).click();
+    await page.reload();
+    await expect(schalter(page)).toHaveAttribute("aria-pressed", "false");
+    expect(await bildpunkt(page, 5, 700)).toEqual(hell);
+  });
+
+  test("die Wahl gilt auf der Modulseite, auch für die Schaubilder", async ({ page }) => {
+    await page.goto("/seite/index.html");
+    await schalter(page).click();
+    await page.locator("ul.fertig a").first().click();
+    await expect(schalter(page)).toHaveAttribute("aria-pressed", "true");
+    const rahmen = page.locator("iframe.schaubild").first();
+    await expect(rahmen.contentFrame().locator("canvas")).toBeVisible({ timeout: 90_000 });
+    await rahmen.scrollIntoViewIfNeeded();
+    const leinwand = await rahmen.contentFrame().locator("canvas").boundingBox();
+    // Der Filter darf Klicks nicht abfangen und färbt die Ecke der Leinwand.
+    const punkt = [Math.round(leinwand.x + 12), Math.round(leinwand.y + 12)];
+    const warm = await bildpunkt(page, ...punkt);
+    expect(warm[0] - warm[2]).toBeGreaterThan(25);
+    await schalter(page).click();
+    const hell = await bildpunkt(page, ...punkt);
+    expect(hell[0] - hell[2]).toBeLessThan(10);
+  });
+
+  test("die Kopfleiste passt mit dem Umschalter auf ein schmales Handy", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/seite/index.html");
+    await page.locator("ul.fertig a").first().click();
+    const box = await schalter(page).boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    const leiste = page.locator(".kursnavi");
+    expect(await leiste.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  });
+});
+
 test("JupyterLab öffnet ein Modul mit Code", async ({ page }) => {
   const fehler = fehlerSammeln(page);
   await page.goto("/seite/index.html");
