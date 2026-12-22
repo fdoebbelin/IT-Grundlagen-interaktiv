@@ -4,9 +4,9 @@ Wer eine Sitzung beginnt, liest diese Datei nach [AGENTS.md](AGENTS.md) (am einf
 
 | | |
 |---|---|
-| Stand | 22.12.2026 13:12 |
+| Stand | 22.12.2026, nach der Freigabe des Fachvertrags für Modul 11 |
 | Von Rechner | fedora |
-| Branch | `main` @ 52960ed (Pull Request #20 zusammengeführt) |
+| Branch | `main` ab 965bb17 (Pull Request #24), dazu der Fachvertrag für Modul 11 |
 | Uncommittet | nein |
 | Chat-Protokoll | keins zu dieser Sitzung (frühere Sitzung vom selben Tag: `2026-12-22 Pruefungskatalog und Modul 51.md`) |
 
@@ -24,18 +24,20 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
   - `werkzeuge/rueckmeldungen.py`: Leere Auswahlfelder („None“) zählen nicht mehr als Antwort.
 - **Issue #16, Pull Request #20:** Umschalter „Warme Farben“ auf Startseite und Modulseiten, mit Fachvertrag und drei Tests. Online geprüft: Der Knopf ist auf der veröffentlichten Startseite. Die Kursleitung hat den Umschalter ausprobiert, er arbeitet überall korrekt.
 - **Issue #17** (Modul 00, positiv) beantwortet und geschlossen.
+- **Issue #21, Pull Request #24:** Modul 43, Teil 4 erklärt genauer, welche Bits die Hostbits sind (Schaubild `43-bereich`, Tabelle zu /30).
+- **Issues #22 und #23** (Oktal und Hexadezimal gewünscht) beantwortet. Modul 11 ist vorgezogen, AP1-Bezug auf ●● gesetzt.
 - **Geprüft:** Einheiten- und Aufbautests (196), Kursseite (21, nach der letzten Änderung am Symbol 14 davon erneut), `pruefen.py` und Schaubildtests für 10, 12, 43, 51. Nicht gelaufen: Schaubildtests für 00, 23, 24, 26, 44 (Schaubilder unverändert).
 
 ## Nächster Schritt
 
-1. **Issue #21 (Modul 43, Teil 4) beantworten und beheben.** Die Beschriftung „Hostbits alle 0“ / „Hostbits alle 1“ im Schaubild `43-bereich` ist unklar. Die meldende Person hält die Broadcastadresse für die letzte Hostadresse und versteht nicht, wie eine Netzadresse auf 76 enden kann. Idee: Hostbits im Bild binär zeigen und im Text ein Beispiel ergänzen, etwa 192.168.10.76/30 (76 = 0100 1100₂, die letzten zwei Bits sind 0). Fachvertrag und Tests zu Modul 43 beachten.
-2. **Issue #22 (Oktal und Hexadezimal in Modul 10) beantworten.** Dafür ist Modul 11 geplant (Phase 2, ●●●). Zu entscheiden: nur darauf verweisen oder Modul 11 vorziehen.
+1. **Modul 11 „Hexadezimal und Oktal“ nach TDG bauen** (`tests/TDG.md`). Der Fachvertrag `tests/fachvertraege/11-hexadezimal-und-oktal.md` ist freigegeben. Als Nächstes schreibt eine **neue Sitzung** nur die Tests: `claude --settings tests/tdg/pruefung.settings.json`, Auftrag „Lies `tests/tdg/pruefkontext.md` und `tests/fachvertraege/11-hexadezimal-und-oktal.md`. Schreibe die Tests für Modul 11.“ Danach prüft die Kursleitung die Tests, und eine weitere Sitzung baut das Modul.
+2. **Issue #22 offen lassen,** bis Modul 11 fertig ist, und dann mit dem Pull Request des Moduls schließen.
 3. **Entscheidungen der Kursleitung** (PLANUNG.md, offene Fragen 2, 4, 5): zuerst RAID (32), SQL (54) und Struktogramm (52), dann Block G, Lernstand, neue Themen, Lizenz, GitHub Discussions.
 4. Weiter offen:
-   - Zweige aufräumen (nur nach Rückfrage), alle zusammengeführt. Lokal und auf GitHub: `rueckmeldung`, `rueckmeldung-auswertung`, `byte-zufall`, `issue-zuweisung`, `rueckmeldung-15`, `farbschema`. Nur auf GitHub: `modul-23`, `-24`, `-26`, `-43`, `-44`, `-51`, `quellen`, `quellen-pruefungskatalog`
+   - Zweige aufräumen (nur nach Rückfrage), alle zusammengeführt. Lokal und auf GitHub: `rueckmeldung`, `rueckmeldung-auswertung`, `byte-zufall`, `issue-zuweisung`, `rueckmeldung-15`, `farbschema`, `issue-21`. Nur auf GitHub: `modul-23`, `-24`, `-26`, `-43`, `-44`, `-51`, `quellen`, `quellen-pruefungskatalog`
    - Klickziele auf der Leinwand per Tastatur bedienbar machen (betrifft nicht nur `44-borgen`)
    - Fachverträge 00, 10, 12 und Kursseite freigeben
-   - TDG mit zwei Sitzungen probeweise durchspielen, Phase 2
+   - Phase 2 nach Modul 11
 
 ## Entscheidungen
 
@@ -56,7 +58,7 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 
 ## Relevante Dateien
 
-- `43 IPv4-Adressen.md`, `schaubilder/43-bereich.js`, `tests/fachvertraege/43-ipv4-adressen.md`, `tests/schaubilder/43.spec.js`: für Issue #21
+- `tests/fachvertraege/11-hexadezimal-und-oktal.md`, `tests/TDG.md`, `tests/HERDR.md`: für Modul 11
 - `PLANUNG.md`, Abschnitt 8: offene Fragen
 - `werkzeuge/rueckmeldungen.py`: Auswertung der Issues
 - `werkzeuge/lite_bauen.py`, `werkzeuge/startseite.html`: Kursseite, Umschalter
@@ -64,7 +66,7 @@ Der Pilot (Module 00, 10, 12, 23, 24, 26, 43, 44, 51) ist fertig, die Lernenden 
 
 ## Nicht in Git
 
-- **Auf fedora vorhanden:** `.venv/`, `tests/node_modules/`, Chromium für Playwright, `_site/` (aktueller Stand), `auswertung/bericht.md` (ohne #21 und #22).
+- **Auf fedora vorhanden:** `.venv/`, `tests/node_modules/`, Chromium für Playwright, `_site/` (aktueller Stand), `auswertung/bericht.md` (ohne #21 bis #23).
 - **Auf einem anderen Rechner:** Befehle in AGENTS.md, Abschnitt „Befehle“.
 - **Quellen:** `~/Nextcloud/IT-Grundlagen-Quellen/`, auf fedora vollständig (6 von 6).
 - **GitHub:** `gh` muss angemeldet sein.
