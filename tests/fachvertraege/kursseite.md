@@ -11,9 +11,9 @@ Lernende öffnen den Kurs im Browser, ohne etwas zu installieren. Die Startseite
 ## Startseite
 
 - **Kopf:** Kurstitel als Überschrift, ein Link „Mit Modul NN starten →“ (das erste fertige Fachmodul), eine Zeile „f von g Modulen fertig“.
-- **Byte:** acht Lampen als Knöpfe („Bit für 1“ … „Bit für 128“) mit Dezimal- und Binäranzeige. Es zählt von selbst hoch, solange niemand eine Lampe anklickt und die Person keine reduzierte Bewegung eingestellt hat. Nach dem ersten Klick steht es still und stellt die Aufgabe „Stell die Zahl 42 ein.“
-  - Ist die Zahl erreicht: „Geschafft: 42 = 32 + 8 + 2. Wie das funktioniert, zeigt Modul 10.“ und ein Knopf „Nächste Zahl“.
-  - Die Zahlen folgen der Reihe 42, 100, 255, 7, 128, 200, 13 und beginnen dann von vorn.
+- **Byte:** acht Lampen als Knöpfe („Bit für 1“ … „Bit für 128“) mit Dezimal- und Binäranzeige. Es zählt von selbst hoch, solange niemand eine Lampe anklickt und die Person keine reduzierte Bewegung eingestellt hat. Nach dem ersten Klick steht es still und stellt eine Aufgabe „Stell die Zahl z ein.“
+  - z ist eine Zufallszahl von 1 bis 255. Sie ist nie die Zahl, die gerade eingestellt ist, und nie dieselbe wie die vorige Aufgabe (Vorschlag aus Issue #13).
+  - Ist die Zahl erreicht, nennt es ihre Zerlegung in Stellenwerte, etwa „Geschafft: 42 = 32 + 8 + 2. Wie das funktioniert, zeigt Modul 10.“, und einen Knopf „Nächste Zahl“. Bei einer Zweierpotenz entfällt die Zerlegung („Geschafft: 64. …“).
 - **Lernkarte:** die Blöcke aus PLANUNG.md. Fertige Module sind Karten mit Vorschaubild, Nummer, Titel, Inhalt und AP1-Bezug und verlinken das Modul. Geplante Module stehen gestrichelt und ohne Link.
 - **Mitmachen:** ein Abschnitt „Mitmachen“ unter der Lernkarte mit drei Links auf GitHub: „Rückmeldung geben“ (MITMACHEN.md), „Fehler melden“ (Vorlage `3-fehler.yml`), „Vorschlag machen“ (Vorlage `4-vorschlag.yml`).
 - **Fuß:** AP1-Legende, Link „in JupyterLab mit Code“, Link auf GitHub.

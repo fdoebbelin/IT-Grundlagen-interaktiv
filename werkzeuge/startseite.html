@@ -136,16 +136,15 @@ $bloecke
 
 <script>
 // Das Byte im Kopf: zählt von selbst, bis jemand eine Lampe anklickt.
-// Danach stellt es kleine Aufgaben.
+// Danach stellt es kleine Aufgaben mit Zufallszahlen von 1 bis 255.
 (() => {
-  const ZIELE = [42, 100, 255, 7, 128, 200, 13];
   const werte = document.getElementById("werte");
   const lampen = document.getElementById("lampen");
   const dezimal = document.getElementById("dezimal");
   const binaer = document.getElementById("binaer");
   const aufgabe = document.getElementById("aufgabe");
   const knoepfe = [];
-  let wert = 0, ziel = 0, uhr = null;
+  let wert = 0, ziel = null, uhr = null;
 
   for (let stelle = 7; stelle >= 0; stelle--) {
     const w = document.createElement("span");
@@ -173,12 +172,20 @@ $bloecke
     binaer.textContent = bits.slice(0, 4) + " " + bits.slice(4) + "₂";
   }
 
+  // Zufallszahl von 1 bis 255, nie die gerade eingestellte und nie die letzte Aufgabe
+  function waehleZiel() {
+    let neu;
+    do neu = 1 + Math.floor(Math.random() * 255); while (neu === wert || neu === ziel);
+    ziel = neu;
+  }
+
   function neueAufgabe() {
-    aufgabe.textContent = "Stell die Zahl " + ZIELE[ziel] + " ein.";
+    aufgabe.textContent = "Stell die Zahl " + ziel + " ein.";
   }
 
   function pruefe() {
-    if (wert !== ZIELE[ziel]) return neueAufgabe();
+    if (ziel === null) waehleZiel();
+    if (wert !== ziel) return neueAufgabe();
     const teile = [];
     for (let stelle = 7; stelle >= 0; stelle--) if (wert & (2 ** stelle)) teile.push(2 ** stelle);
     aufgabe.innerHTML = "Geschafft: " + wert + (teile.length > 1 ? " = " + teile.join(" + ") : "") +
@@ -186,7 +193,7 @@ $bloecke
     const weiter = document.createElement("button");
     weiter.type = "button";
     weiter.textContent = "Nächste Zahl";
-    weiter.addEventListener("click", () => { ziel = (ziel + 1) % ZIELE.length; neueAufgabe(); });
+    weiter.addEventListener("click", () => { waehleZiel(); neueAufgabe(); });
     aufgabe.append(weiter);
   }
 
