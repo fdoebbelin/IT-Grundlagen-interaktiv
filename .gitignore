@@ -9,3 +9,6 @@ _lite_inhalt/
 # Prüfung (werkzeuge/pruefen.py)
 pruefung/
 .pruefseiten/
+
+# Auswertung der Rückmeldungen (werkzeuge/rueckmeldungen.py), nicht veröffentlichen
+auswertung/

@@ -15,6 +15,7 @@ Lernende öffnen den Kurs im Browser, ohne etwas zu installieren. Die Startseite
   - Ist die Zahl erreicht: „Geschafft: 42 = 32 + 8 + 2. Wie das funktioniert, zeigt Modul 10.“ und ein Knopf „Nächste Zahl“.
   - Die Zahlen folgen der Reihe 42, 100, 255, 7, 128, 200, 13 und beginnen dann von vorn.
 - **Lernkarte:** die Blöcke aus PLANUNG.md. Fertige Module sind Karten mit Vorschaubild, Nummer, Titel, Inhalt und AP1-Bezug und verlinken das Modul. Geplante Module stehen gestrichelt und ohne Link.
+- **Mitmachen:** ein Abschnitt „Mitmachen“ unter der Lernkarte mit drei Links auf GitHub: „Rückmeldung geben“ (MITMACHEN.md), „Fehler melden“ (Vorlage `3-fehler.yml`), „Vorschlag machen“ (Vorlage `4-vorschlag.yml`).
 - **Fuß:** AP1-Legende, Link „in JupyterLab mit Code“, Link auf GitHub.
 
 ## Modulseiten (Voici)
@@ -24,6 +25,7 @@ Lernende öffnen den Kurs im Browser, ohne etwas zu installieren. Die Startseite
 - Codezellen sind nicht zu sehen, es gibt keine Fehlerausgaben, und kein Schaubild zeigt eine rote Fehlerzeile.
 - Lösungen sind eingeklappt und lassen sich aufklappen.
 - Oben steht ein Link „← Alle Module“ zurück zur Startseite.
+- Rechts daneben stehen „Fehler melden“ (Vorlage `3-fehler.yml`, Titel vorbelegt mit „[Fehler] Modul NN: “) und „Rückmeldung geben“ (MITMACHEN.md). Beide öffnen sich in einem neuen Tab.
 
 ## JupyterLab
 
@@ -45,5 +47,7 @@ Kein Speichern von Fortschritt zwischen Besuchen (geplant als Idee 5 in HANDOFF.
 | Knopf | „Nächste Zahl“ | nach gelöster Aufgabe |
 | Karten | `ul.fertig a` mit `.nr`, `.name`, `img` | fertige Module |
 | Link | „← Alle Module“ | auf jeder Modulseite |
+| Abschnitt | „Mitmachen“ mit „Rückmeldung geben“, „Fehler melden“, „Vorschlag machen“ | Startseite |
+| Links | „Fehler melden“, „Rückmeldung geben“ | Kopfleiste jeder Modulseite |
 | Element | `iframe.schaubild` | ein Schaubild auf der Modulseite |
 | Link | „in JupyterLab mit Code“ | Fuß |

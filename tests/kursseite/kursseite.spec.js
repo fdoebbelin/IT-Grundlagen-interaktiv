@@ -15,6 +15,7 @@ const { test, expect } = require("@playwright/test");
 
 const KURS = path.resolve(__dirname, "../..");
 const SEITE = path.join(KURS, "_site");
+const GITHUB = "https://github.com/fdoebbelin/IT-Grundlagen-interaktiv";
 const MODULE = fs
   .readdirSync(KURS)
   .filter((datei) => /^\d\d .+\.md$/.test(datei))
@@ -85,6 +86,13 @@ test.describe("Startseite", () => {
     await page.getByRole("button", { name: "Nächste Zahl" }).click();
     await expect(page.locator("#aufgabe")).toHaveText("Stell die Zahl 100 ein.");
   });
+
+  test("„Mitmachen“ verlinkt Leitfaden, Fehlermeldung und Vorschlag auf GitHub", async ({ page }) => {
+    const mitmachen = page.getByRole("region", { name: "Mitmachen" });
+    await expect(mitmachen.getByRole("link", { name: "Rückmeldung geben" })).toHaveAttribute("href", `${GITHUB}/blob/main/MITMACHEN.md`);
+    await expect(mitmachen.getByRole("link", { name: "Fehler melden" })).toHaveAttribute("href", `${GITHUB}/issues/new?template=3-fehler.yml`);
+    await expect(mitmachen.getByRole("link", { name: "Vorschlag machen" })).toHaveAttribute("href", `${GITHUB}/issues/new?template=4-vorschlag.yml`);
+  });
 });
 
 test.describe("Module in Voici", () => {
@@ -114,6 +122,17 @@ test.describe("Module in Voici", () => {
     await page.getByRole("link", { name: "← Alle Module" }).click();
     await expect(page).toHaveURL(/\/seite\/index\.html$/);
     await expect(page.locator("ul.fertig").first()).toBeVisible();
+  });
+
+  test("„Fehler melden“ öffnet die Vorlage mit der Modulnummer im Titel", async ({ page }) => {
+    const modul = MODULE.at(-1);
+    await page.goto("/seite/index.html");
+    await page.locator("ul.fertig a").filter({ has: page.locator(".nr", { hasText: modul.nr }) }).click();
+    const ziel = new URL(await page.getByRole("link", { name: "Fehler melden" }).getAttribute("href"));
+    expect(`${ziel.origin}${ziel.pathname}`).toBe(`${GITHUB}/issues/new`);
+    expect(ziel.searchParams.get("template")).toBe("3-fehler.yml");
+    expect(ziel.searchParams.get("title")).toBe(`[Fehler] Modul ${modul.nr}: `);
+    await expect(page.getByRole("link", { name: "Rückmeldung geben" })).toHaveAttribute("href", `${GITHUB}/blob/main/MITMACHEN.md`);
   });
 
   test("Lösungen sind eingeklappt und lassen sich aufklappen", async ({ page }) => {

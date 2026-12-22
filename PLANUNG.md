@@ -196,7 +196,7 @@ Umfang: 42 Module im Kern (Einstieg 2, A 6, B 7, C 6, D 8, E 5, F 5, P 3 – Blo
 6. 43 IPv4-Adressen ✅, 44 Subnetze berechnen ✅
 7. 51 Compiler und Interpreter ✅
 
-Nach dem Pilot: mit einer Lerngruppe testen, Modulaufbau und Bausteine nachschärfen, bevor die Masse kommt.
+Nach dem Pilot: mit einer Lerngruppe testen, Modulaufbau und Bausteine nachschärfen, bevor die Masse kommt. Die Lernenden geben Rückmeldung über GitHub Issues mit Formularen ([MITMACHEN.md](MITMACHEN.md)), `werkzeuge/rueckmeldungen.py` fasst sie zu einem Bericht zusammen.
 
 **Phase 2 – AP1-Kern (●●●).** 11, 13, 30–34, 40, 41, 45, 46, 52, 60, 61, dann Block P.
 

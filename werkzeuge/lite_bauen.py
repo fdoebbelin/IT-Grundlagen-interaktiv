@@ -55,12 +55,29 @@ VOICI_KOPF = """<style id="kursstil">
               box-sizing: border-box; padding: 0 20px; display: flex; align-items: center;
               background: #f6f6f4; border-bottom: 1px solid #ddd;
               font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .kursnavi div { width: 100%; max-width: 880px; margin: 0 auto; }
+  .kursnavi div { width: 100%; max-width: 880px; margin: 0 auto; display: flex; gap: 16px; }
+  .kursnavi .rueckmeldung { margin-left: auto; }
+  .kursnavi a { white-space: nowrap; }
+  @media (max-width: 480px) {
+    .kursnavi { padding: 0 10px; font-size: 13px; }
+    .kursnavi div { gap: 10px; }
+  }
   .kursnavi a { color: #2f6fd6; text-decoration: none; }
   .kursnavi a:hover { text-decoration: underline; }
 </style>
 """
-VOICI_NAVI = '<nav class="kursnavi"><div><a href="../../index.html">← Alle Module</a></div></nav>\n'
+MITMACHEN = f"{GITHUB}/blob/main/MITMACHEN.md"
+
+
+def voici_navi(modul):
+    """Kopfleiste einer Modulseite: Rückweg und Fehlermeldung mit vorbelegtem Titel."""
+    titel = quote(f"[Fehler] Modul {modul[:2]}: ")
+    fehler = html.escape(f"{GITHUB}/issues/new?template=3-fehler.yml&title={titel}")
+    return (
+        '<nav class="kursnavi"><div><a href="../../index.html">← Alle Module</a>'
+        f'<a class="rueckmeldung" href="{fehler}" target="_blank" rel="noopener">Fehler melden</a>'
+        f'<a href="{MITMACHEN}" target="_blank" rel="noopener">Rückmeldung geben</a></div></nav>\n'
+    )
 
 # Vorlage der Startseite mit $-Platzhaltern (string.Template).
 STARTSEITE = Path(__file__).resolve().parent / "startseite.html"
@@ -117,13 +134,13 @@ def bauen():
 
 
 def voici_anpassen():
-    """Fügt jeder Voici-Seite Stil und Rücklink ein."""
+    """Fügt jeder Voici-Seite Stil, Rücklink und Links für Rückmeldungen ein."""
     for seite in sorted((ZIEL / "voici" / "render").glob("*.html")):
         text = seite.read_text(encoding="utf-8")
         if 'id="kursstil"' in text:
             continue
         text = text.replace("</head>", VOICI_KOPF + "</head>", 1)
-        text = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + VOICI_NAVI, text, count=1)
+        text = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + voici_navi(seite.stem), text, count=1)
         seite.write_text(text, encoding="utf-8")
         print("angepasst:", seite.name)
 
@@ -272,6 +289,7 @@ def startseite_schreiben(bilder):
         bloecke="\n".join(abschnitte),
         lab_pfad=quote(f"{erstes.stem}.ipynb"),
         github=GITHUB,
+        mitmachen=MITMACHEN,
     )
     (ZIEL / "index.html").write_text(seite, encoding="utf-8")
     print(f"Startseite: {len(fertige)} von {geplant} Modulen fertig, {len(bilder)} Vorschaubilder")
