@@ -27,6 +27,8 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `schaubilder/gemeinsam.js` | Farbsprache `FARBE`, Bedienelemente (`leiste`, `knopf`, `regler`, `auswahl`, `eingabefeld`), `zeichneBit`, `kasten`, `pfeil`, `Bitreihe`, `Ablauf`, `Trainer`, Testschnittstelle `beschreibe`, `klickziel` |
 | `schaubilder/gemeinsam.css` | Stil der Bedienelemente und des Trainers |
 | `schaubilder/rechnen.js` | alle Rechenfunktionen, ohne p5.js, in Node getestet |
+| `MITMACHEN.md` | Rückmeldungen über GitHub Issues: Einführung, Leitfaden für die Pilotphase, Links zu den Vorlagen |
+| `.github/ISSUE_TEMPLATE/` | Formulare für Issues: Rückmeldung zu einem Modul, Abschluss Pilot, Fehler, Vorschlag |
 | `QUELLEN.md` | Dokumente außerhalb des Repos: was gebraucht wird, wohin es gehört, Regeln |
 | `.claude/skills/` | Skills `pickup` und `handoff` für Beginn und Ende einer Sitzung |
 | `tests/` | Testsuite mit Playwright Test: Einheit (`rechnen.js`), Aufbau der Module, Browsertests je Schaubild und der Kursseite, Fachverträge, TDG-Kontexte. Siehe `tests/README.md` und `tests/TDG.md` |
@@ -158,6 +160,7 @@ Bei neuen oder geänderten Modulen immer mitpflegen:
 
 - **README.md:** Modultabelle. Die Startseite der Kursseite liest daraus Name, Inhalt und AP1-Punkte, die Tabelle muss also fünf Spalten behalten.
 - **PLANUNG.md:** Status ✅, offene Punkte. Die Startseite liest daraus die Blöcke (Überschriften `### Block X – Titel (NN–NN)`) und die geplanten Module. Das Vorschaubild eines Moduls zeigt das Schaubild im Teil „Gesamtbild“, sonst das erste. Ein Kommentar `<!-- vorschau: NAME -->` im Modul wählt ein anderes (Modul 00 nutzt das).
+- **Issue-Vorlagen** (`.github/ISSUE_TEMPLATE/`): Die Auswahllisten „Modul“ nennen jedes fertige Modul als „NN Titel“. Ein neues Modul dort und in der Liste der Module in [MITMACHEN.md](MITMACHEN.md) ergänzen. Der Aufbautest prüft die Vorlagen.
 - **HANDOFF.md** am Ende der Sitzung
 
 ## Git-Arbeitsweise

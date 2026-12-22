@@ -1,0 +1,176 @@
+name: Rückmeldung zu einem Modul (Pilot)
+description: Du hast ein Modul durchgearbeitet und sagst, wie es war. Etwa fünf Minuten.
+title: "[Pilot] Modul NN: "
+labels: ["pilot", "rückmeldung"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du ein Modul bewertest! Ein Issue pro Modul. Ersetze im Titel oben **NN** durch die Modulnummer und ergänze ein paar Stichwörter.
+        Dieses Issue ist **öffentlich**. Schreib keine Namen anderer Personen oder Betriebe hinein. Anleitung: [MITMACHEN.md](https://github.com/fdoebbelin/IT-Grundlagen-interaktiv/blob/main/MITMACHEN.md)
+  - type: dropdown
+    id: modul
+    attributes:
+      label: Modul
+      options:
+        - 00 So funktioniert dieser Kurs
+        - 10 Stellenwertsysteme
+        - 12 Binär rechnen
+        - 23 Die Von-Neumann-Architektur
+        - 24 Die CPU bei der Arbeit
+        - 26 CPU, GPU und NPU
+        - 43 IPv4-Adressen
+        - 44 Subnetze berechnen
+        - 51 Compiler und Interpreter
+    validations:
+      required: true
+  - type: dropdown
+    id: geraet
+    attributes:
+      label: Gerät
+      multiple: true
+      options:
+        - Schulrechner
+        - eigener Laptop oder PC
+        - Tablet
+        - Handy
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: z. B. Chrome, Firefox, Edge, Safari
+  - type: dropdown
+    id: ladezeit
+    attributes:
+      label: Wie lange hat es gedauert, bis die Schaubilder erschienen?
+      options:
+        - unter 10 Sekunden
+        - 10 bis 30 Sekunden
+        - 30 bis 60 Sekunden
+        - über eine Minute
+        - sie sind nicht erschienen
+    validations:
+      required: true
+  - type: dropdown
+    id: dauer
+    attributes:
+      label: Wie lange hast du für das ganze Modul gebraucht?
+      options:
+        - unter 30 Minuten
+        - 30 bis 60 Minuten
+        - 1 bis 1,5 Stunden
+        - 1,5 bis 2 Stunden
+        - über 2 Stunden
+        - nicht fertig geworden
+    validations:
+      required: true
+  - type: dropdown
+    id: verstaendlich
+    attributes:
+      label: Wie verständlich waren die Erklärungen?
+      options:
+        - 5 – sehr verständlich
+        - 4 – meist verständlich
+        - 3 – teils, teils
+        - 2 – oft unverständlich
+        - 1 – kaum verständlich
+    validations:
+      required: true
+  - type: dropdown
+    id: schaubilder
+    attributes:
+      label: Wie sehr haben dir die Schaubilder beim Verstehen geholfen?
+      options:
+        - 5 – sehr
+        - 4 – ziemlich
+        - 3 – etwas
+        - 2 – kaum
+        - 1 – gar nicht
+    validations:
+      required: true
+  - type: dropdown
+    id: auftraege
+    attributes:
+      label: Konntest du die Aufträge unter „Probier aus“ mit dem Schaubild lösen?
+      options:
+        - alle
+        - die meisten
+        - etwa die Hälfte
+        - wenige
+        - keinen
+    validations:
+      required: true
+  - type: dropdown
+    id: textmenge
+    attributes:
+      label: Wie war die Textmenge?
+      options:
+        - zu wenig
+        - genau richtig
+        - etwas zu viel
+        - viel zu viel
+    validations:
+      required: true
+  - type: dropdown
+    id: tempo
+    attributes:
+      label: Wie war das Tempo (wie schnell es von leicht zu schwer geht)?
+      options:
+        - zu langsam
+        - genau richtig
+        - etwas zu schnell
+        - viel zu schnell
+    validations:
+      required: true
+  - type: dropdown
+    id: uebungen
+    attributes:
+      label: Wie schwer waren die Übungen?
+      options:
+        - zu leicht
+        - genau richtig
+        - etwas zu schwer
+        - viel zu schwer
+        - nicht bearbeitet
+    validations:
+      required: true
+  - type: dropdown
+    id: trainer
+    attributes:
+      label: Wie hilfreich war der Trainer?
+      options:
+        - 5 – sehr hilfreich
+        - 4 – hilfreich
+        - 3 – teils, teils
+        - 2 – wenig hilfreich
+        - 1 – nicht hilfreich
+        - nicht benutzt oder kein Trainer im Modul
+  - type: dropdown
+    id: pruefung
+    attributes:
+      label: Fühlst du dich zu diesem Thema jetzt besser auf die Prüfung vorbereitet?
+      options:
+        - ja, deutlich
+        - etwas
+        - kaum
+        - nein
+        - kann ich nicht beurteilen
+  - type: textarea
+    id: gut
+    attributes:
+      label: Was war richtig gut?
+      description: Ein Schaubild, eine Erklärung, eine Aufgabe … Was soll so bleiben?
+  - type: textarea
+    id: haken
+    attributes:
+      label: Wo bist du hängen geblieben?
+      description: Nenne möglichst den Teil oder das Schaubild. Bildschirmfotos kannst du hier hineinziehen.
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Was würdest du ändern?
+  - type: markdown
+    attributes:
+      value: Einen echten Fehler (falsche Zahl, kaputtes Schaubild) bitte zusätzlich mit der Vorlage **Fehler melden** eintragen, dann geht er nicht verloren.

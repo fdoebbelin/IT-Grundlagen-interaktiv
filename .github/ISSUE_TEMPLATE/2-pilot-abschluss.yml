@@ -1,0 +1,79 @@
+name: Abschlussrückmeldung Pilot
+description: Zum Schluss der Pilotphase dein Gesamteindruck über alle Module.
+title: "[Pilot] Abschluss: "
+labels: ["pilot", "abschluss"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du den Pilot mitgemacht hast! Diese Rückmeldung fasst zusammen, was du über alle Module hinweg denkst.
+        Dieses Issue ist **öffentlich**. Schreib keine Namen anderer Personen oder Betriebe hinein.
+  - type: checkboxes
+    id: module
+    attributes:
+      label: Welche Module hast du durchgearbeitet?
+      options:
+        - label: 00 So funktioniert dieser Kurs
+        - label: 10 Stellenwertsysteme
+        - label: 12 Binär rechnen
+        - label: 23 Die Von-Neumann-Architektur
+        - label: 24 Die CPU bei der Arbeit
+        - label: 26 CPU, GPU und NPU
+        - label: 43 IPv4-Adressen
+        - label: 44 Subnetze berechnen
+        - label: 51 Compiler und Interpreter
+  - type: dropdown
+    id: gesamt
+    attributes:
+      label: Wie gut hat dir der Kurs insgesamt beim Lernen geholfen?
+      options:
+        - 5 – sehr gut
+        - 4 – gut
+        - 3 – teils, teils
+        - 2 – wenig
+        - 1 – gar nicht
+    validations:
+      required: true
+  - type: dropdown
+    id: empfehlen
+    attributes:
+      label: Würdest du den Kurs anderen Auszubildenden empfehlen?
+      options:
+        - ja, auf jeden Fall
+        - eher ja
+        - eher nein
+        - nein
+    validations:
+      required: true
+  - type: dropdown
+    id: nutzung
+    attributes:
+      label: Wo würdest du den Kurs am liebsten nutzen?
+      multiple: true
+      options:
+        - im Unterricht
+        - zu Hause zum Nacharbeiten
+        - zur Prüfungsvorbereitung
+        - unterwegs auf dem Handy
+  - type: textarea
+    id: bestes
+    attributes:
+      label: Welches Modul oder Schaubild fandest du am besten, und warum?
+  - type: textarea
+    id: schwaechstes
+    attributes:
+      label: Welches Modul oder Schaubild hat dir am wenigsten geholfen, und warum?
+  - type: textarea
+    id: aufbau
+    attributes:
+      label: Wie findest du den Aufbau der Module?
+      description: Einleitung → Teile mit Schaubild und „Probier aus“ → Merke → Auf einen Blick → Übungen → Trainer. Was fehlt, was ist überflüssig?
+  - type: textarea
+    id: themen
+    attributes:
+      label: Welche Themen sollten als Nächstes kommen?
+      description: Zum Beispiel aus Berufsschule, Betrieb oder alten Prüfungen.
+  - type: textarea
+    id: sonst
+    attributes:
+      label: Was möchtest du sonst noch sagen?
