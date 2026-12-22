@@ -262,6 +262,63 @@ function zellenliste(x, y, b, zeile, zellen, { titel = "Speicher", zeiger = null
 }
 
 /**
+ * Quelltext mit Zeilennummern (Modul 51). markiert: Zeilennummer (ab 1) oder 0,
+ * farbe: Farbe der Markierung, notiz: kurzer Text rechts an der markierten Zeile.
+ */
+function zeichneQuelltext(x, y, b, zeilen, { titel = "Quelltext", markiert = 0, farbe = FARBE.steuerung, notiz = "" } = {}) {
+  const zeile = 30;
+  kasten(x, y, b, 38 + zeilen.length * zeile, titel);
+  push();
+  zeilen.forEach((inhalt, i) => {
+    const oben = y + 32 + i * zeile;
+    const aktiv = markiert === i + 1;
+    stroke(aktiv ? farbe : FARBE.rahmen);
+    strokeWeight(aktiv ? 2.5 : 1);
+    fill(255);
+    rect(x + 8, oben, b - 16, zeile - 4, 3);
+    noStroke();
+    textAlign(LEFT, CENTER);
+    textSize(12);
+    fill(FARBE.hell);
+    textStyle(NORMAL);
+    text(String(i + 1), x + 14, oben + zeile / 2 - 2);
+    textFont("monospace");
+    textSize(16);
+    fill(FARBE.text);
+    textStyle(aktiv ? BOLD : NORMAL);
+    text(inhalt, x + 34, oben + zeile / 2 - 2);
+    textFont("sans-serif");
+    if (aktiv && notiz) {
+      textAlign(RIGHT, CENTER);
+      textSize(11);
+      textStyle(BOLD);
+      fill(farbe);
+      text(notiz, x + b - 14, oben + zeile / 2 - 2);
+    }
+  });
+  pop();
+}
+
+/** Variablen als Liste „a = 7“, ohne Wert „–“. hervor: Name, der gerade einen Wert bekommen hat. */
+function zeichneVariablen(x, y, b, namen, werte, { titel = "Variablen", hervor = "" } = {}) {
+  const zeile = 24;
+  kasten(x, y, b, 34 + namen.length * zeile, titel);
+  push();
+  textAlign(LEFT, CENTER);
+  namen.forEach((name, i) => {
+    const mitte = y + 40 + i * zeile;
+    noStroke();
+    textFont("monospace");
+    textSize(15);
+    textStyle(name === hervor ? BOLD : NORMAL);
+    fill(name === hervor ? FARBE.ergebnis : FARBE.text);
+    text(`${name} = ${werte[name] ?? "–"}`, x + 16, mitte);
+  });
+  textFont("sans-serif");
+  pop();
+}
+
+/**
  * Der Kleine Klaus (Modul 24): Phasen, Register, Speicher und der Zugriff dazwischen.
  * z: Zustand aus Rechnen.klausLauf, programm: Eintrag aus Rechnen.KLAUS,
  * alsBits: Speicher und Befehlsregister als Bitmuster statt als Text zeigen.
