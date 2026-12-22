@@ -44,6 +44,45 @@ GITHUB = "https://github.com/fdoebbelin/IT-Grundlagen-interaktiv"
 # ohne Rückfrage nach dem Kernel.
 KERNEL = {"name": "python", "display_name": "Python (Pyodide)", "language": "python"}
 
+# Umschalter „Warme Farben“ für Startseite und Modulseiten (Vorschlag aus
+# Issue #16). Der Filter liegt über der ganzen Seite und färbt deshalb auch
+# die Schaubilder in ihren iframes, ohne dass sie davon wissen. Der Browser
+# merkt sich die Wahl. Das Skript steht im Kopf, damit nichts aufblitzt.
+FARBSCHEMA = """<style id="farbschema">
+  @media screen {
+    html.warm::after { content: ""; position: fixed; inset: 0; z-index: 2147483647;
+                       pointer-events: none; background: #ffedd1; mix-blend-mode: multiply; }
+  }
+  /* Halb gefüllter Kreis, gezeichnet, weil ◐ je nach Schriftart winzig ist */
+  .halbkreis { display: inline-block; width: .8em; height: .8em; vertical-align: -.08em; box-sizing: border-box;
+               border: 1.5px solid currentColor; border-radius: 50%;
+               background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+</style>
+<script>
+(() => {
+  const NAME = "it-grundlagen-farben";
+  // Ist der Speicher gesperrt, gilt die Wahl nur für diese Seite.
+  const lies = () => { try { return localStorage.getItem(NAME); } catch (e) { return null; } };
+  const merke = (wert) => { try { localStorage.setItem(NAME, wert); } catch (e) { /* gesperrt */ } };
+  function zeige(warm) {
+    document.documentElement.classList.toggle("warm", warm);
+    for (const knopf of document.querySelectorAll("[data-farbschema]")) knopf.setAttribute("aria-pressed", warm);
+  }
+  const abgleichen = () => { const wert = lies(); if (wert) zeige(wert === "warm"); };
+  abgleichen();
+  document.addEventListener("DOMContentLoaded", abgleichen);
+  window.addEventListener("pageshow", abgleichen); // Zurück-Knopf des Browsers
+  window.addEventListener("storage", abgleichen); // andere Tabs
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-farbschema]")) return;
+    const warm = !document.documentElement.classList.contains("warm");
+    merke(warm ? "warm" : "hell");
+    zeige(warm);
+  });
+})();
+</script>
+"""
+
 # Wird in jede Voici-Seite eingefügt: lesbare Zeilenbreite und ein Link
 # zurück zur Übersicht.
 VOICI_KOPF = """<style id="kursstil">
@@ -58,9 +97,14 @@ VOICI_KOPF = """<style id="kursstil">
   .kursnavi div { width: 100%; max-width: 880px; margin: 0 auto; display: flex; gap: 16px; }
   .kursnavi .rueckmeldung { margin-left: auto; }
   .kursnavi a { white-space: nowrap; }
+  .kursnavi button { font: inherit; padding: 0 8px; border: 1px solid #b8b8b8; border-radius: 6px;
+                     background: #fff; color: #222; cursor: pointer; white-space: nowrap; }
+  .kursnavi button[aria-pressed="true"] { background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
   @media (max-width: 480px) {
-    .kursnavi { padding: 0 10px; font-size: 13px; }
-    .kursnavi div { gap: 10px; }
+    .kursnavi { padding: 0 8px; font-size: 13px; }
+    .kursnavi div { gap: 8px; }
+    .kursnavi button { padding: 0 5px; }
+    .kursnavi button .wort { display: none; }
   }
   .kursnavi a { color: #2f6fd6; text-decoration: none; }
   .kursnavi a:hover { text-decoration: underline; }
@@ -76,7 +120,9 @@ def voici_navi(modul):
     return (
         '<nav class="kursnavi"><div><a href="../../index.html">← Alle Module</a>'
         f'<a class="rueckmeldung" href="{fehler}" target="_blank" rel="noopener">Fehler melden</a>'
-        f'<a href="{MITMACHEN}" target="_blank" rel="noopener">Rückmeldung geben</a></div></nav>\n'
+        f'<a href="{MITMACHEN}" target="_blank" rel="noopener">Rückmeldung geben</a>'
+        '<button type="button" data-farbschema aria-pressed="false" aria-label="Warme Farben" title="Warme Farben">'
+        '<span class="halbkreis"></span><span class="wort"> Warm</span></button></div></nav>\n'
     )
 
 # Vorlage der Startseite mit $-Platzhaltern (string.Template).
@@ -134,12 +180,12 @@ def bauen():
 
 
 def voici_anpassen():
-    """Fügt jeder Voici-Seite Stil, Rücklink und Links für Rückmeldungen ein."""
+    """Fügt jeder Voici-Seite Stil, Rücklink, Links für Rückmeldungen und den Farbumschalter ein."""
     for seite in sorted((ZIEL / "voici" / "render").glob("*.html")):
         text = seite.read_text(encoding="utf-8")
         if 'id="kursstil"' in text:
             continue
-        text = text.replace("</head>", VOICI_KOPF + "</head>", 1)
+        text = text.replace("</head>", FARBSCHEMA + VOICI_KOPF + "</head>", 1)
         text = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + voici_navi(seite.stem), text, count=1)
         seite.write_text(text, encoding="utf-8")
         print("angepasst:", seite.name)
@@ -280,6 +326,7 @@ def startseite_schreiben(bilder):
     seite = Template(STARTSEITE.read_text(encoding="utf-8")).substitute(
         titel=TITEL,
         konfiguration=treffer.group(0),
+        farbschema=FARBSCHEMA,
         start_url=modul_url(erstes),
         start_nr=erstes.stem[:2],
         byte_url=modul_url(byte),
