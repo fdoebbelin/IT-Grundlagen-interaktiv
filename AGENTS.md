@@ -15,7 +15,7 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 - **Die Lernenden programmieren nicht.** Sie lesen Erklärungen und probieren das Thema an interaktiven Schaubildern aus. p5.js ist nur das Werkzeug für die Schaubilder.
 - `schaubild.py` stellt die Zeilenmagie `%schaubild name` bereit. Sie lädt `schaubilder/name.js` samt den gemeinsamen Dateien und zeigt das Ergebnis in einem abgeschotteten iframe mit p5.js 2 von jsDelivr. Der Code steht nie in der Lektion.
 - Aufbau: Einstieg 00–01, Block A „Information und Zahlen“ 10–15, Block B „Vom Schalter zum Prozessor“ 20–26, Block C „Hardware des Arbeitsplatzes“ 30–35, Block D „Netzwerke“ 40–47, Block E „Software“ 50–54, Block F „Sicherheit“ 60–64, Block P „Prüfungstraining“ 90–92. Jeder Block beginnt bei einer runden Zahl.
-- Die Themenauswahl folgt der Ausbildungsverordnung (§ 8, § 9: AP1 umfasst die ersten 18 Monate), dem Rahmenlehrplan (Lernfelder 1–6) und gängigen Lehrbüchern. **Texte, Schaubilder und Aufgaben sind immer eigenständig geschrieben.** Nichts aus Lehrbüchern oder Original-Prüfungen übernehmen.
+- Die Themenauswahl folgt der Ausbildungsverordnung (§ 8, § 9: AP1 umfasst die ersten 18 Monate), dem Rahmenlehrplan (Lernfelder 1–6), dem Prüfungskatalog der ZPA (2. Auflage 2024, maßgeblich für die Frage „AP1 oder AP2?“) und gängigen Lehrbüchern. **Texte, Schaubilder und Aufgaben sind immer eigenständig geschrieben.** Nichts aus Lehrbüchern oder Original-Prüfungen übernehmen.
 
 ## Wichtige Dateien
 
@@ -135,6 +135,7 @@ Vorbild ist Modul 10:
 - **Sprache:** Deutsch, Lernende werden geduzt. Kurze, klare Sätze, Fachbegriffe beim ersten Auftreten **fett** und erklärt.
 - **Englische Fachbegriffe** sind in der IT oft üblich (Bit, Byte, Cache, Bus, Switch). Sie bleiben, werden beim ersten Auftreten erklärt und, wo es eine gängige deutsche Bezeichnung gibt, mit ihr eingeführt („höchstwertiges Bit (*most significant bit*, MSB)“).
 - Typografie: deutsche Anführungszeichen „…“, Halbgeviertstrich –, Malpunkt · in Rechnungen, Malzeichen × bei Maßen („640 × 420“), Dezimalkomma, Tausenderpunkt ab fünf Stellen (65.536), Basis als tiefgestellte Ziffer (1011₂), Potenzen hochgestellt (2⁸).
+- Einheiten wie in der Prüfung (Prüfungskatalog, Anhang „Präfixe“): **Datenmengen mit Binärpräfixen** (KiB, MiB, GiB), Dezimalpräfixe (k, M, G) nur für physikalische Größen wie Datenrate, Leistung, Frequenz („100 Mbit/s“, „3,5 GHz“). Eine Datei hat also „4 MiB“, nicht „4 MB“.
 - Querverweise in Klammern: „(Modul 43)“.
 - **Zahlen und Fakten müssen stimmen.** Jedes Rechenbeispiel nachrechnen, typische Werte (Datenraten, Latenzen, Leistungen) mit Quelle belegen oder als „typischer Wert“ kennzeichnen. Technische Aussagen lieber vereinfachen als ungenau machen.
 - Keine Original-Prüfungsaufgaben, keine Herstellerlogos oder Produktfotos. Praxissituationen selbst erfinden.

@@ -105,4 +105,4 @@ Neue Module entstehen testgetrieben, mit getrennten Sitzungen für Tests und Ums
 
 ## Herkunft
 
-Die Themenauswahl orientiert sich an der Ausbildungsverordnung und dem Rahmenlehrplan für Fachinformatiker/-innen (Lernfelder 1 bis 6) und an gängigen Lehrbüchern. Texte, Schaubilder und Aufgaben dieses Kurses sind eigenständig geschrieben. Welche Dokumente beim Weiterschreiben helfen, steht in [QUELLEN.md](QUELLEN.md). Die technische Grundlage (Jupytext-Notebooks, iframe-Magie, Prüfskript) stammt aus dem Schwesterkurs [p5-Kreativ-Programmieren](https://github.com/fdoebbelin/p5-Kreativ-Programmieren).
+Die Themenauswahl orientiert sich an der Ausbildungsverordnung, dem Rahmenlehrplan für Fachinformatiker/-innen (Lernfelder 1 bis 6), dem Prüfungskatalog der IHK-Aufgabenstelle ZPA und an gängigen Lehrbüchern. Texte, Schaubilder und Aufgaben dieses Kurses sind eigenständig geschrieben. Welche Dokumente beim Weiterschreiben helfen, steht in [QUELLEN.md](QUELLEN.md). Die technische Grundlage (Jupytext-Notebooks, iframe-Magie, Prüfskript) stammt aus dem Schwesterkurs [p5-Kreativ-Programmieren](https://github.com/fdoebbelin/p5-Kreativ-Programmieren).
