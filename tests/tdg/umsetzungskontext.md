@@ -10,6 +10,7 @@ Du baust Modul NN des Kurses „IT-Grundlagen zum Anfassen“. Grundlage ist der
 - `schaubilder/NN-name.js` je Schaubild aus dem Fachvertrag
 - neue Rechenfunktionen in `schaubilder/rechnen.js`
 - Einträge in `README.md` (Zeile in der Modultabelle und den Satz „Fertig sind bisher die Module …“) und `PLANUNG.md` (Status ✅)
+- das Modul als „NN Titel“ in den Auswahllisten der Issue-Vorlagen (`.github/ISSUE_TEMPLATE/`) und in der Reihenfolge der Module in `MITMACHEN.md`
 
 ## Was du lesen sollst
 
