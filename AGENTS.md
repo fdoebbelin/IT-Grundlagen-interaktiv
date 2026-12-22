@@ -7,6 +7,8 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 - **Zu Beginn jeder Sitzung [HANDOFF.md](HANDOFF.md) lesen.** Dort stehen der aktuelle Stand, was zuletzt gemacht wurde, und die nächsten Schritte. Der Skill `/pickup` (`.claude/skills/pickup/`) erledigt das mit: Abgleich mit GitHub, offene Zweige und Worktrees, schnelle Tests, Vorschlag für den nächsten Schritt.
 - **Dokumente außerhalb des Repos** (Lehrbuch, Rahmenlehrplan) stehen in [QUELLEN.md](QUELLEN.md). Zu Beginn der Hauptsitzung zeigt `python3 werkzeuge/quellen.py`, was auf diesem Rechner fehlt. Fehlendes melden und weiterarbeiten. Verweise, die sich nicht nachschlagen lassen, nicht raten, sondern als „nicht geprüft“ melden.
 - **Am Ende einer Sitzung HANDOFF.md aktualisieren:** Stand mit Datum, was in dieser Sitzung erledigt wurde und die nächsten Schritte nach Priorität. Ältere Sitzungen nicht stapeln, die Git-Geschichte reicht. Was dauerhaft geplant ist, gehört in PLANUNG.md. Der Skill `/handoff` (`.claude/skills/handoff/`) führt durch Übergabe, Abgleich der Dokumentation, Prüfung und Push (nach Rückfrage).
+- **Rollen:** `/pickup <rolle> [Modulnummer]` startet eine Sitzung mit fester Aufgabe. Rollen sind `fachvertrag`, `tests`, `bau` und `abnahme`, jede hat einen Skill `rolle-<rolle>` unter `.claude/skills/`. **Steht hinter `/pickup` eine Rolle, zuerst diesen Skill laden. Er ersetzt die Schritte von `/pickup`:** kein `git pull`, HANDOFF.md nur für die Zeile „Nächste Rolle“ (in der Rolle `bau` gar nicht) und keine „Relevanten Dateien“. Das gilt auch, wenn ein persönlicher Skill `/pickup` geladen wurde, denn er hat Vorrang vor dem gleichnamigen im Projekt. Auf einem Zweig, der auf `-bau` endet, gilt auch ohne Angabe die Rolle `bau`.
+- **Übergabe an eine Rolle:** `/handoff` trägt in die Tabelle oben in HANDOFF.md die Zeile „Nächste Rolle“ ein: Rolle, Modul, Ordner und Startbefehl. HANDOFF.md nennt nie, was die Tests eines noch nicht gebauten Moduls prüfen.
 - In der Test- und der Umsetzungssitzung nach TDG ändert niemand HANDOFF.md. Beide Skills erkennen die Rolle und halten sich an ihre Grenzen.
 
 ## Das Projekt in Kürze
@@ -30,7 +32,7 @@ Diese Datei richtet sich an Coding-Agenten (Claude Code, opencode u. a.), die an
 | `MITMACHEN.md` | Rückmeldungen über GitHub Issues: Einführung, Leitfaden für die Pilotphase, Links zu den Vorlagen |
 | `.github/ISSUE_TEMPLATE/` | Formulare für Issues: Rückmeldung zu einem Modul, Abschluss Pilot, Fehler, Vorschlag |
 | `QUELLEN.md` | Dokumente außerhalb des Repos: was gebraucht wird, wohin es gehört, Regeln |
-| `.claude/skills/` | Skills `pickup` und `handoff` für Beginn und Ende einer Sitzung |
+| `.claude/skills/` | Skills `pickup` und `handoff` für Beginn und Ende einer Sitzung, `rolle-…` für die Rollen im TDG-Ablauf |
 | `tests/` | Testsuite mit Playwright Test: Einheit (`rechnen.js`), Aufbau der Module, Browsertests je Schaubild und der Kursseite, Fachverträge, TDG-Kontexte. Siehe `tests/README.md` und `tests/TDG.md` |
 | `werkzeuge/pruefen.py` | Prüft Aufbau, führt Notebooks aus, lädt und bedient jedes Schaubild in Playwright |
 | `werkzeuge/auswahl.py` | Wählt per `git diff` die Module aus, die eine Änderung betrifft |
@@ -102,6 +104,8 @@ In der Pilotphase bringt jedes neue Modul seinen Fachvertrag und seine Tests mit
 4. Diff sichten, dann `cd tests && npm test`. Die Umsetzung bekommt bei Rot nur das Fehlerprotokoll (`node tests/hilfen/fehlerprotokoll.js`). Rot heißt: Ursache suchen (Umgebung, dann Schaubild, dann Test oder Fachvertrag). Nie Test und Code im selben Schritt ändern.
 
 Zwei Sitzungen nebeneinander mit herdr und Git-Worktree: `tests/HERDR.md`.
+
+Die Rollen starten mit `/pickup <rolle>`, siehe „Sitzungen beginnen und beenden“.
 
 Wer in einer Sitzung gebeten wird, ein Modul zu bauen, fragt zuerst, welche Rolle diese Sitzung hat. Hat sie die Umsetzungsrolle, liest sie unter `tests/` nur den Fachvertrag und `tests/tdg/umsetzungskontext.md`.
 

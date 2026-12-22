@@ -4,6 +4,8 @@ Ab der Zeit nach der Pilotphase entstehen neue Module mit **Test-Driven Generati
 
 Wie man die beiden Sitzungen mit herdr nebeneinander in einem Terminal betreibt, Schritt für Schritt mit allen Befehlen: [HERDR.md](HERDR.md).
 
+Jede Sitzung hat eine Rolle und startet mit `/pickup <rolle> NN`: `fachvertrag`, `tests`, `bau`, `abnahme`. Die Skills dazu liegen unter `.claude/skills/rolle-…`. Die Aufträge zum Eintippen weiter unten braucht dann niemand mehr.
+
 ## Der Gedanke
 
 Wenn dieselbe KI-Sitzung Tests und Code schreibt, prüfen die Tests leicht das, was der Code tut, und nicht das, was er tun soll. Deshalb trennen wir drei Dinge:
