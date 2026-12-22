@@ -27,7 +27,7 @@ Nur im Text, ohne eigenes Schaubild: MAC-Adresse (sechs Byte, zwölf Hexziffern)
 
 - **Schreibweise:** Ziffern A bis F immer groß. Die Basis steht tiefgestellt (2D₁₆, 55₈, 0010 1101₂). Der Text nennt auch `0x2D`, `#F2B705` und `0o750`.
 - **Bitmuster** stehen in Vierergruppen, in Teil 4 in Dreiergruppen.
-- **Eingaben:** Hexziffern groß oder klein. Leerzeichen am Rand und zwischen Ziffern sind egal. Ein vorangestelltes `0x` ist bei Hexzahlen erlaubt, `0o` bei Oktalzahlen, `#` nur beim Farbcode. Führende Nullen ändern den Wert nicht.
+- **Eingaben:** Hexziffern groß oder klein. Leerzeichen am Rand und zwischen Ziffern sind egal. Ein vorangestelltes `0x` ist bei Hexzahlen erlaubt, `0o` bei Oktalzahlen, `#` nur beim Farbcode. Führende Nullen ändern den Wert nicht. Der Farbcode ist strenger, siehe `11-farbmischer`.
 - **Fehleingabe:** Das Schaubild behält den letzten gültigen Stand und zeigt einen Hinweis. Ein leeres Feld zeigt keinen Hinweis. Ein Klick auf eine Lampe oder ein anderes Bedienelement löscht den Hinweis.
 - **Zahlen im Zehnersystem** bekommen Tausenderpunkte ab fünf Stellen.
 
@@ -65,7 +65,8 @@ Nur im Text, ohne eigenes Schaubild: MAC-Adresse (sechs Byte, zwölf Hexziffern)
 | 65535 | 16 | 4 | 15 (F), viermal | FFFF₁₆ | 6 |
 
 - **Probe** für 2026: 7 · 256 + 14 · 16 + 10 · 1 = 2026.
-- **Fehlerfälle:** keine Zahl oder mehr als 65.535: „Bitte eine ganze Zahl von 0 bis 65.535 eingeben.“
+- **Erlaubt:** Tausenderpunkte im Feld „Zahl:“, wie in Modul 10 („65.535“).
+- **Fehlerfälle:** keine Zahl oder mehr als 65.535: „Bitte eine ganze Zahl von 0 bis 65.535 eingeben.“ Kommt die Fehleingabe mitten im Ablauf, bleiben Zahl und Schritt stehen.
 
 ### `11-dateirechte`
 
@@ -73,7 +74,7 @@ Nur im Text, ohne eigenes Schaubild: MAC-Adresse (sechs Byte, zwölf Hexziffern)
 - **Anfangszustand:** 750: Besitzer rwx (111 = 7), Gruppe r-x (101 = 5), andere --- (000 = 0).
 - **Bedienung:** Ein Klick auf eines der neun Bits schaltet das Recht um. Feld „Oktal:“ stellt alle neun ein. „nächstes Beispiel“ geht der Reihe nach durch 644, 640, 755, 600, 750 und beginnt danach wieder bei 644.
 - **Beispiele:** 644 → 110 100 100 = rw-r--r--. 640 → 110 100 000 = rw-r-----. Bei 750 der Gruppe das Schreibrecht geben → 770.
-- **Fehlerfälle:** Ziffern 8 oder 9 oder andere Zeichen: „Eine Oktalziffer geht von 0 bis 7.“ Mehr als drei Ziffern (ohne führende Nullen): „Hier sind es höchstens drei Oktalziffern, eine je Gruppe.“ `50` gilt als 050.
+- **Fehlerfälle:** Ziffern 8 oder 9 oder andere Zeichen: „Eine Oktalziffer geht von 0 bis 7.“ Mehr als drei Ziffern (ohne führende Nullen): „Hier sind es höchstens drei Oktalziffern, eine je Gruppe.“ Trifft beides zu, etwa bei „8888“, hat der Hinweis auf die Ziffern Vorrang. `50` gilt als 050.
 - **Invariante:** Jede Oktalziffer hängt nur von ihren drei Bits ab.
 
 ### `11-farbmischer`
@@ -81,7 +82,7 @@ Nur im Text, ohne eigenes Schaubild: MAC-Adresse (sechs Byte, zwölf Hexziffern)
 - **Anfangszustand:** #F2B705, das Gelb der leuchtenden Lampen im Kurs: Rot 242, Grün 183, Blau 5. Eine große Farbfläche zeigt die Mischung. Je Kanal stehen Dezimalwert, zwei Hexziffern und acht Bit untereinander.
 - **Bedienung:** Regler „Rot:“, „Grün:“, „Blau:“ (0 bis 255). Feld „Farbcode:“ nimmt sechs Hexziffern mit oder ohne `#`. „Zufallsfarbe“.
 - **Beispiele:** `#2F6FD6` → 47, 111, 214. `ff8000` → 255, 128, 0. Alle Regler auf 0 → #000000 (Schwarz), alle auf 255 → #FFFFFF (Weiß). Gleiche Werte in allen drei Kanälen ergeben Grau, etwa #808080.
-- **Fehlerfälle:** nicht genau sechs Ziffern: „Ein Farbcode hat genau sechs Hexziffern, zwei je Farbe.“ Andere Zeichen: „Erlaubt sind die Ziffern 0 bis 9 und A bis F.“ Beide zugleich: Der Hinweis auf die Zeichen hat Vorrang.
+- **Fehlerfälle:** nicht genau sechs Ziffern: „Ein Farbcode hat genau sechs Hexziffern, zwei je Farbe.“ Andere Zeichen: „Erlaubt sind die Ziffern 0 bis 9 und A bis F.“ Beide zugleich: Der Hinweis auf die Zeichen hat Vorrang. Ein `0x` davor ist hier nicht erlaubt (falsches Zeichen x), und führende Nullen zählen als Ziffern: „00FF8000“ hat acht und ist damit ungültig.
 - **Invarianten:** Regler, Farbcode, Bits und Farbfläche zeigen dieselbe Farbe. Ein Regler ändert nur seine beiden Hexziffern. Die Farbe ist immer auch als Zahl lesbar.
 
 ### Trainer `11-trainer`
@@ -124,3 +125,5 @@ Keine. Entschieden bei der Freigabe am 22.12.2026:
 - **AP1-Bezug ●●** statt ●●●: Im Text des Prüfungskatalogs (2. Auflage 2024, Texterkennung) kommen „hexadezimal“ und „oktal“ nicht vor. MAC- und IPv6-Adressen brauchen aber Hexziffern.
 - **Oktal** bekommt einen eigenen Teil und eine Trainerstufe (gewünscht in #22 und #23, `chmod` steht im Katalog).
 - **`11-umwandeln`** behält Basis 8 als zweites Zielsystem.
+
+Ergänzt nach Rückfragen der Testsitzung: Farbcode ohne `0x` und mit genau sechs Ziffern, Vorrang der Hinweise bei den Dateirechten, Tausenderpunkte in `11-umwandeln`, Fehleingabe mitten im Ablauf.
