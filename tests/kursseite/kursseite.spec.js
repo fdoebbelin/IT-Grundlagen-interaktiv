@@ -31,6 +31,12 @@ const MODULE = fs
 
 test.skip(!fs.existsSync(path.join(SEITE, "index.html")), "Kursseite nicht gebaut: uv run --group lite --group pruefen python werkzeuge/lite_bauen.py");
 
+/** Liest die verlangte Zahl aus „Stell die Zahl z ein.“ */
+async function zielZahl(page) {
+  await expect(page.locator("#aufgabe")).toHaveText(/^Stell die Zahl \d+ ein\.$/);
+  return Number((await page.locator("#aufgabe").textContent()).match(/\d+/)[0]);
+}
+
 /** Sammelt JavaScript-Ausnahmen einer Seite. */
 function fehlerSammeln(page) {
   const fehler = [];
@@ -69,22 +75,33 @@ test.describe("Startseite", () => {
     const stand = await dezimal.textContent();
     await page.waitForTimeout(1_000);
     await expect(dezimal).toHaveText(stand);
-    await expect(page.locator("#aufgabe")).toHaveText("Stell die Zahl 42 ein.");
+    const ziel = await zielZahl(page);
+    expect(ziel).toBeGreaterThanOrEqual(1);
+    expect(ziel).toBeLessThanOrEqual(255);
+    expect(ziel, "nie die gerade eingestellte Zahl").not.toBe(Number(stand));
   });
 
-  test("die Byte-Aufgabe 42 lässt sich lösen", async ({ page }) => {
-    // Erst anhalten, dann alle Lampen aus: so ist der Startwert bekannt.
+  test("Byte-Aufgaben mit Zufallszahlen lassen sich lösen, die nächste ist eine andere", async ({ page }) => {
     await page.getByRole("button", { name: "Bit für 1", exact: true }).click();
-    for (let stelle = 0; stelle < 8; stelle++) {
-      const lampe = page.getByRole("button", { name: `Bit für ${2 ** stelle}`, exact: true });
-      if ((await lampe.getAttribute("aria-pressed")) === "true") await lampe.click();
+    let vorige = null;
+    for (let runde = 0; runde < 3; runde++) {
+      const ziel = await zielZahl(page);
+      if (vorige !== null) expect(ziel, "neue Aufgabe").not.toBe(vorige);
+      // Lampen nach der Binärdarstellung aus der eingebauten Umrechnung schalten
+      const bits = ziel.toString(2).padStart(8, "0");
+      for (let stelle = 0; stelle < 8; stelle++) {
+        const lampe = page.getByRole("button", { name: `Bit für ${2 ** stelle}`, exact: true });
+        const soll = bits[7 - stelle] === "1";
+        if (((await lampe.getAttribute("aria-pressed")) === "true") !== soll) await lampe.click();
+      }
+      await expect(page.locator("#dezimal")).toHaveText(String(ziel));
+      await expect(page.locator("#binaer")).toHaveText(`${bits.slice(0, 4)} ${bits.slice(4)}₂`);
+      const teile = [...bits].map((b, i) => (b === "1" ? 2 ** (7 - i) : 0)).filter(Boolean);
+      const zerlegung = teile.length > 1 ? ` = ${teile.join(" + ")}` : "";
+      await expect(page.locator("#aufgabe")).toContainText(`Geschafft: ${ziel}${zerlegung}.`);
+      await page.getByRole("button", { name: "Nächste Zahl" }).click();
+      vorige = ziel;
     }
-    await expect(page.locator("#dezimal")).toHaveText("0");
-    for (const wert of [32, 8, 2]) await page.getByRole("button", { name: `Bit für ${wert}`, exact: true }).click();
-    await expect(page.locator("#binaer")).toHaveText("0010 1010₂");
-    await expect(page.locator("#aufgabe")).toContainText("Geschafft: 42 = 32 + 8 + 2.");
-    await page.getByRole("button", { name: "Nächste Zahl" }).click();
-    await expect(page.locator("#aufgabe")).toHaveText("Stell die Zahl 100 ein.");
   });
 
   test("„Mitmachen“ verlinkt Leitfaden, Fehlermeldung und Vorschlag auf GitHub", async ({ page }) => {
