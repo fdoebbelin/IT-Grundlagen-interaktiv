@@ -68,7 +68,7 @@ Alle vom 21.12.2026:
 
 - **Anfangszustand:** 192.168.10.77/24.
 - **Bedienung:** Feld „Adresse:“, Regler „Präfixlänge:“ (8 bis 30).
-- **Darstellung:** ein Balken vom Anfang bis zum Ende des Netzes, die eigene Adresse ist darauf markiert. Bei Netz- und Broadcastadresse stehen die Hostbits daneben (alle 0, alle 1).
+- **Darstellung:** ein Balken vom Anfang bis zum Ende des Netzes, die eigene Adresse ist darauf markiert. Unter Netz- und Broadcastadresse steht, was die Hostbits sind: „alle {h} Hostbits (blau) sind 0“ bzw. „… sind 1“ (Rückmeldung aus Issue #21). Blau meint den Strich unter den Bits.
 - **Beispiele:**
 
 | Eingabe | Netzadresse | erster Host | letzter Host | Broadcast | Hosts |
