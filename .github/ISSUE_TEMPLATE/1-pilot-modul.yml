@@ -36,11 +36,17 @@ body:
         - Handy
     validations:
       required: true
-  - type: input
+  - type: dropdown
     id: browser
     attributes:
       label: Browser
-      placeholder: z. B. Chrome, Firefox, Edge, Safari
+      multiple: true
+      options:
+        - Chrome
+        - Firefox
+        - Edge
+        - Safari
+        - anderer
   - type: dropdown
     id: ladezeit
     attributes:
