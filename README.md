@@ -4,7 +4,7 @@
 
 Ein Kurs zu den Grundlagen der IT: Zahlensysteme, Rechnerarchitektur, Hardware, Netzwerke, Software und Sicherheit. Jedes Thema wird erklärt und lässt sich an **interaktiven Schaubildern** ausprobieren: Lampen anklicken, Regler verschieben, Abläufe Schritt für Schritt verfolgen. Programmieren muss man dafür nicht. Die Schaubilder sind kleine [p5.js](https://p5js.org/)-Programme, deren Code verborgen bleibt.
 
-Der Kurs richtet sich an angehende Fachinformatikerinnen und Fachinformatiker und deckt den Stoff von Teil 1 der Abschlussprüfung (AP1, „Einrichten eines IT-gestützten Arbeitsplatzes“) ab. Jedes Modul endet mit Übungen im Stil der Prüfung und, wo es passt, mit einem Trainer, der zufällige Aufgaben stellt und die Antwort prüft.
+Der Kurs richtet sich an angehende Fachinformatikerinnen und Fachinformatiker und begleitet die Vorbereitung auf die technischen Themen von Teil 1 der Abschlussprüfung (AP1, „Einrichten eines IT-gestützten Arbeitsplatzes“). Er entsteht noch und ersetzt kein Lehrbuch: Viele Module fehlen bisher, und kaufmännische und organisatorische Themen der AP1 behandelt er nicht. Jedes Modul endet mit Übungen im Stil der Prüfung und, wo es passt, mit einem Trainer, der zufällige Aufgaben stellt und die Antwort prüft.
 
 **[Kurs im Browser öffnen](https://fdoebbelin.github.io/IT-Grundlagen-interaktiv/)**, ohne Installation und ohne Anmeldung. Die Schaubilder erscheinen von selbst.
 

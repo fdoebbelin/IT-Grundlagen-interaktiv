@@ -55,7 +55,7 @@ Lernende addieren Binärzahlen schriftlich, erkennen einen Überlauf bei fester 
 
 - **Anfangszustand:** 0000 1101 = 13, Verlauf 13.
 - **Bedienung:** „« links schieben (· 2)“, „rechts schieben » (: 2)“, „auf 1“, „Zufallszahl“, Klick auf eine Lampe schaltet das Bit um und beginnt einen neuen Verlauf. Die Bits gleiten sichtbar, der Zustand gilt nach der Bewegung.
-- **Beispiele:** 13 · 2 = 26. 13 : 2 = 6 Rest 1. 6 : 2 = 3 ohne Rest. 141 · 2 = 282 passt nicht, übrig bleibt 26: ein Überlauf.
+- **Beispiele:** 13 · 2 = 26. 13 : 2 = 6 Rest 1. 6 : 2 = 3 ohne Rest. 141 · 2 = 282 passt nicht, übrig bleibt 26: ein Überlauf. Das Schaubild rechnet ohne Vorzeichen. Der Text nennt auch die Regel mit Vorzeichen: Überlauf, wenn sich das höchste Bit ändert (64 · 2 ergibt −128).
 - **Verlauf:** zeigt die letzten sieben Werte.
 
 ### `12-rechenwerk`

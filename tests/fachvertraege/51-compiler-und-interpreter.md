@@ -196,7 +196,7 @@ Ausgeführte Zeilen je Start: A = 2 + 2n (Zeilen 1 und 4 einmal, Kopf und Rumpf 
 
 ## Nicht-Ziele
 
-Keine Editierfläche für eigenen Quelltext. Keine Phasen eines Compilers im Einzelnen (lexikalische Analyse, Syntaxbaum, Optimierung), höchstens als Hinweis. Kein echter Befehlssatz, keine echten Dateigrößen, keine Benchmarks. Keine Programmierparadigmen (prozedural, objektorientiert) und keine Kontrollstrukturen: Die gehören zu Modul 52. Keine Laufzeitfehler wie Division durch null.
+Keine Editierfläche für eigenen Quelltext. Keine Phasen eines Compilers im Einzelnen (lexikalische Analyse, Syntaxbaum, Optimierung), höchstens als Hinweis. Kein echter Befehlssatz, keine echten Dateigrößen, keine Benchmarks. Keine Programmierparadigmen (prozedural, objektorientiert) und keine Kontrollstrukturen: Die gehören zu Modul 52. Laufzeitfehler wie die Division durch null nur als kurzer Absatz im Text von Teil 4 (Rückmeldung aus Issue #15), nicht im Schaubild und nicht im Trainer.
 
 ## Schnittstelle
 

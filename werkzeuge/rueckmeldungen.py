@@ -36,7 +36,8 @@ import yaml
 KURS = Path(__file__).resolve().parent.parent
 VORLAGEN = KURS / ".github" / "ISSUE_TEMPLATE"
 REPO = "fdoebbelin/IT-Grundlagen-interaktiv"
-KEINE_ANTWORT = "_No response_"
+# Leere Textfelder schreibt GitHub als „_No response_“, leere Auswahllisten als „None“.
+KEINE_ANTWORT = {"_No response_", "None"}
 NICHT_ZAEHLEN = "invalid"
 
 
@@ -72,7 +73,7 @@ def antworten(text, felder):
     ergebnis = {}
     for feld in felder:
         wert = abschnitte.get(feld["frage"], "")
-        if wert == KEINE_ANTWORT:
+        if wert in KEINE_ANTWORT:
             wert = ""
         if feld["typ"] == "checkboxes":
             wert = re.findall(r"^- \[[xX]\] (.+?)\s*$", wert, flags=re.M)

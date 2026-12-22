@@ -116,10 +116,12 @@ Weil der Interpreter nichts behält, übersetzt er bei jedem Start alles neu. Da
 
 ## Teil 4: Wann fällt ein Fehler auf?
 
-Fehler im Quelltext gibt es in zwei Arten:
+Fehler im Quelltext teilt man in zwei Arten ein:
 
 - Ein **formaler Fehler** (*syntax error*, Syntaxfehler) verletzt die Regeln der Sprache: ein Tippfehler im Befehl, eine fehlende Klammer, ein Rechenzeichen ohne Wert dahinter. Der Übersetzer erkennt ihn, weil er die Zeile nicht übersetzen kann.
 - Ein **inhaltlicher Fehler** (*logic error*, logischer Fehler) ist ein Denkfehler. Die Zeile ist gültig, sie tut nur nicht, was gemeint war, etwa `+` statt `−`. Kein Übersetzer kann das merken. Er weiß ja nicht, was du vorhattest.
+
+Daneben gibt es den **Laufzeitfehler** (*runtime error*). Das Programm ist gültig übersetzt und läuft, stößt aber auf etwas, das es nicht ausführen kann: eine Division durch 0 oder eine Datei, die fehlt. Dann bricht es mit einer Meldung ab, wenn der Fall nicht vorgesehen ist. Beim nächsten Start mit anderen Eingaben kann alles gut gehen. Die Ursache ist oft ein Denkfehler, etwa eine vergessene Prüfung der Eingabe.
 
 Beim formalen Fehler unterscheiden sich die beiden Übersetzer. Der Compiler meldet ihn, bevor überhaupt etwas läuft. Der Interpreter führt die Zeilen davor schon aus und bricht erst ab, wenn er bei der fehlerhaften Zeile ankommt.
 
@@ -137,7 +139,7 @@ Das Schaubild zeigt das Prinzip. Viele echte Interpreter, etwa der von Python, p
 
 Inhaltliche Fehler findest du mit **Tests**: Du lässt das Programm mit Werten laufen, deren richtiges Ergebnis du kennst. Beim Suchen hilft der **Debugger**. Er hält das Programm an einer gewählten Stelle an (Haltepunkt, *breakpoint*), lässt es Schritt für Schritt weiterlaufen und zeigt dabei die Werte der Variablen. Editor, Compiler oder Interpreter und Debugger stecken meist gemeinsam in einer **integrierten Entwicklungsumgebung** (*integrated development environment*, IDE).
 
-> **Merke:** Formale Fehler meldet der Compiler vor dem Start. Ein Interpreter, der Zeile für Zeile arbeitet, meldet sie erst, wenn er die Zeile erreicht. Inhaltliche Fehler meldet kein Übersetzer, sie zeigen sich erst beim Testen.
+> **Merke:** Formale Fehler meldet der Compiler vor dem Start. Ein Interpreter, der Zeile für Zeile arbeitet, meldet sie erst, wenn er die Zeile erreicht. Inhaltliche Fehler meldet kein Übersetzer, sie zeigen sich erst beim Testen. Ein Laufzeitfehler bricht das Programm ab, während es läuft.
 
 ## Teil 5: Bibliotheken und Linker
 
@@ -243,7 +245,7 @@ Drei Dinge lohnen einen genaueren Blick:
 - **Bytecode:** Code für einen gedachten Prozessor. **Virtuelle Maschine:** Programm, das Bytecode auf einer bestimmten Plattform ausführt (Java: JVM).
 - **Just-in-Time-Compiler (JIT):** übersetzt häufig laufende Teile während der Ausführung in Maschinencode.
 - **Plattform:** Prozessor und Betriebssystem zusammen.
-- **Formaler Fehler:** verletzt die Regeln der Sprache, der Übersetzer meldet ihn. **Inhaltlicher Fehler:** gültig, aber falsch gedacht, nur Tests zeigen ihn. **Debugger:** hält das Programm an, zeigt Variablen, führt schrittweise aus. **IDE:** Editor, Übersetzer und Debugger in einem Programm.
+- **Formaler Fehler:** verletzt die Regeln der Sprache, der Übersetzer meldet ihn. **Inhaltlicher Fehler:** gültig, aber falsch gedacht, nur Tests zeigen ihn. **Laufzeitfehler:** bricht das laufende Programm ab, etwa bei einer Division durch 0. **Debugger:** hält das Programm an, zeigt Variablen, führt schrittweise aus. **IDE:** Editor, Übersetzer und Debugger in einem Programm.
 - **Modell:** Compiler 4 · Zeilen + Starts · A Takte, Interpreter Starts · A · 5 Takte (A: ausgeführte Zeilen je Start).
 
 ## Übungen

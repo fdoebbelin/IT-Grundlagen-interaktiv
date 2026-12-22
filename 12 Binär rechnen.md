@@ -155,7 +155,9 @@ Dass die Rechnung aufgeht, siehst du am Zahlenring: −B zu addieren heißt, so 
 
 ## Teil 5: Schieben: mal 2 und durch 2
 
-In Modul 10 hast du gesehen: Hängt man an eine Binärzahl rechts eine 0 an, verdoppelt sich ihr Wert. Ein Rechenwerk macht das mit fester Bitbreite, indem es alle Bits eine Stelle nach links **schiebt** (*shift*). Rechts rückt eine 0 nach, links fällt ein Bit hinaus. War es eine 1, gibt es einen Überlauf.
+In Modul 10 hast du gesehen: Hängt man an eine Binärzahl rechts eine 0 an, verdoppelt sich ihr Wert. Ein Rechenwerk macht das mit fester Bitbreite, indem es alle Bits eine Stelle nach links **schiebt** (*shift*). Rechts rückt eine 0 nach, links fällt ein Bit hinaus. Bei Zahlen ohne Vorzeichen gilt: War es eine 1, gibt es einen Überlauf.
+
+Mit Vorzeichen kommt es auf das höchste Bit an. Ändert es sich beim Schieben, hat das Ergebnis das falsche Vorzeichen, und das ist ein Überlauf. Beispiel: 0100 0000₂ = 64 wird zu 1000 0000₂. Hinausgefallen ist nur eine 0, trotzdem steht dort mit Vorzeichen −128 statt 128. Das nächste Schaubild rechnet ohne Vorzeichen.
 
 Schieben nach rechts halbiert. Das Bit, das rechts hinausfällt, ist der Rest der Division durch 2. Aus 13 = 0000 1101 wird 0000 0110 = 6, und die hinausgefallene 1 ist der Rest: 13 : 2 = 6 Rest 1.
 
@@ -171,7 +173,7 @@ Schieben ist für einen Prozessor viel einfacher als Malnehmen oder Teilen. Daru
 - Drücke „auf 1“ und schiebe nach links, bis die 1 hinausfällt. Welche Zahlen erscheinen?
 - Stelle eine ungerade Zahl ein und schiebe nach rechts. Was fällt hinaus?
 
-> **Merke:** Einmal nach links schieben = mal 2, einmal nach rechts schieben = durch 2 (ganzzahlig). Das hinausgeschobene Bit ist links ein Überlauf und rechts der Rest.
+> **Merke:** Einmal nach links schieben = mal 2, einmal nach rechts schieben = durch 2 (ganzzahlig). Ohne Vorzeichen zeigt eine links hinausgeschobene 1 einen Überlauf an, mit Vorzeichen ein geändertes höchstes Bit. Rechts ist das hinausgeschobene Bit der Rest.
 
 ## Teil 6: Gesamtbild: ein Rechenwerk für 8 Bit
 
@@ -216,7 +218,7 @@ Drei Dinge lohnen einen genaueren Blick:
 - **Zweierkomplement von x (= −x):** alle Bits umdrehen, 1 addieren. Funktioniert in beide Richtungen.
 - **Führende 1** (mit Vorzeichen): Die Zahl ist negativ. Das höchste Bit zählt −2ⁿ⁻¹, bei 8 Bit −128.
 - **Subtraktion:** A − B = A + (−B), ein Übertrag in die 9. Stelle fällt weg.
-- **Schieben:** links = · 2, rechts = : 2 (Rest fällt hinaus)
+- **Schieben:** links = · 2, rechts = : 2 (Rest fällt hinaus). Überlauf beim Linksschieben: ohne Vorzeichen, wenn eine 1 hinausfällt, mit Vorzeichen, wenn sich das höchste Bit ändert
 
 ## Übungen
 
